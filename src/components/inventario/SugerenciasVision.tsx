@@ -2,6 +2,7 @@
 
 import {
     AlertTriangle,
+    CheckCircle2,
     Hash,
     Loader2,
     RefreshCw,
@@ -10,6 +11,9 @@ import {
 } from 'lucide-react';
 import type {
     MatchingVisualResult,
+    RepuestoCandidato,
+    SugerenciaReferenciaMotivo,
+    SugerenciaReferenciaResult,
     VisionConteoData,
     VisionConteoMotivo,
     VisionSugerencia,
@@ -74,6 +78,41 @@ const GUIA_MOTIVO: Readonly<Record<VisionConteoMotivo, GuiaMotivo>> =
 const TEXTO_AUTOCOMPLETADO_DESHABILITADO =
     'El autocompletado está deshabilitado; cuenta manualmente.';
 
+const MENSAJE_SUGERENCIA: Readonly<
+    Record<SugerenciaReferenciaMotivo, string>
+> = Object.freeze({
+    categoria_baja_confianza:
+        'No pudimos determinar la categoría con confianza suficiente. Elige la referencia manualmente o repite la foto.',
+    sin_candidatos:
+        'No encontramos candidatos en esta categoría. Elige la referencia manualmente.',
+    sin_referencias:
+        'No hay fichas con imagen de referencia en esta categoría. Elige la referencia manualmente.',
+    no_configurado:
+        'La sugerencia visual no está configurada. Elige la referencia manualmente.',
+    timeout:
+        'La comparación visual tardó demasiado. Elige la referencia manualmente o reintenta.',
+    error:
+        'No se pudieron sugerir referencias. Elige la referencia manualmente.',
+});
+
+function mensajeDeSugerencia(
+    resultado: SugerenciaReferenciaResult
+): string | null {
+    if (typeof resultado.message === 'string' && resultado.message.trim()) {
+        return resultado.message;
+    }
+    if (resultado.motivo) {
+        return MENSAJE_SUGERENCIA[resultado.motivo];
+    }
+    if (!resultado.disponible) {
+        return 'La sugerencia visual no está disponible. Elige la referencia manualmente.';
+    }
+    if (resultado.sugerencias.length === 0) {
+        return 'Ninguna ficha candidata coincide con la foto. Elige la referencia manualmente.';
+    }
+    return null;
+}
+
 function obtenerGuiaMotivo(conteo: VisionConteoData): GuiaMotivo {
     if (conteo.saturada) {
         return GUIA_MOTIVO.imagen_saturada;
@@ -99,6 +138,13 @@ interface SugerenciasVisionProps {
     errorMatching?: string | null;
     puedeVerificarMatching?: boolean;
     onVerificarMatching?: () => void;
+    sugerenciaReferencia?: SugerenciaReferenciaResult | null;
+    analizandoSugerencia?: boolean;
+    errorSugerencia?: string | null;
+    seleccionDeshabilitada?: boolean;
+    referenciaConfirmada?: string;
+    onSeleccionarSugerencia?: (candidato: RepuestoCandidato) => void;
+    onReintentarSugerencia?: () => void;
 }
 
 export default function SugerenciasVision({
@@ -119,6 +165,13 @@ export default function SugerenciasVision({
     errorMatching = null,
     puedeVerificarMatching = false,
     onVerificarMatching,
+    sugerenciaReferencia = null,
+    analizandoSugerencia = false,
+    errorSugerencia = null,
+    seleccionDeshabilitada = false,
+    referenciaConfirmada = '',
+    onSeleccionarSugerencia,
+    onReintentarSugerencia,
 }: SugerenciasVisionProps) {
     const cantidadMultimodal =
         conteoMultimodal === null
@@ -145,6 +198,49 @@ export default function SugerenciasVision({
         conteoMultimodal === null
             ? null
             : conteoMultimodal.justificacion_multimodal;
+
+    const mostrarSugerenciaProactiva =
+        analizandoSugerencia ||
+        errorSugerencia !== null ||
+        sugerenciaReferencia !== null;
+    const mensajeSugerencia =
+        sugerenciaReferencia === null
+            ? null
+            : mensajeDeSugerencia(sugerenciaReferencia);
+    const otrasCategoriasSugerencia =
+        sugerenciaReferencia === null
+            ? []
+            : sugerenciaReferencia.categorias_consulta.filter(
+                  (categoriaConsulta) =>
+                      categoriaConsulta !== sugerenciaReferencia.categoria
+              );
+    const notaOtrasCategorias =
+        otrasCategoriasSugerencia.length === 0
+            ? ''
+            : otrasCategoriasSugerencia.length === 1
+              ? otrasCategoriasSugerencia[0]
+              : `${otrasCategoriasSugerencia
+                    .slice(0, -1)
+                    .join(', ')} y ${
+                    otrasCategoriasSugerencia[
+                        otrasCategoriasSugerencia.length - 1
+                    ]
+                }`;
+    const sugerenciasSinCoincidencia =
+        sugerenciaReferencia !== null &&
+        sugerenciaReferencia.disponible &&
+        sugerenciaReferencia.sugerencias.length === 0;
+    const motivoSugerencia =
+        sugerenciaReferencia === null
+            ? null
+            : sugerenciaReferencia.motivo;
+    const puedeReintentarSugerencia =
+        Boolean(onReintentarSugerencia) &&
+        !analizandoSugerencia &&
+        (errorSugerencia !== null ||
+            motivoSugerencia === 'timeout' ||
+            motivoSugerencia === 'error' ||
+            sugerenciasSinCoincidencia);
 
     return (
         <section className="rounded-2xl border border-gray-800 bg-gray-900/60 p-4 shadow-lg">
@@ -282,6 +378,242 @@ export default function SugerenciasVision({
                             </span>
                         ))}
                     </div>
+                </div>
+            ) : null}
+
+            {mostrarSugerenciaProactiva ? (
+                <div className="mt-4 border-t border-gray-800 pt-4">
+                    <div className="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-amber-300">
+                                <Sparkles
+                                    aria-hidden="true"
+                                    className="h-4 w-4 text-amber-400"
+                                />
+                                Referencias sugeridas por foto
+                            </h3>
+                            <p className="mt-1 text-xs text-gray-500">
+                                Comparamos tu foto con las fichas de la
+                                categoría detectada. La decisión sigue siendo
+                                tuya.
+                            </p>
+                        </div>
+                        {puedeReintentarSugerencia ? (
+                            <button
+                                type="button"
+                                onClick={onReintentarSugerencia}
+                                disabled={analizandoSugerencia}
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-700 px-3 py-2 text-xs font-semibold text-gray-200 transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <RefreshCw
+                                    aria-hidden="true"
+                                    className="h-4 w-4"
+                                />
+                                Reintentar
+                            </button>
+                        ) : null}
+                    </div>
+
+                    {analizandoSugerencia ? (
+                        <div
+                            role="status"
+                            className="mt-3 flex items-center gap-2 rounded-xl border border-amber-900/50 bg-amber-950/20 px-3 py-2 text-xs text-amber-100"
+                        >
+                            <Loader2
+                                aria-hidden="true"
+                                className="h-4 w-4 animate-spin"
+                            />
+                            Buscando coincidencias en el catálogo…
+                        </div>
+                    ) : null}
+
+                    {errorSugerencia ? (
+                        <p
+                            role="alert"
+                            className="mt-3 rounded-xl border border-amber-900/60 bg-amber-950/30 px-3 py-2 text-xs leading-relaxed text-amber-100"
+                        >
+                            {errorSugerencia}
+                        </p>
+                    ) : null}
+
+                    {sugerenciaReferencia !== null &&
+                    !analizandoSugerencia ? (
+                        <div
+                            aria-live="polite"
+                            className="mt-3 space-y-3 rounded-xl border border-amber-900/40 bg-amber-950/10 p-3"
+                        >
+                            {sugerenciaReferencia.categoria !== null ? (
+                                <div className="space-y-1">
+                                    <p className="text-xs font-semibold text-amber-100">
+                                        Categoría detectada:{' '}
+                                        {sugerenciaReferencia.categoria} ·{' '}
+                                        {Math.round(
+                                            sugerenciaReferencia.categoria_confianza *
+                                                100
+                                        )}
+                                        %
+                                    </p>
+                                    {otrasCategoriasSugerencia.length > 0 ? (
+                                        <p className="text-[11px] leading-relaxed text-gray-400">
+                                            También se buscó en{' '}
+                                            {notaOtrasCategorias}.
+                                        </p>
+                                    ) : null}
+                                    {sugerenciaReferencia
+                                        .categoria_evidencia.length > 0 ? (
+                                        <details className="rounded-lg border border-gray-800 bg-gray-950/40 px-3 py-2">
+                                            <summary className="cursor-pointer text-[11px] font-semibold text-gray-300">
+                                                Ver etiquetas que aportaron
+                                            </summary>
+                                            <p className="mt-2 text-[11px] leading-relaxed text-gray-400">
+                                                {sugerenciaReferencia.categoria_evidencia.join(
+                                                    ', '
+                                                )}
+                                            </p>
+                                        </details>
+                                    ) : null}
+                                </div>
+                            ) : null}
+
+                            {mensajeSugerencia ? (
+                                <p
+                                    role="status"
+                                    className="rounded-lg border border-amber-900/50 bg-amber-950/20 px-3 py-2 text-xs leading-relaxed text-amber-100"
+                                >
+                                    {mensajeSugerencia}
+                                </p>
+                            ) : null}
+
+                            {sugerenciaReferencia.sugerencias.length > 0 ? (
+                                <ul className="space-y-2">
+                                    {sugerenciaReferencia.sugerencias.map(
+                                        (sugerencia) => {
+                                            const esSeleccionada =
+                                                referenciaConfirmada ===
+                                                sugerencia.par.referencia;
+                                            return (
+                                                <li
+                                                    key={
+                                                        sugerencia.par
+                                                            .documento_id
+                                                    }
+                                                    className="rounded-lg border border-gray-800 bg-gray-950/60 p-3"
+                                                >
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <div className="min-w-0">
+                                                            <p className="font-mono text-sm font-semibold text-white">
+                                                                {
+                                                                    sugerencia
+                                                                        .par
+                                                                        .referencia
+                                                                }
+                                                            </p>
+                                                            <p className="mt-1 text-xs leading-relaxed text-gray-300">
+                                                                {
+                                                                    sugerencia
+                                                                        .candidato
+                                                                        .descripcion
+                                                                }
+                                                            </p>
+                                                            {sugerencia
+                                                                .candidato
+                                                                .fabricante ? (
+                                                                <p className="mt-0.5 text-[11px] text-gray-500">
+                                                                    {
+                                                                        sugerencia
+                                                                            .candidato
+                                                                            .fabricante
+                                                                    }
+                                                                </p>
+                                                            ) : null}
+                                                            <p className="mt-1 text-[11px] text-gray-400">
+                                                                Categoría:{' '}
+                                                                {
+                                                                    sugerencia
+                                                                        .candidato
+                                                                        .categoria
+                                                                }
+                                                            </p>
+                                                        </div>
+                                                        <span className="shrink-0 rounded-full bg-black/30 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                                                            {Math.round(
+                                                                sugerencia.par
+                                                                    .confianza *
+                                                                    100
+                                                            )}
+                                                            %
+                                                        </span>
+                                                    </div>
+
+                                                    {sugerencia.par
+                                                        .confianza < 0.6 ? (
+                                                        <p className="mt-2 text-[11px] leading-relaxed text-amber-200">
+                                                            Confianza baja:
+                                                            verifica la
+                                                            referencia
+                                                            manualmente antes
+                                                            de guardar.
+                                                        </p>
+                                                    ) : null}
+
+                                                    {sugerencia.par
+                                                        .justificacion ? (
+                                                        <details className="mt-2 rounded-lg border border-gray-800 bg-gray-950/40 px-3 py-2">
+                                                            <summary className="cursor-pointer text-[11px] font-semibold text-gray-300">
+                                                                Ver
+                                                                justificación
+                                                            </summary>
+                                                            <p className="mt-2 text-[11px] leading-relaxed text-gray-400">
+                                                                {
+                                                                    sugerencia
+                                                                        .par
+                                                                        .justificacion
+                                                                }
+                                                            </p>
+                                                        </details>
+                                                    ) : null}
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            if (
+                                                                onSeleccionarSugerencia
+                                                            ) {
+                                                                onSeleccionarSugerencia(
+                                                                    sugerencia.candidato
+                                                                );
+                                                            }
+                                                        }}
+                                                        disabled={
+                                                            seleccionDeshabilitada ||
+                                                            !onSeleccionarSugerencia
+                                                        }
+                                                        aria-pressed={
+                                                            esSeleccionada
+                                                        }
+                                                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-amber-700/70 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-100 transition hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    >
+                                                        <CheckCircle2
+                                                            aria-hidden="true"
+                                                            className="h-4 w-4"
+                                                        />
+                                                        {esSeleccionada
+                                                            ? 'Seleccionada'
+                                                            : 'Seleccionar'}
+                                                    </button>
+                                                </li>
+                                            );
+                                        }
+                                    )}
+                                </ul>
+                            ) : null}
+
+                            <p className="text-[11px] leading-relaxed text-gray-500">
+                                Sugerencia no vinculante. La selección de la
+                                referencia sigue siendo tuya.
+                            </p>
+                        </div>
+                    ) : null}
                 </div>
             ) : null}
 

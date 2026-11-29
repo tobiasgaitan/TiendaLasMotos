@@ -292,3 +292,15 @@
 - **Dry-run:** 21.256 documentos, 6 valores, 0 vacíos, 0 desconocidos, 6 categorías a sembrar, 0 updates; evidencia externa con hashes. `--apply` no ejecutado (requiere TTY + autorización del Director).
 - **OBS:** `OBS-WEB-INV-053-CAMPO-MUERTO-APROBAR-CONTEO-001`, `OBS-WEB-INV-053-PERMISO-REUTILIZADO-001`, `OBS-WEB-INV-053-RENAME-FUTURO-001`.
 - **Invariantes:** sin dependencias nuevas, sin bump de versión, `sys_permissions_matrix` intacto, `vision-client`/`matching.ts`/`package*.json`/`firebase.json`/`firestore.indexes.json`/`bot-tiendalasmotos/**` intactos.
+
+## Implementación WEB-INV-052 — Sugerencia proactiva de referencias por foto (2026-11-28)
+- **Estado:** IMPLEMENTADO LOCALMENTE; UAT beta y promoción bloqueadas por gobernanza (UAT WEB-INV-050/051 abierta). Builder certifica solo beta y se detiene para QWEN.
+- **Flujo:** foto válida del Asesor → etiquetas reutilizadas de `analizarImagenRepuesto` → categoría canónica resuelta server-side → ventana acotada de catálogo → hasta 10 comparaciones visuales en paralelo → hasta 3 referencias sugeridas con confirmación humana.
+- **Categoría:** `categoria-vision.json` versionado (umbral 0.60, denominador 3, penalización 0.50); `REPUESTOS` consulta familia `REPUESTOS + LOS ORIGINALES + GENERICOS`; `LOS ORIGINALES`/`GENERICOS` no son categoría primaria.
+- **Action:** `sugerirReferenciasPorFoto.ts` con Faraday Cage completo, `success:false` solo para actor/input inválido, `disponible:false + motivo` para caídas de negocio, sin escrituras transaccionales y sin setear `referencia_confirmada`.
+- **Costo/latencia:** 120 docs/categoría, top-10, 4.5 s servidor / 5 s cliente; guardas pre-LLM para categoría baja, sin documentos, sin referencias válidas y sin configuración de OpenRouter.
+- **Auditoría:** batch `origen:'proactivo'` best-effort 500 ms en `auditoria_matching_visual`; el script semanal permanece intacto y el campo `origen` permite separar `on_demand` y `proactivo` en el futuro.
+- **UI:** bloque aditivo en `SugerenciasVision.tsx`; `ConteoAsesorForm.tsx` dispara con `void`, ignora resultados tardíos por `analisisSeqRef`, resetea en cambio/quitar foto y limpiar, y solo `aplicarCandidatoSeleccionado` asigna `referenciaConfirmada`; fallback offline sin llamar a la acción.
+- **Gates locales:** `npx tsc --noEmit`, `npm run lint`, `npm run test:ci` (312 unit, 57 render), `npm run build` y `git diff --check` EXIT 0; AST freeze y offline-isolation PASS.
+- **Pendiente:** UAT beta con ≥10 fichas por categoría/familia con `imagenes_referencia` válidas y seed WEB-INV-053 autorizado; precisión familiar ≥70%, exacta ≥70% en `ACCESORIOS`/`LUBRICANTES`/`LINEA DE CUIDADO`, Precision@1 ≥70%, recall@10 ≥70%, p50 ≤5 s y 0 autocompletados inseguros.
+- **Invariantes:** `vision-client`, `matching.ts`, `matching-visual.ts`, `package*.json`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `bot-tiendalasmotos/**`, inventario-aprobaciones e inventario-categorias intactos; sin dependencias nuevas ni bump de versión.

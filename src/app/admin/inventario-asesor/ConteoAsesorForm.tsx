@@ -34,12 +34,14 @@ import {
 import { analizarImagenRepuesto } from "@/app/admin/inventario-asesor/actions/analizarImagenRepuesto";
 import { analizarImagenConVision } from "@/app/admin/inventario-asesor/actions/analizarImagenConVision";
 import { verificarMatchingVisual } from "@/app/admin/inventario-asesor/actions/verificarMatchingVisual";
+import { sugerirReferenciasPorFoto } from "@/app/admin/inventario-asesor/actions/sugerirReferenciasPorFoto";
 import { crearConteoPendiente } from "@/app/admin/inventario-asesor/actions/crearConteoPendiente";
 import { listarSedes } from "@/app/admin/inventario-repuestos/actions/listarSedes";
 import type {
     MatchingVisualResult,
     RepuestoCandidato,
     SedeOpcion,
+    SugerenciaReferenciaResult,
     VisionConteoData,
     VisionSugerencia,
     VisionUnidad,
@@ -93,6 +95,7 @@ function esErrorTimeout(error: unknown): boolean {
 }
 
 const TIMEOUT_MULTIMODAL_MS = 25_000;
+const TIMEOUT_SUGERENCIA_MS = 5_000;
 
 const PRECIO_ETIQUETA_FISICA_ERROR =
     "El precio de la etiqueta debe ser un número mayor o igual a 0. Ejemplo: 12500.";
@@ -168,6 +171,12 @@ export default function ConteoAsesorForm() {
         useState<MatchingVisualResult | null>(null);
     const [analizandoMatching, setAnalizandoMatching] = useState(false);
     const [errorMatching, setErrorMatching] = useState<string | null>(null);
+    const [sugerenciaReferencia, setSugerenciaReferencia] =
+        useState<SugerenciaReferenciaResult | null>(null);
+    const [analizandoSugerencia, setAnalizandoSugerencia] = useState(false);
+    const [errorSugerencia, setErrorSugerencia] = useState<string | null>(
+        null
+    );
     const [cantidadOrigen, setCantidadOrigen] = useState<
         "manual" | "multimodal"
     >("manual");
@@ -289,6 +298,9 @@ export default function ConteoAsesorForm() {
         setMatchingVisual(null);
         setAnalizandoMatching(false);
         setErrorMatching(null);
+        setSugerenciaReferencia(null);
+        setAnalizandoSugerencia(false);
+        setErrorSugerencia(null);
         setCantidadOrigen("manual");
         setPuedeReintentar(false);
         setAnalizando(false);
@@ -428,6 +440,91 @@ export default function ConteoAsesorForm() {
         setErrorMatching(null);
     }
 
+    function aplicarCandidatoSeleccionado(
+        candidato: RepuestoCandidato | null
+    ): void {
+        setPrecioEtiquetaFisica("");
+        setPrecioEtiquetaError(null);
+        setReferenciaConfirmada(candidato ? candidato.referencia : "");
+        setInventarioDocumentoId(
+            candidato ? candidato.documento_id : ""
+        );
+        setDescripcion(
+            candidato ? candidato.descripcion.slice(0, 200) : ""
+        );
+        setFabricante(candidato ? candidato.fabricante : "");
+        setCategoria(candidato ? candidato.categoria : "");
+        setAplicaA(candidato ? candidato.aplica_a : []);
+    }
+
+    async function ejecutarSugerenciaProactiva(
+        fotoUrl: string,
+        etiquetasFoto: string[],
+        secuencia: number
+    ): Promise<void> {
+        if (!online) {
+            setSugerenciaReferencia(null);
+            setAnalizandoSugerencia(false);
+            setErrorSugerencia(
+                "Sin conexión: no se pueden sugerir referencias por foto. Elige la referencia manualmente."
+            );
+            return;
+        }
+
+        setAnalizandoSugerencia(true);
+        setErrorSugerencia(null);
+
+        try {
+            const idToken = await usuario.getIdToken();
+            if (analisisSeqRef.current !== secuencia) return;
+
+            const resultado = await conTimeout(
+                sugerirReferenciasPorFoto(
+                    {
+                        foto_url: fotoUrl,
+                        etiquetas: etiquetasFoto.slice(0, 10),
+                    },
+                    { uid: usuario.uid, idToken }
+                ),
+                TIMEOUT_SUGERENCIA_MS,
+                "La sugerencia por foto tardó demasiado. Elige la referencia manualmente."
+            );
+
+            if (analisisSeqRef.current !== secuencia) return;
+
+            if (resultado.success) {
+                setSugerenciaReferencia(resultado);
+                setErrorSugerencia(null);
+            } else {
+                setSugerenciaReferencia(null);
+                setErrorSugerencia(
+                    resultado.message
+                        ? resultado.message
+                        : "No se pudieron sugerir referencias. Elige la referencia manualmente."
+                );
+            }
+        } catch (errorSugerenciaFoto) {
+            if (analisisSeqRef.current !== secuencia) return;
+            console.error(
+                "[inventario-ui] No se pudo sugerir referencias por foto:",
+                errorSugerenciaFoto
+            );
+            setSugerenciaReferencia(null);
+            setErrorSugerencia(
+                esErrorTimeout(errorSugerenciaFoto)
+                    ? "La sugerencia por foto tardó demasiado. Elige la referencia manualmente."
+                    : mensajeDeError(
+                          errorSugerenciaFoto,
+                          "No se pudieron sugerir referencias. Elige la referencia manualmente."
+                      )
+            );
+        } finally {
+            if (analisisSeqRef.current === secuencia) {
+                setAnalizandoSugerencia(false);
+            }
+        }
+    }
+
     async function analizarFoto(
         fotoParaAnalizar: File,
         idConteo: string
@@ -439,6 +536,9 @@ export default function ConteoAsesorForm() {
         setVisionError(null);
         setErrorMultimodal(null);
         setConteoMultimodal(null);
+        setSugerenciaReferencia(null);
+        setAnalizandoSugerencia(false);
+        setErrorSugerencia(null);
 
         try {
             const subida = await prepararYSubirFoto(
@@ -471,11 +571,18 @@ export default function ConteoAsesorForm() {
                         setEtiquetas(resultado.etiquetas.slice(0, 10));
                         setUnidades(resultado.unidades);
                         setReferenciaSugerida("");
+                        void ejecutarSugerenciaProactiva(
+                            subida.foto_url,
+                            resultado.etiquetas.slice(0, 10),
+                            secuencia
+                        );
                     } else {
                         setSugerencias([]);
                         setEtiquetas([]);
                         setUnidades([]);
                         setVisionError(resultado.message);
+                        setSugerenciaReferencia(null);
+                        setErrorSugerencia(null);
                     }
                 })
                 .catch((errorAnalisis) => {
@@ -587,6 +694,9 @@ export default function ConteoAsesorForm() {
         setMatchingVisual(null);
         setAnalizandoMatching(false);
         setErrorMatching(null);
+        setSugerenciaReferencia(null);
+        setAnalizandoSugerencia(false);
+        setErrorSugerencia(null);
         if (cantidadOrigen === "multimodal") {
             setCantidadContada("");
         }
@@ -646,6 +756,9 @@ export default function ConteoAsesorForm() {
         setMatchingVisual(null);
         setAnalizandoMatching(false);
         setErrorMatching(null);
+        setSugerenciaReferencia(null);
+        setAnalizandoSugerencia(false);
+        setErrorSugerencia(null);
         if (cantidadOrigen === "multimodal") {
             setCantidadContada("");
         }
@@ -1029,6 +1142,21 @@ export default function ConteoAsesorForm() {
                         !analizandoMatching
                     }
                     onVerificarMatching={ejecutarVerificacionMatching}
+                    sugerenciaReferencia={sugerenciaReferencia}
+                    analizandoSugerencia={analizandoSugerencia}
+                    errorSugerencia={errorSugerencia}
+                    seleccionDeshabilitada={guardando}
+                    referenciaConfirmada={referenciaConfirmada}
+                    onSeleccionarSugerencia={aplicarCandidatoSeleccionado}
+                    onReintentarSugerencia={() => {
+                        if (fotoSubida && etiquetas.length > 0) {
+                            void ejecutarSugerenciaProactiva(
+                                fotoSubida.foto_url,
+                                etiquetas,
+                                analisisSeqRef.current
+                            );
+                        }
+                    }}
                 />
 
                 <section className="space-y-4 rounded-2xl border border-gray-800 bg-gray-900/60 p-4 shadow-lg">
@@ -1051,30 +1179,7 @@ export default function ConteoAsesorForm() {
                         onSugerencia={(referencia) =>
                             setReferenciaSugerida(referencia.slice(0, 64))
                         }
-                        onSeleccion={(candidato: RepuestoCandidato | null) => {
-                            setPrecioEtiquetaFisica("");
-                            setPrecioEtiquetaError(null);
-                            setReferenciaConfirmada(
-                                candidato ? candidato.referencia : ""
-                            );
-                            setInventarioDocumentoId(
-                                candidato ? candidato.documento_id : ""
-                            );
-                            setDescripcion(
-                                candidato
-                                    ? candidato.descripcion.slice(0, 200)
-                                    : ""
-                            );
-                            setFabricante(
-                                candidato ? candidato.fabricante : ""
-                            );
-                            setCategoria(
-                                candidato ? candidato.categoria : ""
-                            );
-                            setAplicaA(
-                                candidato ? candidato.aplica_a : []
-                            );
-                        }}
+                        onSeleccion={aplicarCandidatoSeleccionado}
                     />
 
                     <div>

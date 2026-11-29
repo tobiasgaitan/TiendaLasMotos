@@ -1,8 +1,8 @@
 # Documento Maestro de la Página (Tienda Las Motos)
 **Versión del Stack & Hitos:** v8.9.18  
-**Última Actualización:** 2026-11-27
+**Última Actualización:** 2026-11-28
 **Estado:**  v8.9.18 vigente; promoción v8.9.18 certificada vía PR #11/#12/§34.10 (WEB-INV-CASE-NORMALIZATION-001); T-01 certificado vía PR #14 (cfe7af1, deploy #79); T-02 certificado vía PR #15 (beta) + PR #16 (main, deploy #80); T-04 certificado vía PR #18 (beta, deploy #223) + PR #19 (main, deploy #84); addendum §34.11 (0c32acb), §34.12 (8ac55a5), §34.13, §34.14, §34.15, §34.16, §34.17, §34.18 y §34.19 registrados; WEB-INV-SEARCH-PARTIAL-001 CERRADO SIN CÓDIGO; WEB-AUTH-SCHEMA-HOMOGENIZATION-001 CERRADO SIN CÓDIGO (datos auditados); WEB-TEST-CI-COVERAGE-001 CERRADO SIN CÓDIGO (CI/Config); WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); WEB-USERS-TIMESTAMP-DUAL-WRITE-001 CERRADO SIN CÓDIGO (normalización); OBS-AUDIT-LEDGERS-UNIFICATION-001 CERRADA (no proceder); OBS-TEST-UTILS-INVENTARIO-SCHEMAS-STALE-001 CERRADA (2026-11-23; 47dea28 + 7549833; 12/12 CI run #235);
-WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); OBS-INVENTORY-NAMESPACE-LEGACY CERRADA; OBS-PROD-UAT-T03-RESIDUALES CERRADA (2026-11-24; ver §34.14.G); OBS-INV-FILTRO-ADMIN-SIN-ALTERNATIVAS-001 CERRADA (2026-11-23; T-01 cfe7af1; PR #14); OBS-INV-FILTRO-ALTERNATIVA-UX-001 CERRADA; OBS-INV-ADMIN-EMPTY-COPY-MISLEADING CERRADA; OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA; OBS-PROMOTE-PR14-SKIP-BETA-001 registrada (no re-manifestada); OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO aceptada (diseño); OBS-PROMOTE-PR37-38-ORPHAN-CLOSED-001 CERRADA; OBS-INV-APROBACION-FALLBACK-SIN-ALTERNATIVAS-001 abierta (baja prioridad); OBS-PSD-HEADER-A11Y-DUPLICADO-001 abierta (cosmética); OBS-ASESOR-EMPTY-CATALOG-MISATTRIBUTION CERRADA (2026-11-23; 1407b9b; PR #54; run #100); OBS-DOCTRINA-NO-VERSIONADA CERRADA (2026-11-23; DOCTRINA_QWEN_WEB.md; SHA-256 bf3520d…); OBS-OFFLINE-MIGRATION-LOG-DUPLICADO CERRADA (2026-11-23; 9c87392; sin cambio de código); OBS-WEB046-REDIRECT-ASESOR-SIMULADOR CERRADA (2026-11-23; 2e4e20b; sin cambio de código); pipeline canónico feature→beta→main restaurado; WEB-INV-049 CERRADO END-TO-END (2026-11-27); OBS-INFRA-PROD-SETSECRETS-CLOBBER-001 y OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 registradas. WEB-INV-049 CERRADO CON CÓDIGO (2026-11-27); OBS-WEB-INV-049-BLOBS-HUERFANOS-001 y OBS-WEB-INV-049-CAMPO-LEGIBLE-ASESOR-001 registradas; OBS-INFRA-PROD-SETSECRETS-CLOBBER-001, OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 y OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 registradas. WEB-INV-053 IMPLEMENTADO (2026-11-27), seed/UAT/deploy beta pendientes de autorización del Director (§34.31).
+WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); OBS-INVENTORY-NAMESPACE-LEGACY CERRADA; OBS-PROD-UAT-T03-RESIDUALES CERRADA (2026-11-24; ver §34.14.G); OBS-INV-FILTRO-ADMIN-SIN-ALTERNATIVAS-001 CERRADA (2026-11-23; T-01 cfe7af1; PR #14); OBS-INV-FILTRO-ALTERNATIVA-UX-001 CERRADA; OBS-INV-ADMIN-EMPTY-COPY-MISLEADING CERRADA; OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA; OBS-PROMOTE-PR14-SKIP-BETA-001 registrada (no re-manifestada); OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO aceptada (diseño); OBS-PROMOTE-PR37-38-ORPHAN-CLOSED-001 CERRADA; OBS-INV-APROBACION-FALLBACK-SIN-ALTERNATIVAS-001 abierta (baja prioridad); OBS-PSD-HEADER-A11Y-DUPLICADO-001 abierta (cosmética); OBS-ASESOR-EMPTY-CATALOG-MISATTRIBUTION CERRADA (2026-11-23; 1407b9b; PR #54; run #100); OBS-DOCTRINA-NO-VERSIONADA CERRADA (2026-11-23; DOCTRINA_QWEN_WEB.md; SHA-256 bf3520d…); OBS-OFFLINE-MIGRATION-LOG-DUPLICADO CERRADA (2026-11-23; 9c87392; sin cambio de código); OBS-WEB046-REDIRECT-ASESOR-SIMULADOR CERRADA (2026-11-23; 2e4e20b; sin cambio de código); pipeline canónico feature→beta→main restaurado; WEB-INV-049 CERRADO END-TO-END (2026-11-27); OBS-INFRA-PROD-SETSECRETS-CLOBBER-001 y OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 registradas. WEB-INV-049 CERRADO CON CÓDIGO (2026-11-27); OBS-WEB-INV-049-BLOBS-HUERFANOS-001 y OBS-WEB-INV-049-CAMPO-LEGIBLE-ASESOR-001 registradas; OBS-INFRA-PROD-SETSECRETS-CLOBBER-001, OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 y OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 registradas. WEB-INV-053 IMPLEMENTADO (2026-11-27), seed/UAT/deploy beta pendientes de autorización del Director (§34.31). WEB-INV-052 IMPLEMENTADO LOCALMENTE (2026-11-28), UAT/deploy beta bloqueados por gobernanza y certificación QWEN pendiente (§34.32).
 
 ---
 
@@ -1724,3 +1724,69 @@ H. Invariantes
 1. Intactos: `src/lib/vision-client.ts`, `src/lib/inventario/matching.ts`, `package.json`, `package-lock.json`, `firebase.json`, `firestore.indexes.json`, `bot-tiendalasmotos/**`, `src/app/admin/inventario-asesor/**` y `src/app/admin/inventario-aprobaciones/**`.
 2. Sin dependencias nuevas, sin bump de versión y sin cambios en `sys_permissions_matrix`.
 3. §1–§34.30 byte-idénticas; §34.31 aditiva conforme al precedente §25.A.
+
+34.32 Implementación WEB-INV-052 — Sugerencia proactiva de referencias por foto (2026-11-28)
+Estado: IMPLEMENTADO LOCALMENTE; UAT beta y promoción BLOQUEADAS por gobernanza (UAT de WEB-INV-050/051 aún abierta). El Builder certifica solo beta y se detiene para certificación QWEN.
+Versión: se mantiene v8.9.18 sin bump.
+Inserción: aditiva al final del documento; §1–§34.31 permanecen byte-idénticas.
+A. Objetivo y flujo
+1. Tras una foto válida del Asesor, se reutilizan las etiquetas ya calculadas por `analizarImagenRepuesto` (sin una segunda llamada a Vision), se resuelve la categoría canónica en el servidor, se consulta una ventana acotada del catálogo, se comparan hasta 10 fichas y se muestran hasta 3 referencias sugeridas.
+2. La sugerencia es proactiva en la detección, pero nunca vinculante: el Asesor debe pulsar «Seleccionar» para aplicar una referencia.
+B. Decisiones
+1. D-1: mapeo estático versionado `src/lib/inventario/categoria-vision.json` + `categoria-vision.ts`; sin Firestore ni tabla editable en esta fase.
+2. D-2: máximo 3 sugerencias; solo pares con `coincide=true`; sin relleno; orden por confianza descendente y desempate por `referencia`; la confianza baja se muestra con advertencia y nunca se preselecciona.
+3. D-3: consulta acotada por categoría/familia con `where('categoria','==')`, `orderBy('referencia')`, `limit(120)`; máximo 3 categorías (~360 documentos); reutiliza el índice existente `categoria + referencia + __name__`.
+4. D-4: ejecución automática después de la foto con guardas; la selección de referencia sigue siendo una decisión humana.
+C. Contratos de datos
+1. Se agregan de forma aditiva a `src/types/inventario.ts`: `SugerenciaReferenciaMotivo`, `SugerenciaReferencia`, `SugerenciaReferenciaResult`.
+2. NAMING LOCK intacto: `categoria` (singular), `imagenes_referencia`, `referencia_confirmada` y `referencia_sugerida` conservan nombre y semántica; no se crean alias.
+3. El cliente nunca envía `categoria`: solo `{ foto_url, etiquetas }`. La categoría se deriva server-side de las etiquetas.
+D. Módulos puros
+1. `categoria-vision.json` declara versión, umbral 0.60, denominador 3, penalización por ambigüedad 0.50, familias primarias (`REPUESTOS`, `ACCESORIOS`, `LUBRICANTES`, `LINEA DE CUIDADO`) y reglas por etiqueta con pesos y términos en español.
+2. `REPUESTOS` se consulta como familia `REPUESTOS + LOS ORIGINALES + GENERICOS`; `LOS ORIGINALES` y `GENERICOS` nunca son categoría primaria detectada.
+3. `categoria-vision.ts` normaliza etiquetas (minúsculas, sin acentos, separadores colapsados), prioriza la coincidencia multi-palabra exacta y luego tokens; suma pesos; `confianza = min(1, puntaje/3)`; si la segunda categoría alcanza ≥80% del mejor puntaje aplica ×0.50; el desempate es determinista por orden canónico.
+4. `sugerencias-matching.ts` concentra las constantes de política (`SUGERENCIA_VENTANA_POR_CATEGORIA=120`, `SUGERENCIA_MAX_CANDIDATOS_MATCHING=10`, `SUGERENCIA_MAX_REFERENCIAS=3`, `SUGERENCIA_CONFIANZA_MINIMA=0.60`, `SUGERENCIA_TIMEOUT_SERVIDOR_MS=4500`, `SUGERENCIA_TIMEOUT_AUDITORIA_MS=500`) y la función pura `seleccionarSugerencias`.
+5. `src/lib/actions/inventario-storage.ts` centraliza `validarUrlImagenInventario`: HTTPS, host de Firebase Storage, prefijo `inventario_repuestos/`, sin segmentos `.`/`..` y, para la foto, prefijo del Asesor.
+E. Server Action y Faraday Cage
+1. `src/app/admin/inventario-asesor/actions/sugerirReferenciasPorFoto.ts` ejecuta en orden: `validarActor` → `requireActorInventario` (`verifyIdToken`) → `requirePermiso('fotos_inventario','create',{asesor_email})` → `requirePermiso('inventario_repuestos','read')` → rol estrictamente `asesor` → Zod → URL de foto → Admin SDK.
+2. `success:false` se reserva para actor o input inválido. Las caídas de negocio devuelven `success:true`, `disponible:false` y un `motivo` tipado: `categoria_baja_confianza`, `sin_candidatos`, `sin_referencias`, `no_configurado`, `timeout` o `error`.
+3. La acción no importa escrituras transaccionales, no usa `runTransaction`, no setea `referencia_confirmada` y no escribe en `conteos_inventario` ni `fotos_inventario`.
+F. Ventana, costo y latencia
+1. Por categoría se leen hasta 120 documentos; se deduplican por ID; se descartan fichas sin `referencia` o sin `imagenes_referencia` válidas; se rankean con `rankearCandidatos` (importado sin modificar) y se rellena hasta 10 candidatos con score 0 ordenados por `referencia` cuando el ranking textual no encuentra coincidencias.
+2. Las comparaciones visuales corren en paralelo con `allSettled` y un presupuesto de servidor de 4.5 s; el cliente aplica un timeout de 5 s. Cada par arrastra su estado (`coincide`, `no_coincide`, `timeout`, `error`).
+3. Guardas pre-LLM: categoría nula o confianza <0.60 (0 consultas, 0 llamadas al modelo); sin documentos (0 llamadas); sin imágenes de referencia válidas (0 llamadas); `OPENROUTER_API_KEY` o `VISION_MODEL_SLUG` ausente/inválido (0 consultas, 0 llamadas).
+G. UI y decisión humana
+1. `SugerenciasVision.tsx` incorpora un bloque aditivo «Referencias sugeridas por foto» con chip de categoría y confianza, nota de familia consultada, evidencia de etiquetas, hasta 3 tarjetas con referencia, descripción, fabricante, categoría real del candidato, confianza, justificación y botón «Seleccionar».
+2. La confianza <0.60 muestra advertencia ámbar y mantiene el botón habilitado: la advertencia informa, no bloquea ni autoselecciona.
+3. Solo `aplicarCandidatoSeleccionado` en `ConteoAsesorForm.tsx` asigna `referenciaConfirmada`, `inventarioDocumentoId`, descripción, fabricante, categoría y `aplicaA`. La acción y el bloque de sugerencias nunca lo invocan automáticamente; cero autocompletado y cero autocompletado inseguro.
+4. El formulario dispara la sugerencia con `void ejecutarSugerenciaProactiva(...)` (fire-and-forget) después de una foto exitosa, reutiliza `analisisSeqRef` para ignorar resultados tardíos y resetea el estado en `handleFotoChange`, `handleQuitarFoto` y `limpiarFormulario`.
+5. Sin conexión (`!online`) no se llama a la acción; se muestra un fallback offline y la selección manual sigue disponible. El bloque ofrece «Reintentar» en error, timeout o ausencia de coincidencias.
+H. Auditoría
+1. Se escribe un batch en `auditoria_matching_visual` con `origen:'proactivo'`, categoría sugerida, confianza, familias consultadas, etiquetas, estado/confianza/justificación por par y versión 1.
+2. La auditoría es best-effort con presupuesto de 500 ms: un fallo se registra en consola y nunca rompe la sugerencia. No se escribe en colecciones transaccionales.
+3. `scripts/auditoria-matching-semanal.ts` permanece sin cambios; el campo `origen` ya escrito permite separar `on_demand` y `proactivo` en un filtro futuro. El script sigue siendo read-only.
+I. Guardas de interfaz y God Node
+1. `ConteoAsesorForm.tsx` no contiene optional chaining (`?.`); el test `offline-isolation.test.ts` lo verifica.
+2. La UI no lee variables de entorno ni escribe Firestore; la lógica de red vive en la Server Action.
+J. Tests y gates locales ejecutados
+1. `npx tsc --noEmit` EXIT 0; `npm run lint` EXIT 0; `git diff --check` EXIT 0.
+2. `npm run test:ci` EXIT 0: 312 unit y 57 render; suites smoke/utils ALL PASSED. Incluye 78 tests nuevos de mapeo, selección, acción e integración por fuente, más 14 de render proactivo.
+3. `inventario-matching-ast.test.ts` PASS: `matching.ts` no fue modificado; solo se importa `rankearCandidatos` y sus tipos.
+4. `offline-isolation.test.ts` PASS: sin `?.` en `ConteoAsesorForm.tsx` y sin Firestore directo en UI/offline.
+5. `npm run build` EXIT 0; sin dependencias nuevas, sin cambios en `firestore.indexes.json` ni `firestore.rules`.
+K. UAT pendiente (bloqueada)
+1. Precisión de categoría familiar ≥70%; precisión exacta ≥70% para `ACCESORIOS`, `LUBRICANTES` y `LINEA DE CUIDADO`; `REPUESTOS` se reporta como diagnóstico.
+2. Precision@1 ≥70%; recall@10 ≥70%; p50 T2−T0 ≤5 s; 0 autocompletados inseguros.
+3. La UAT no puede ejecutarse hasta que el seed de `categorias_repuestos` (WEB-INV-053) esté autorizado/desplegado y existan ≥10 fichas por categoría/familia con `imagenes_referencia` válidas.
+L. Riesgos y rollback
+1. Riesgo principal: falsos positivos visuales. Mitigación: umbral de categoría, máximo 3, solo `coincide=true`, advertencia de confianza baja y confirmación humana obligatoria.
+2. Riesgo de latencia: presupuesto de 4.5 s en servidor y 5 s en cliente con fallback explícito; el flujo manual permanece disponible.
+3. Rollback: revertir el commit de WEB-INV-052 restaura la UI y elimina la acción; los documentos de `auditoria_matching_visual` con `origen:'proactivo'` son aditivos y no afectan el flujo transaccional.
+M. Archivos
+1. Nuevos: `src/lib/inventario/categoria-vision.json`, `categoria-vision.ts`, `sugerencias-matching.ts`, `src/lib/actions/inventario-storage.ts`, `src/app/admin/inventario-asesor/actions/sugerirReferenciasPorFoto.ts` y sus tests.
+2. Modificados de forma aditiva: `src/types/inventario.ts`, `src/components/inventario/SugerenciasVision.tsx`, `src/app/admin/inventario-asesor/ConteoAsesorForm.tsx` y el test de render.
+N. Invariantes
+1. Intactos: `src/lib/vision-client.ts`, `src/lib/inventario/matching.ts`, `src/lib/inventario/matching-visual.ts`, `package.json`, `package-lock.json`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `src/app/admin/inventario-categorias/actions/listarCategorias.ts`, `bot-tiendalasmotos/**` y `src/app/admin/inventario-aprobaciones/**`.
+2. Sin dependencias nuevas, sin bump de versión y sin cambios en `sys_permissions_matrix`.
+3. Promoción a producción bloqueada hasta el cierre de la UAT de WEB-INV-050/051 y la certificación QWEN de WEB-INV-052. El Builder no promueve en esta fase.
+4. §1–§34.31 byte-idénticas; §34.32 aditiva conforme al precedente §25.A.

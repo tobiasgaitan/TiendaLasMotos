@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import SugerenciasVision from '@/components/inventario/SugerenciasVision';
 import type {
     MatchingVisualResult,
+    RepuestoCandidato,
+    SugerenciaReferenciaResult,
     VisionConteoData,
     VisionConteoMotivo,
 } from '@/types/inventario';
@@ -443,5 +445,333 @@ describe('SugerenciasVision — matching visual', () => {
         expect(
             screen.getByRole('button', { name: /Usar cantidad sugerida/i })
         ).toBeEnabled();
+    });
+});
+
+describe('SugerenciasVision — sugerencia proactiva por foto', () => {
+    function candidato(
+        referencia: string,
+        categoria = 'REPUESTOS'
+    ): RepuestoCandidato {
+        return {
+            documento_id: `doc-${referencia}`,
+            referencia,
+            referencias_alternativas: [],
+            descripcion: `Repuesto ${referencia}`,
+            fabricante: 'BOSCH',
+            categoria,
+            aplica_a: [],
+            stock: 2,
+            score: 0,
+            coincidencias: [],
+        };
+    }
+
+    function sugerencia(
+        referencia: string,
+        confianza: number,
+        categoria = 'REPUESTOS'
+    ) {
+        return {
+            par: {
+                documento_id: `doc-${referencia}`,
+                referencia,
+                estado: 'coincide' as const,
+                coincide: true,
+                confianza,
+                justificacion: 'Misma pieza.',
+                latencia_ms: 120,
+            },
+            candidato: candidato(referencia, categoria),
+        };
+    }
+
+    function resultado(
+        overrides: Partial<SugerenciaReferenciaResult> = {}
+    ): SugerenciaReferenciaResult {
+        return {
+            success: true,
+            disponible: true,
+            categoria: 'REPUESTOS',
+            categoria_confianza: 1,
+            categoria_evidencia: ['Tire'],
+            categorias_consulta: [
+                'REPUESTOS',
+                'LOS ORIGINALES',
+                'GENERICOS',
+            ],
+            modelo: 'z-ai/glm-5.3-flash',
+            sugerencias: [
+                sugerencia('REF-001', 0.9),
+                sugerencia('REF-002', 0.8),
+                sugerencia('REF-003', 0.7),
+            ],
+            mejor: sugerencia('REF-001', 0.9),
+            pares_evaluados: 10,
+            latencia_ms: 1_200,
+            ...overrides,
+        };
+    }
+
+    it('muestra un estado de carga accesible mientras busca', () => {
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                analizandoSugerencia
+                onSeleccionarSugerencia={vi.fn()}
+            />
+        );
+
+        expect(screen.getByRole('status')).toHaveTextContent(
+            /Buscando coincidencias en el catálogo/i
+        );
+        expect(
+            screen.queryByRole('button', { name: /^Seleccionar$/i })
+        ).not.toBeInTheDocument();
+    });
+
+    it('muestra categoría, familia y top-3 sin autoseleccionar', () => {
+        const onSeleccionarSugerencia = vi.fn();
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultado()}
+                onSeleccionarSugerencia={onSeleccionarSugerencia}
+            />
+        );
+
+        expect(onSeleccionarSugerencia).not.toHaveBeenCalled();
+        expect(
+            screen.getByText(/Categoría detectada:/)
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/También se buscó en/i)
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/LOS ORIGINALES y GENERICOS/)
+        ).toBeInTheDocument();
+        expect(screen.getByText('REF-001')).toBeInTheDocument();
+        expect(screen.getByText('REF-002')).toBeInTheDocument();
+        expect(screen.getByText('REF-003')).toBeInTheDocument();
+        expect(screen.getAllByText(/Categoría: REPUESTOS/)).toHaveLength(3);
+        expect(
+            screen.getByText(/Sugerencia no vinculante/i)
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/No pudimos determinar la categoría/i)
+        ).not.toBeInTheDocument();
+    });
+
+    it('solo selecciona con clic humano', () => {
+        const onSeleccionarSugerencia = vi.fn();
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultado()}
+                onSeleccionarSugerencia={onSeleccionarSugerencia}
+            />
+        );
+
+        const botones = screen.getAllByRole('button', {
+            name: /^Seleccionar$/i,
+        });
+        expect(botones).toHaveLength(3);
+        fireEvent.click(botones[0]);
+        expect(onSeleccionarSugerencia).toHaveBeenCalledTimes(1);
+        expect(onSeleccionarSugerencia).toHaveBeenCalledWith(
+            expect.objectContaining({ referencia: 'REF-001' })
+        );
+    });
+
+    it('marca la referencia confirmada como seleccionada', () => {
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultado()}
+                referenciaConfirmada="REF-002"
+                onSeleccionarSugerencia={vi.fn()}
+            />
+        );
+
+        const seleccionada = screen.getByRole('button', {
+            name: /Seleccionada/i,
+        });
+        expect(seleccionada).toHaveAttribute('aria-pressed', 'true');
+        expect(seleccionada).toHaveTextContent('Seleccionada');
+    });
+
+    it('advierte confianza baja sin bloquear la selección', () => {
+        const onSeleccionarSugerencia = vi.fn();
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultado({
+                    sugerencias: [sugerencia('REF-001', 0.45)],
+                    mejor: sugerencia('REF-001', 0.45),
+                })}
+                onSeleccionarSugerencia={onSeleccionarSugerencia}
+            />
+        );
+
+        expect(screen.getByText(/Confianza baja:/i)).toBeInTheDocument();
+        const boton = screen.getByRole('button', {
+            name: /^Seleccionar$/i,
+        });
+        expect(boton).toBeEnabled();
+        expect(boton).toHaveAttribute('aria-pressed', 'false');
+        fireEvent.click(boton);
+        expect(onSeleccionarSugerencia).toHaveBeenCalledTimes(1);
+    });
+
+    it('muestra el fallback de timeout y permite reintentar', () => {
+        const onReintentarSugerencia = vi.fn();
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultado({
+                    disponible: false,
+                    motivo: 'timeout',
+                    sugerencias: [],
+                    mejor: null,
+                    message:
+                        'La comparación visual tardó demasiado. Elige la referencia manualmente o reintenta.',
+                })}
+                onReintentarSugerencia={onReintentarSugerencia}
+            />
+        );
+
+        expect(
+            screen.getByText(/tardó demasiado/i)
+        ).toBeInTheDocument();
+        fireEvent.click(
+            screen.getByRole('button', { name: /Reintentar/i })
+        );
+        expect(onReintentarSugerencia).toHaveBeenCalledTimes(1);
+    });
+
+    it('muestra el error de sugerencia sin romper el conteo', () => {
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                errorSugerencia="No se pudieron sugerir referencias."
+            />
+        );
+
+        expect(
+            screen.getByText('No se pudieron sugerir referencias.')
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: /Usar cantidad sugerida/i })
+        ).toBeEnabled();
+    });
+
+    it.each([
+        [
+            'categoria_baja_confianza',
+            'No pudimos determinar la categoría con confianza suficiente. Elige la referencia manualmente o repite la foto.',
+        ],
+        [
+            'sin_candidatos',
+            'No encontramos candidatos en esta categoría. Elige la referencia manualmente.',
+        ],
+        [
+            'sin_referencias',
+            'No hay fichas con imagen de referencia en esta categoría. Elige la referencia manualmente.',
+        ],
+        [
+            'no_configurado',
+            'La sugerencia visual no está configurada. Elige la referencia manualmente.',
+        ],
+        [
+            'error',
+            'No se pudieron sugerir referencias. Elige la referencia manualmente.',
+        ],
+    ] as const)(
+        'muestra el fallback %s con el copy aprobado',
+        (motivo, mensaje) => {
+            render(
+                <SugerenciasVision
+                    {...PROPS_BASE}
+                    conteoMultimodal={conteo()}
+                    onUsarCantidadMultimodal={vi.fn()}
+                    sugerenciaReferencia={resultado({
+                        disponible: false,
+                        motivo,
+                        categoria:
+                            motivo === 'categoria_baja_confianza'
+                                ? null
+                                : 'REPUESTOS',
+                        sugerencias: [],
+                        mejor: null,
+                        message: mensaje,
+                    })}
+                />
+            );
+
+            expect(screen.getByText(mensaje)).toBeInTheDocument();
+            expect(
+                screen.getByText(/Sugerencia no vinculante/i)
+            ).toBeInTheDocument();
+        }
+    );
+
+    it('muestra el fallback de sin coincidencias con disponible=true', () => {
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultado({
+                    disponible: true,
+                    sugerencias: [],
+                    mejor: null,
+                    message:
+                        'Ninguna ficha candidata coincide con la foto. Elige la referencia manualmente.',
+                })}
+                onReintentarSugerencia={vi.fn()}
+            />
+        );
+
+        expect(
+            screen.getByText(/Ninguna ficha candidata coincide/i)
+        ).toBeInTheDocument();
+    });
+
+    it('conserva el bloque manual de coincidencia visual', () => {
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                puedeVerificarMatching
+                onVerificarMatching={vi.fn()}
+                sugerenciaReferencia={resultado()}
+                onSeleccionarSugerencia={vi.fn()}
+            />
+        );
+
+        expect(screen.getByText(/Coincidencia visual \(IA\)/i)).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', {
+                name: /Verificar coincidencia visual/i,
+            })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/Referencias sugeridas por foto/i)
+        ).toBeInTheDocument();
     });
 });

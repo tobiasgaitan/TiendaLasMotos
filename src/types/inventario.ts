@@ -229,6 +229,39 @@ export interface MatchingVisualResult {
     latencia_ms: number;
 }
 
+/**
+ * WEB-INV-052 — Sugerencia proactiva de referencias por foto.
+ * Aditivo: no modifica MatchingVisualResult ni el flujo manual existente.
+ */
+export type SugerenciaReferenciaMotivo =
+    | 'categoria_baja_confianza'
+    | 'sin_candidatos'
+    | 'sin_referencias'
+    | 'no_configurado'
+    | 'timeout'
+    | 'error';
+
+export interface SugerenciaReferencia {
+    par: MatchingVisualPar;
+    candidato: RepuestoCandidato;
+}
+
+export interface SugerenciaReferenciaResult {
+    success: boolean;
+    disponible: boolean;
+    categoria: string | null;
+    categoria_confianza: number;
+    categoria_evidencia: string[];
+    categorias_consulta: string[];
+    motivo?: SugerenciaReferenciaMotivo;
+    modelo: string | null;
+    sugerencias: SugerenciaReferencia[];
+    mejor: SugerenciaReferencia | null;
+    pares_evaluados: number;
+    latencia_ms: number;
+    message?: string;
+}
+
 export interface BuscarCandidatosResult {
     success: boolean;
     message?: string;

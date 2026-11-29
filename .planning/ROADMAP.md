@@ -286,3 +286,14 @@
 - [x] **Gates locales:** `test:ci` EXIT 0 (234 unit, 43 render), `tsc`/`lint` EXIT 0.
 - [ ] **Seed dry-run/apply/verify:** pendiente de credenciales y autorización del Director (Firestore compartido beta/prod).
 - [ ] **UAT beta y promoción:** CRUD, dropdowns, permisos, latencia ≤500 ms, 0 huérfanos, `§34.31`.
+
+## Fase 052 — WEB-INV-052: sugerencia proactiva de referencias por foto (IMPLEMENTADO LOCAL, 2026-11-28)
+- [x] **Mapeo versionado:** `categoria-vision.json` + `categoria-vision.ts` con umbral 0.60, familias primarias y términos en español; `REPUESTOS` consulta `LOS ORIGINALES` y `GENERICOS` como familia.
+- [x] **Selección pura:** `sugerencias-matching.ts` con máximo 3, solo `coincide=true`, sin relleno, desempate determinista y constantes de política.
+- [x] **Server Action:** `sugerirReferenciasPorFoto.ts` con Faraday Cage, resolución server-side de categoría, ventana 120/categoría, top-10 y timeout 4.5 s/5 s.
+- [x] **Guardas pre-LLM:** categoría baja, sin documentos, sin referencias válidas y sin configuración de OpenRouter devuelven 0 llamadas al modelo.
+- [x] **UI no vinculante:** bloque proactivo en `SugerenciasVision.tsx`; `ConteoAsesorForm.tsx` dispara con `void`, respeta offline, ignora resultados tardíos y solo `aplicarCandidatoSeleccionado` confirma la referencia.
+- [x] **Auditoría:** batch `origen:'proactivo'` best-effort 500 ms; el script semanal queda intacto y el campo `origen` permite separar `on_demand` y `proactivo` en el futuro.
+- [x] **Gates locales:** `test:ci` EXIT 0 (312 unit, 57 render), `tsc`/`lint`/`build`/`git diff --check` EXIT 0; AST freeze y offline-isolation PASS.
+- [ ] **UAT beta:** precisión familiar ≥70%, exacta ≥70% en `ACCESORIOS`/`LUBRICANTES`/`LINEA DE CUIDADO`, Precision@1 ≥70%, recall@10 ≥70%, p50 ≤5 s, 0 autocompletados inseguros.
+- [ ] **Promoción:** bloqueada hasta cerrar UAT WEB-INV-050/051 y certificación QWEN; Builder no promueve en esta fase.

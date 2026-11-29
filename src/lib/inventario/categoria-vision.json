@@ -1,0 +1,3435 @@
+{
+  "version": 1,
+  "umbral_confianza": 0.6,
+  "denominador_confianza": 3,
+  "penalizacion_ambiguedad": 0.5,
+  "familias": {
+    "REPUESTOS": [
+      "REPUESTOS",
+      "LOS ORIGINALES",
+      "GENERICOS"
+    ],
+    "ACCESORIOS": [
+      "ACCESORIOS"
+    ],
+    "LUBRICANTES": [
+      "LUBRICANTES"
+    ],
+    "LINEA DE CUIDADO": [
+      "LINEA DE CUIDADO"
+    ]
+  },
+  "etiquetas": {
+    "tire": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "llanta",
+          "neumatico",
+          "rin"
+        ]
+      }
+    ],
+    "wheel": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "rueda",
+          "rin",
+          "llanta"
+        ]
+      }
+    ],
+    "rim": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "rin",
+          "rueda",
+          "aro"
+        ]
+      }
+    ],
+    "spoke": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "rayo",
+          "radios"
+        ]
+      }
+    ],
+    "hub": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "buje",
+          "maza",
+          "cubo"
+        ]
+      }
+    ],
+    "axle": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "eje",
+          "flecha"
+        ]
+      }
+    ],
+    "brake": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "freno",
+          "frenos"
+        ]
+      }
+    ],
+    "brake pad": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "pastilla",
+          "balata",
+          "pastillas freno"
+        ]
+      }
+    ],
+    "disc brake": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "disco freno",
+          "freno disco"
+        ]
+      }
+    ],
+    "brake disc": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "disco freno",
+          "freno disco"
+        ]
+      }
+    ],
+    "brake rotor": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "disco freno",
+          "rotor freno"
+        ]
+      }
+    ],
+    "brake drum": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "tambor freno",
+          "campana freno"
+        ]
+      }
+    ],
+    "brake shoe": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "zapata",
+          "zapatas freno"
+        ]
+      }
+    ],
+    "brake caliper": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "caliper",
+          "pinza freno",
+          "calibrador"
+        ]
+      }
+    ],
+    "caliper": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "caliper",
+          "pinza freno",
+          "calibrador"
+        ]
+      }
+    ],
+    "master cylinder": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bomba freno",
+          "cilindro maestro"
+        ]
+      }
+    ],
+    "brake hose": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "manguera freno",
+          "linea freno"
+        ]
+      }
+    ],
+    "brake lever": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "maneta freno",
+          "palanca freno"
+        ]
+      }
+    ],
+    "chain": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "cadena",
+          "transmision"
+        ]
+      }
+    ],
+    "sprocket": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "pinon",
+          "catalina",
+          "piñon"
+        ]
+      }
+    ],
+    "chain kit": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "kit arrastre",
+          "kit cadena",
+          "cadena pinon"
+        ]
+      }
+    ],
+    "chain guard": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "protector cadena",
+          "guarda cadena"
+        ]
+      }
+    ],
+    "chain tensioner": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "tensor cadena",
+          "templador cadena"
+        ]
+      }
+    ],
+    "chain slider": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "deslizador cadena",
+          "guia cadena"
+        ]
+      }
+    ],
+    "filter": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "filtro",
+          "filtros"
+        ]
+      }
+    ],
+    "air filter": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "filtro aire",
+          "filtro de aire"
+        ]
+      }
+    ],
+    "oil filter": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "filtro aceite",
+          "filtro de aceite"
+        ]
+      }
+    ],
+    "fuel filter": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "filtro gasolina",
+          "filtro combustible"
+        ]
+      }
+    ],
+    "spark plug": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bujia",
+          "bujias"
+        ]
+      }
+    ],
+    "spark plug cap": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "capuchon bujia",
+          "cachucha bujia"
+        ]
+      }
+    ],
+    "ignition coil": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bobina encendido",
+          "bobina"
+        ]
+      }
+    ],
+    "battery": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bateria",
+          "acumulador"
+        ]
+      }
+    ],
+    "mirror": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "espejo",
+          "retrovisor"
+        ]
+      }
+    ],
+    "seat": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "asiento",
+          "sillin"
+        ]
+      }
+    ],
+    "exhaust": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "escape",
+          "exosto",
+          "silenciador"
+        ]
+      }
+    ],
+    "muffler": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "silenciador",
+          "mofle",
+          "escape"
+        ]
+      }
+    ],
+    "exhaust pipe": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "tubo escape",
+          "tuberia escape"
+        ]
+      }
+    ],
+    "suspension": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "suspension",
+          "suspensiones"
+        ]
+      }
+    ],
+    "shock absorber": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "amortiguador",
+          "amortiguadores"
+        ]
+      }
+    ],
+    "fork": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "horquilla",
+          "barra suspension"
+        ]
+      }
+    ],
+    "fork seal": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "retenedor horquilla",
+          "sello horquilla"
+        ]
+      }
+    ],
+    "handlebar": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "manubrio",
+          "manillar",
+          "timon"
+        ]
+      }
+    ],
+    "handlebar grip": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "puno",
+          "puños",
+          "empunadura"
+        ]
+      }
+    ],
+    "grip": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 1,
+        "terminos": [
+          "puno",
+          "empunadura"
+        ]
+      }
+    ],
+    "carburetor": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "carburador",
+          "carburadores"
+        ]
+      }
+    ],
+    "carburetor jet": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "chicler",
+          "jet carburador"
+        ]
+      }
+    ],
+    "clutch": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "clutch",
+          "embrague"
+        ]
+      }
+    ],
+    "clutch cable": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "cable embrague",
+          "cable clutch"
+        ]
+      }
+    ],
+    "clutch disc": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "disco embrague",
+          "disco clutch"
+        ]
+      }
+    ],
+    "clutch basket": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "canasta embrague",
+          "cesta clutch"
+        ]
+      }
+    ],
+    "piston": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "piston",
+          "pistones"
+        ]
+      }
+    ],
+    "piston ring": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "anillo piston",
+          "segmento piston"
+        ]
+      }
+    ],
+    "cylinder": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "cilindro",
+          "cilindros"
+        ]
+      }
+    ],
+    "cylinder head": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "culata",
+          "tapa cilindro"
+        ]
+      }
+    ],
+    "cylinder kit": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "kit cilindro",
+          "kit piston cilindro"
+        ]
+      }
+    ],
+    "gasket": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "empaque",
+          "junta"
+        ]
+      }
+    ],
+    "head gasket": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "empaque culata",
+          "junta culata"
+        ]
+      }
+    ],
+    "bearing": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "rodamiento",
+          "balinera",
+          "ruleman"
+        ]
+      }
+    ],
+    "wheel bearing": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "rodamiento rueda",
+          "balinera rueda"
+        ]
+      }
+    ],
+    "steering bearing": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "rodamiento direccion",
+          "balinera direccion"
+        ]
+      }
+    ],
+    "cable": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "cable",
+          "guaya"
+        ]
+      }
+    ],
+    "lever": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "palanca",
+          "maneta"
+        ]
+      }
+    ],
+    "pedal": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "pedal",
+          "pedales"
+        ]
+      }
+    ],
+    "fender": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "guardabarros",
+          "guardafango"
+        ]
+      }
+    ],
+    "fuel tank": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "tanque combustible",
+          "tanque gasolina"
+        ]
+      }
+    ],
+    "tank": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "tanque"
+        ]
+      }
+    ],
+    "radiator": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "radiador",
+          "radiadores"
+        ]
+      }
+    ],
+    "stator": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "stator",
+          "estator"
+        ]
+      }
+    ],
+    "cdi": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "cdi",
+          "encendido"
+        ]
+      }
+    ],
+    "ecu": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "ecu",
+          "computador"
+        ]
+      }
+    ],
+    "headlight": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "faro",
+          "farola",
+          "luz delantera"
+        ]
+      }
+    ],
+    "headlight bulb": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bombillo",
+          "bombilla faro"
+        ]
+      }
+    ],
+    "taillight": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "stop",
+          "luz trasera",
+          "farola trasera"
+        ]
+      }
+    ],
+    "tail light": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "stop",
+          "luz trasera",
+          "farola trasera"
+        ]
+      }
+    ],
+    "brake light": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "luz freno",
+          "stop"
+        ]
+      }
+    ],
+    "turn signal": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "direccional",
+          "guino",
+          "señal"
+        ]
+      }
+    ],
+    "speedometer": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "velocimetro",
+          "tablero"
+        ]
+      }
+    ],
+    "horn": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bocina",
+          "claxon"
+        ]
+      }
+    ],
+    "ignition": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "encendido",
+          "llave encendido"
+        ]
+      }
+    ],
+    "kick starter": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "pata arranque",
+          "pedal arranque"
+        ]
+      }
+    ],
+    "kickstand": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "pata apoyo",
+          "pata lateral"
+        ]
+      }
+    ],
+    "side stand": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "pata lateral",
+          "pata apoyo"
+        ]
+      }
+    ],
+    "center stand": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "pata central",
+          "caballete"
+        ]
+      }
+    ],
+    "footrest": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "reposapie",
+          "estribo"
+        ]
+      }
+    ],
+    "fuel pump": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bomba gasolina",
+          "bomba combustible"
+        ]
+      }
+    ],
+    "fuel injector": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "inyector",
+          "inyectores"
+        ]
+      }
+    ],
+    "injector": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "inyector",
+          "inyectores"
+        ]
+      }
+    ],
+    "engine": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "motor",
+          "motores"
+        ]
+      }
+    ],
+    "crankshaft": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "cigueñal",
+          "ciguenal"
+        ]
+      }
+    ],
+    "camshaft": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "arbol levas",
+          "levas"
+        ]
+      }
+    ],
+    "valve": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "valvula",
+          "valvulas"
+        ]
+      }
+    ],
+    "timing chain": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "cadena distribucion",
+          "cadena tiempo"
+        ]
+      }
+    ],
+    "driveshaft": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "cardan",
+          "eje transmision"
+        ]
+      }
+    ],
+    "gear": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "engranaje",
+          "piñoneria"
+        ]
+      }
+    ],
+    "transmission": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "transmision",
+          "caja cambios"
+        ]
+      }
+    ],
+    "gearbox": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "caja cambios",
+          "transmision"
+        ]
+      }
+    ],
+    "oil seal": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "retenedor",
+          "sello aceite"
+        ]
+      }
+    ],
+    "seal": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "sello",
+          "retenedor"
+        ]
+      }
+    ],
+    "o-ring": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "oring",
+          "empaque torico"
+        ]
+      }
+    ],
+    "fuel hose": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "manguera gasolina",
+          "manguera combustible"
+        ]
+      }
+    ],
+    "hose": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "manguera",
+          "mangueras"
+        ]
+      }
+    ],
+    "clamp": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 1,
+        "terminos": [
+          "abrazadera",
+          "abrazaderas"
+        ]
+      }
+    ],
+    "bolt": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 1,
+        "terminos": [
+          "tornillo",
+          "perno"
+        ]
+      }
+    ],
+    "nut": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 1,
+        "terminos": [
+          "tuerca",
+          "tuercas"
+        ]
+      }
+    ],
+    "screw": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 1,
+        "terminos": [
+          "tornillo",
+          "tornillos"
+        ]
+      }
+    ],
+    "washer": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 1,
+        "terminos": [
+          "arandela",
+          "arandelas"
+        ]
+      }
+    ],
+    "spring": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 1,
+        "terminos": [
+          "resorte",
+          "resortes"
+        ]
+      }
+    ],
+    "fairing": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "carenaje",
+          "carenajes"
+        ]
+      }
+    ],
+    "side panel": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "panel lateral",
+          "tapa lateral"
+        ]
+      }
+    ],
+    "grille": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "rejilla",
+          "parrilla"
+        ]
+      }
+    ],
+    "key": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "llave",
+          "llaves"
+        ]
+      }
+    ],
+    "switch": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "interruptor",
+          "switch"
+        ]
+      }
+    ],
+    "relay": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "rele",
+          "relay"
+        ]
+      }
+    ],
+    "fuse": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "fusible",
+          "fusibles"
+        ]
+      }
+    ],
+    "wiring": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "cableado",
+          "instalacion electrica"
+        ]
+      }
+    ],
+    "wiring harness": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "arnes",
+          "cableado"
+        ]
+      }
+    ],
+    "sensor": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "sensor",
+          "sensores"
+        ]
+      }
+    ],
+    "oxygen sensor": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "sonda lambda",
+          "sensor oxigeno"
+        ]
+      }
+    ],
+    "thermostat": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "termostato"
+        ]
+      }
+    ],
+    "water pump": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bomba agua",
+          "bomba refrigerante"
+        ]
+      }
+    ],
+    "oil pump": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bomba aceite"
+        ]
+      }
+    ],
+    "oil cooler": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "enfriador aceite",
+          "radiador aceite"
+        ]
+      }
+    ],
+    "throttle body": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "cuerpo aceleracion",
+          "cuerpo mariposa"
+        ]
+      }
+    ],
+    "intake manifold": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "multiple admision",
+          "admision"
+        ]
+      }
+    ],
+    "catalytic converter": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "catalizador",
+          "convertidor catalitico"
+        ]
+      }
+    ],
+    "flywheel": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "volante motor",
+          "volante inercia"
+        ]
+      }
+    ],
+    "connecting rod": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "biela",
+          "bielas"
+        ]
+      }
+    ],
+    "ball joint": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "rotula",
+          "rotulas"
+        ]
+      }
+    ],
+    "tie rod": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "terminal direccion",
+          "barra direccion"
+        ]
+      }
+    ],
+    "steering": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "direccion",
+          "timon"
+        ]
+      }
+    ],
+    "throttle": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "acelerador",
+          "puño acelerador"
+        ]
+      }
+    ],
+    "license plate": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 1,
+        "terminos": [
+          "placa",
+          "portaplaca"
+        ]
+      }
+    ],
+    "plate holder": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 2,
+        "terminos": [
+          "portaplaca",
+          "soporte placa"
+        ]
+      }
+    ],
+    "helmet": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "casco",
+          "cascos"
+        ]
+      }
+    ],
+    "full face helmet": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "casco integral",
+          "casco cerrado"
+        ]
+      }
+    ],
+    "open face helmet": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "casco abierto",
+          "casco tres cuartos"
+        ]
+      }
+    ],
+    "modular helmet": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "casco modular",
+          "casco abatible"
+        ]
+      }
+    ],
+    "helmet visor": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "visor casco",
+          "pantalla casco"
+        ]
+      }
+    ],
+    "helmet lock": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "candado casco",
+          "seguro casco"
+        ]
+      }
+    ],
+    "helmet bag": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "bolsa casco",
+          "forro casco"
+        ]
+      }
+    ],
+    "gloves": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "guantes",
+          "guante"
+        ]
+      }
+    ],
+    "motorcycle gloves": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "guantes moto",
+          "guantes motociclista"
+        ]
+      }
+    ],
+    "jacket": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "chaqueta",
+          "chamarra"
+        ]
+      }
+    ],
+    "motorcycle jacket": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "chaqueta moto",
+          "chaqueta motociclista"
+        ]
+      }
+    ],
+    "boots": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "botas",
+          "bota"
+        ]
+      }
+    ],
+    "motorcycle boots": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "botas moto",
+          "botas motociclista"
+        ]
+      }
+    ],
+    "backpack": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "morral",
+          "mochila"
+        ]
+      }
+    ],
+    "tank bag": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "bolsa tanque",
+          "bolso tanque"
+        ]
+      }
+    ],
+    "saddlebag": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "alforja",
+          "alforjas"
+        ]
+      }
+    ],
+    "side case": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "maleta lateral",
+          "maletas laterales"
+        ]
+      }
+    ],
+    "pannier": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "maleta lateral",
+          "alforja"
+        ]
+      }
+    ],
+    "top case": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "baul",
+          "maleta trasera"
+        ]
+      }
+    ],
+    "luggage": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "equipaje",
+          "maletas"
+        ]
+      }
+    ],
+    "luggage rack": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "parrilla",
+          "portaequipaje"
+        ]
+      }
+    ],
+    "top rack": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "parrilla trasera",
+          "portaequipaje"
+        ]
+      }
+    ],
+    "sissy bar": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "respaldo",
+          "espaldar"
+        ]
+      }
+    ],
+    "backrest": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "respaldo",
+          "espaldar"
+        ]
+      }
+    ],
+    "crash bar": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "defensa moto",
+          "protector moto"
+        ]
+      }
+    ],
+    "engine guard": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "protector motor",
+          "defensa motor"
+        ]
+      }
+    ],
+    "lock": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "candado",
+          "candados"
+        ]
+      }
+    ],
+    "disc lock": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "candado disco",
+          "seguro disco"
+        ]
+      }
+    ],
+    "cable lock": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "candado cable",
+          "guaya candado"
+        ]
+      }
+    ],
+    "chain lock": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "candado cadena",
+          "cadena candado"
+        ]
+      }
+    ],
+    "u-lock": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "candado u",
+          "candado herradura"
+        ]
+      }
+    ],
+    "padlock": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "candado",
+          "candados"
+        ]
+      }
+    ],
+    "alarm": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "alarma",
+          "alarmas"
+        ]
+      }
+    ],
+    "phone holder": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "soporte celular",
+          "portacelular"
+        ]
+      }
+    ],
+    "phone mount": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "soporte celular",
+          "portacelular"
+        ]
+      }
+    ],
+    "mount": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "soporte",
+          "montura"
+        ]
+      }
+    ],
+    "holder": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "soporte",
+          "porta"
+        ]
+      }
+    ],
+    "gps": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "gps",
+          "navegador"
+        ]
+      }
+    ],
+    "tracker": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "rastreador",
+          "localizador"
+        ]
+      }
+    ],
+    "motorcycle cover": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "cubierta moto",
+          "forro moto"
+        ]
+      }
+    ],
+    "cover": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "cubierta",
+          "forro"
+        ]
+      }
+    ],
+    "rain cover": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "cubierta lluvia",
+          "forro agua"
+        ]
+      }
+    ],
+    "raincoat": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "impermeable",
+          "capote"
+        ]
+      }
+    ],
+    "rain suit": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "traje agua",
+          "traje lluvia"
+        ]
+      }
+    ],
+    "rain pants": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "pantalon agua",
+          "pantalon lluvia"
+        ]
+      }
+    ],
+    "vest": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "chaleco",
+          "chalecos"
+        ]
+      }
+    ],
+    "reflective vest": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "chaleco reflectivo",
+          "chaleco seguridad"
+        ]
+      }
+    ],
+    "goggles": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "gafas",
+          "goggles"
+        ]
+      }
+    ],
+    "sunglasses": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "gafas sol",
+          "lentes"
+        ]
+      }
+    ],
+    "motorcycle glasses": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "gafas moto",
+          "lentes moto"
+        ]
+      }
+    ],
+    "knee pads": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "rodilleras",
+          "rodillera"
+        ]
+      }
+    ],
+    "elbow pads": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "coderas",
+          "codera"
+        ]
+      }
+    ],
+    "back protector": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "protector espalda",
+          "espaldera"
+        ]
+      }
+    ],
+    "chest protector": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "protector pecho",
+          "pechera"
+        ]
+      }
+    ],
+    "neck gaiter": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "buff",
+          "cuello"
+        ]
+      }
+    ],
+    "balaclava": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "pasamontañas",
+          "balaclava"
+        ]
+      }
+    ],
+    "face mask": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "mascarilla",
+          "tapabocas"
+        ]
+      }
+    ],
+    "bandana": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "bandana",
+          "pañuelo"
+        ]
+      }
+    ],
+    "cap": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "gorra",
+          "gorras"
+        ]
+      }
+    ],
+    "t-shirt": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "camiseta",
+          "franela"
+        ]
+      }
+    ],
+    "hoodie": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "buzo",
+          "sudadera"
+        ]
+      }
+    ],
+    "pants": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "pantalon",
+          "pantalones"
+        ]
+      }
+    ],
+    "intercom": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "intercomunicador",
+          "intercom"
+        ]
+      }
+    ],
+    "action camera": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "camara accion",
+          "camara deportiva"
+        ]
+      }
+    ],
+    "camera": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "camara",
+          "camaras"
+        ]
+      }
+    ],
+    "dash cam": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "camara tablero",
+          "dashcam"
+        ]
+      }
+    ],
+    "helmet camera": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "camara casco",
+          "camara moto"
+        ]
+      }
+    ],
+    "chest mount": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "soporte pecho",
+          "arnes camara"
+        ]
+      }
+    ],
+    "selfie stick": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "selfie",
+          "palo selfie"
+        ]
+      }
+    ],
+    "drone": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "dron",
+          "drone"
+        ]
+      }
+    ],
+    "speaker": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "parlante",
+          "bocina"
+        ]
+      }
+    ],
+    "bluetooth speaker": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "parlante bluetooth",
+          "bocina bluetooth"
+        ]
+      }
+    ],
+    "radio": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "radio",
+          "emisora"
+        ]
+      }
+    ],
+    "usb charger": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "cargador usb",
+          "cargador moto"
+        ]
+      }
+    ],
+    "power bank": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "power bank",
+          "bateria portatil"
+        ]
+      }
+    ],
+    "tool kit": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "kit herramientas",
+          "herramientas"
+        ]
+      }
+    ],
+    "tool bag": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "bolsa herramientas",
+          "cartera herramientas"
+        ]
+      }
+    ],
+    "tire repair kit": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "kit reparacion llanta",
+          "kit pinchazo"
+        ]
+      }
+    ],
+    "tire pump": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "bomba aire",
+          "inflador"
+        ]
+      }
+    ],
+    "pressure gauge": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "manometro",
+          "medidor presion"
+        ]
+      }
+    ],
+    "waterproof bag": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "bolsa impermeable",
+          "bolsa agua"
+        ]
+      }
+    ],
+    "dry bag": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "bolsa seca",
+          "bolsa impermeable"
+        ]
+      }
+    ],
+    "bungee cord": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "cuerda elastica",
+          "tensor"
+        ]
+      }
+    ],
+    "cargo net": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "red carga",
+          "red equipaje"
+        ]
+      }
+    ],
+    "straps": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "correas",
+          "amarres"
+        ]
+      }
+    ],
+    "trailer": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 2,
+        "terminos": [
+          "remolque",
+          "trailer"
+        ]
+      }
+    ],
+    "seat cover": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "forro asiento",
+          "cubierta asiento"
+        ]
+      }
+    ],
+    "gel seat": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "asiento gel",
+          "cojin gel"
+        ]
+      }
+    ],
+    "steering damper": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "amortiguador direccion",
+          "estabilizador"
+        ]
+      }
+    ],
+    "windshield": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "parabrisas",
+          "visor"
+        ]
+      }
+    ],
+    "windscreen": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "parabrisas",
+          "visor"
+        ]
+      }
+    ],
+    "first aid kit": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "botiquin",
+          "kit primeros auxilios"
+        ]
+      }
+    ],
+    "fire extinguisher": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 3,
+        "terminos": [
+          "extintor",
+          "matafuego"
+        ]
+      }
+    ],
+    "umbrella": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 1,
+        "terminos": [
+          "paraguas",
+          "sombrilla"
+        ]
+      }
+    ],
+    "flag": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 1,
+        "terminos": [
+          "bandera",
+          "banderas"
+        ]
+      }
+    ],
+    "sticker": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 1,
+        "terminos": [
+          "calcomania",
+          "sticker"
+        ]
+      }
+    ],
+    "keychain": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 1,
+        "terminos": [
+          "llavero",
+          "llaveros"
+        ]
+      }
+    ],
+    "mug": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 1,
+        "terminos": [
+          "mug",
+          "taza"
+        ]
+      }
+    ],
+    "adapter": [
+      {
+        "categoria": "ACCESORIOS",
+        "peso": 1,
+        "terminos": [
+          "adaptador",
+          "adaptadores"
+        ]
+      }
+    ],
+    "oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite",
+          "lubricante"
+        ]
+      }
+    ],
+    "motor oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite motor",
+          "aceite moto"
+        ]
+      }
+    ],
+    "engine oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite motor",
+          "aceite motor"
+        ]
+      }
+    ],
+    "lubricant": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "lubricante",
+          "lubricantes"
+        ]
+      }
+    ],
+    "lubricating oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite lubricante",
+          "lubricante"
+        ]
+      }
+    ],
+    "grease": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "grasa",
+          "grasas"
+        ]
+      }
+    ],
+    "chain lube": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "lubricante cadena",
+          "aceite cadena"
+        ]
+      }
+    ],
+    "chain lubricant": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "lubricante cadena",
+          "aceite cadena"
+        ]
+      }
+    ],
+    "chain oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite cadena",
+          "lubricante cadena"
+        ]
+      }
+    ],
+    "brake fluid": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "liquido frenos",
+          "fluido frenos"
+        ]
+      }
+    ],
+    "coolant": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "refrigerante",
+          "anticongelante"
+        ]
+      }
+    ],
+    "antifreeze": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "anticongelante",
+          "refrigerante"
+        ]
+      }
+    ],
+    "transmission fluid": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite transmision",
+          "fluido transmision"
+        ]
+      }
+    ],
+    "fork oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite horquilla",
+          "aceite suspension"
+        ]
+      }
+    ],
+    "2t oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite 2t",
+          "aceite dos tiempos"
+        ]
+      }
+    ],
+    "4t oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite 4t",
+          "aceite cuatro tiempos"
+        ]
+      }
+    ],
+    "gear oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite engranajes",
+          "valvulina"
+        ]
+      }
+    ],
+    "differential oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite diferencial"
+        ]
+      }
+    ],
+    "hydraulic oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite hidraulico"
+        ]
+      }
+    ],
+    "penetrating oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite penetrante",
+          "aflojatodo"
+        ]
+      }
+    ],
+    "wd-40": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "wd40",
+          "aflojatodo"
+        ]
+      }
+    ],
+    "silicone spray": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 2,
+        "terminos": [
+          "silicona spray",
+          "spray silicona"
+        ]
+      }
+    ],
+    "spray lubricant": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "lubricante spray",
+          "spray lubricante"
+        ]
+      }
+    ],
+    "oil bottle": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "botella aceite",
+          "envase aceite"
+        ]
+      }
+    ],
+    "fluid": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 1,
+        "terminos": [
+          "liquido",
+          "fluido"
+        ]
+      }
+    ],
+    "motorcycle oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite moto",
+          "aceite motocicleta"
+        ]
+      }
+    ],
+    "synthetic oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite sintetico"
+        ]
+      }
+    ],
+    "mineral oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite mineral"
+        ]
+      }
+    ],
+    "semi-synthetic oil": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aceite semisintetico"
+        ]
+      }
+    ],
+    "additive": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 2,
+        "terminos": [
+          "aditivo",
+          "aditivos"
+        ]
+      }
+    ],
+    "fuel additive": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "aditivo combustible",
+          "aditivo gasolina"
+        ]
+      }
+    ],
+    "octane booster": [
+      {
+        "categoria": "LUBRICANTES",
+        "peso": 3,
+        "terminos": [
+          "octanador",
+          "mejorador octanaje"
+        ]
+      }
+    ],
+    "cleaner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "limpiador",
+          "limpiadores"
+        ]
+      }
+    ],
+    "wax": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cera",
+          "ceras"
+        ]
+      }
+    ],
+    "polish": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "pulidor",
+          "pulimento"
+        ]
+      }
+    ],
+    "shampoo": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "champu",
+          "shampoo"
+        ]
+      }
+    ],
+    "car shampoo": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "champu auto",
+          "champu moto"
+        ]
+      }
+    ],
+    "motorcycle shampoo": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "champu moto",
+          "champu motocicleta"
+        ]
+      }
+    ],
+    "soap": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "jabon",
+          "jabones"
+        ]
+      }
+    ],
+    "detergent": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "detergente",
+          "detergentes"
+        ]
+      }
+    ],
+    "degreaser": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "desengrasante",
+          "desengrasantes"
+        ]
+      }
+    ],
+    "protectant": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "protector",
+          "protectores"
+        ]
+      }
+    ],
+    "microfiber": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "microfibra",
+          "microfibras"
+        ]
+      }
+    ],
+    "microfiber towel": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "paño microfibra",
+          "toalla microfibra"
+        ]
+      }
+    ],
+    "towel": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "paño",
+          "toalla"
+        ]
+      }
+    ],
+    "sponge": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "esponja",
+          "esponjas"
+        ]
+      }
+    ],
+    "brush": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "cepillo",
+          "cepillos"
+        ]
+      }
+    ],
+    "chain cleaner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "limpiador cadena",
+          "desengrasante cadena"
+        ]
+      }
+    ],
+    "chain brush": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cepillo cadena",
+          "cepillo moto"
+        ]
+      }
+    ],
+    "rust remover": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "removedor oxido",
+          "quitamanchas oxido"
+        ]
+      }
+    ],
+    "rust converter": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "convertidor oxido",
+          "neutralizador oxido"
+        ]
+      }
+    ],
+    "anti-rust": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "anticorrosivo",
+          "anti oxido"
+        ]
+      }
+    ],
+    "undercoating": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "bajo recubrimiento",
+          "proteccion bajos"
+        ]
+      }
+    ],
+    "paint": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "pintura",
+          "pinturas"
+        ]
+      }
+    ],
+    "touch up paint": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "pintura retoque",
+          "lapiz pintura"
+        ]
+      }
+    ],
+    "sealant": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "sellador",
+          "sellantes"
+        ]
+      }
+    ],
+    "ceramic coating": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "recubrimiento ceramico",
+          "ceramico"
+        ]
+      }
+    ],
+    "ceramic spray": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "spray ceramico",
+          "ceramico spray"
+        ]
+      }
+    ],
+    "graphene coating": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "recubrimiento grafeno",
+          "grafeno"
+        ]
+      }
+    ],
+    "tire shine": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "brillo llanta",
+          "abrillantador llanta"
+        ]
+      }
+    ],
+    "tire cleaner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "limpiador llanta",
+          "limpiador rueda"
+        ]
+      }
+    ],
+    "tire dressing": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "brillo llanta",
+          "acondicionador llanta"
+        ]
+      }
+    ],
+    "dashboard cleaner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "limpiador tablero",
+          "limpiador interiores"
+        ]
+      }
+    ],
+    "upholstery cleaner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "limpiador tapiceria",
+          "limpiador asientos"
+        ]
+      }
+    ],
+    "glass cleaner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "limpiador vidrios",
+          "limpiavidrios"
+        ]
+      }
+    ],
+    "insect remover": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "removedor insectos",
+          "quitainsectos"
+        ]
+      }
+    ],
+    "tar remover": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "removedor alquitran",
+          "quitabrea"
+        ]
+      }
+    ],
+    "bug remover": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "removedor insectos",
+          "quitainsectos"
+        ]
+      }
+    ],
+    "polish compound": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "compuesto pulidor",
+          "pulimento"
+        ]
+      }
+    ],
+    "rubbing compound": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "compuesto lijador",
+          "pulidor"
+        ]
+      }
+    ],
+    "carnauba wax": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cera carnauba",
+          "cera natural"
+        ]
+      }
+    ],
+    "spray wax": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cera spray",
+          "cera liquida"
+        ]
+      }
+    ],
+    "quick detailer": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "detallador rapido",
+          "quick detailer"
+        ]
+      }
+    ],
+    "waterless wash": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "lavado sin agua",
+          "lavado en seco"
+        ]
+      }
+    ],
+    "foam cannon": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cañon espuma",
+          "espumadora"
+        ]
+      }
+    ],
+    "pressure washer": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "hidrolavadora",
+          "lavadora presion"
+        ]
+      }
+    ],
+    "washing mitt": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "guante lavado",
+          "manopla lavado"
+        ]
+      }
+    ],
+    "drying towel": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "toalla secado",
+          "paño secado"
+        ]
+      }
+    ],
+    "detailing brush": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cepillo detallado",
+          "cepillo detalles"
+        ]
+      }
+    ],
+    "wheel brush": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cepillo rueda",
+          "cepillo llanta"
+        ]
+      }
+    ],
+    "tire brush": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cepillo llanta",
+          "cepillo neumatico"
+        ]
+      }
+    ],
+    "applicator pad": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "esponja aplicadora",
+          "pad aplicador"
+        ]
+      }
+    ],
+    "polishing pad": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "pad pulido",
+          "esponja pulido"
+        ]
+      }
+    ],
+    "sandpaper": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "lija",
+          "lijas"
+        ]
+      }
+    ],
+    "masking tape": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 1,
+        "terminos": [
+          "cinta enmascarar",
+          "cinta carrocero"
+        ]
+      }
+    ],
+    "plastic restorer": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "restaurador plastico",
+          "revive plastico"
+        ]
+      }
+    ],
+    "vinyl cleaner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "limpiador vinilo",
+          "limpiador plasticos"
+        ]
+      }
+    ],
+    "leather cleaner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "limpiador cuero",
+          "limpiador piel"
+        ]
+      }
+    ],
+    "leather conditioner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "acondicionador cuero",
+          "crema cuero"
+        ]
+      }
+    ],
+    "fabric cleaner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "limpiador tela",
+          "limpiador telas"
+        ]
+      }
+    ],
+    "odor eliminator": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "eliminador olores",
+          "neutralizador olores"
+        ]
+      }
+    ],
+    "air freshener": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "ambientador",
+          "aromatizante"
+        ]
+      }
+    ],
+    "disinfectant": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "desinfectante",
+          "desinfectantes"
+        ]
+      }
+    ],
+    "alcohol": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 1,
+        "terminos": [
+          "alcohol",
+          "alcohol isopropilico"
+        ]
+      }
+    ],
+    "acetone": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 1,
+        "terminos": [
+          "acetona",
+          "quitaesmalte"
+        ]
+      }
+    ],
+    "thinner": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 1,
+        "terminos": [
+          "thinner",
+          "diluyente"
+        ]
+      }
+    ],
+    "solvent": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "solvente",
+          "disolvente"
+        ]
+      }
+    ],
+    "glue": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "pegante",
+          "pegamento"
+        ]
+      }
+    ],
+    "silicone": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "silicona",
+          "siliconas"
+        ]
+      }
+    ],
+    "cleaning kit": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "kit limpieza",
+          "kit aseo"
+        ]
+      }
+    ],
+    "care kit": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "kit cuidado",
+          "kit mantenimiento"
+        ]
+      }
+    ],
+    "car care": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cuidado auto",
+          "cuidado moto"
+        ]
+      }
+    ],
+    "motorcycle care": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "cuidado moto",
+          "cuidado motocicleta"
+        ]
+      }
+    ],
+    "detailer": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "detallador",
+          "detailing"
+        ]
+      }
+    ],
+    "dressing": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 2,
+        "terminos": [
+          "brillantador",
+          "acondicionador"
+        ]
+      }
+    ],
+    "plastic dressing": [
+      {
+        "categoria": "LINEA DE CUIDADO",
+        "peso": 3,
+        "terminos": [
+          "brillantador plastico",
+          "acondicionador plastico"
+        ]
+      }
+    ],
+    "motorcycle": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 0.1,
+        "terminos": []
+      }
+    ],
+    "vehicle": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 0.1,
+        "terminos": []
+      }
+    ],
+    "auto part": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 0.1,
+        "terminos": []
+      }
+    ]
+  }
+}
