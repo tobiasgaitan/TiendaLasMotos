@@ -145,6 +145,7 @@ interface SugerenciasVisionProps {
     referenciaConfirmada?: string;
     onSeleccionarSugerencia?: (candidato: RepuestoCandidato) => void;
     onReintentarSugerencia?: () => void;
+    onCambiarCategoriaSugerencia?: (categoria: string) => void;
 }
 
 export default function SugerenciasVision({
@@ -172,6 +173,7 @@ export default function SugerenciasVision({
     referenciaConfirmada = '',
     onSeleccionarSugerencia,
     onReintentarSugerencia,
+    onCambiarCategoriaSugerencia,
 }: SugerenciasVisionProps) {
     const cantidadMultimodal =
         conteoMultimodal === null
@@ -207,12 +209,27 @@ export default function SugerenciasVision({
         sugerenciaReferencia === null
             ? null
             : mensajeDeSugerencia(sugerenciaReferencia);
+    const categoriaEfectivaSugerencia =
+        sugerenciaReferencia === null
+            ? ''
+            : sugerenciaReferencia.categoria_override !== null
+              ? sugerenciaReferencia.categoria_override
+              : sugerenciaReferencia.categoria !== null
+                ? sugerenciaReferencia.categoria
+                : '';
+    const categoriasDisponiblesSugerencia =
+        sugerenciaReferencia === null
+            ? []
+            : sugerenciaReferencia.categorias_disponibles;
+    const mostrarSelectorCategoria =
+        Boolean(onCambiarCategoriaSugerencia) &&
+        categoriasDisponiblesSugerencia.length > 0;
     const otrasCategoriasSugerencia =
         sugerenciaReferencia === null
             ? []
             : sugerenciaReferencia.categorias_consulta.filter(
                   (categoriaConsulta) =>
-                      categoriaConsulta !== sugerenciaReferencia.categoria
+                      categoriaConsulta !== categoriaEfectivaSugerencia
               );
     const notaOtrasCategorias =
         otrasCategoriasSugerencia.length === 0
@@ -237,6 +254,7 @@ export default function SugerenciasVision({
     const puedeReintentarSugerencia =
         Boolean(onReintentarSugerencia) &&
         !analizandoSugerencia &&
+        !seleccionDeshabilitada &&
         (errorSugerencia !== null ||
             motivoSugerencia === 'timeout' ||
             motivoSugerencia === 'error' ||
@@ -434,6 +452,61 @@ export default function SugerenciasVision({
                         >
                             {errorSugerencia}
                         </p>
+                    ) : null}
+
+                    {sugerenciaReferencia !== null &&
+                    mostrarSelectorCategoria ? (
+                        <div className="mt-3 rounded-lg border border-gray-800 bg-gray-950/50 p-3">
+                            <label
+                                htmlFor="categoria-sugerencia"
+                                className="block text-[11px] font-semibold uppercase tracking-wide text-gray-400"
+                            >
+                                Corregir categoría
+                            </label>
+                            <select
+                                id="categoria-sugerencia"
+                                value={categoriaEfectivaSugerencia}
+                                disabled={
+                                    analizandoSugerencia ||
+                                    seleccionDeshabilitada
+                                }
+                                onChange={(event) => {
+                                    const valor = event.target.value;
+                                    if (
+                                        valor &&
+                                        onCambiarCategoriaSugerencia
+                                    ) {
+                                        onCambiarCategoriaSugerencia(valor);
+                                    }
+                                }}
+                                className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-white outline-none focus:border-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <option value="">
+                                    Selecciona una categoría…
+                                </option>
+                                {categoriasDisponiblesSugerencia.map(
+                                    (categoria) => (
+                                        <option
+                                            key={categoria}
+                                            value={categoria}
+                                        >
+                                            {categoria}
+                                        </option>
+                                    )
+                                )}
+                            </select>
+                            <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
+                                Si la IA no acertó, cambia la categoría y
+                                volvemos a buscar.
+                            </p>
+                            {sugerenciaReferencia.categoria_override !==
+                            null ? (
+                                <p className="mt-1 text-[11px] text-amber-200">
+                                    Usando categoría corregida:{' '}
+                                    {sugerenciaReferencia.categoria_override}.
+                                </p>
+                            ) : null}
+                        </div>
                     ) : null}
 
                     {sugerenciaReferencia !== null &&

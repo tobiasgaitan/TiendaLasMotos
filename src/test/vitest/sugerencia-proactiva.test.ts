@@ -120,6 +120,33 @@ describe('ConteoAsesorForm — cableado de la sugerencia proactiva', () => {
     it('el formulario no contiene imagenes_referencia', () => {
         expect(FORM_SOURCE).not.toContain('imagenes_referencia');
     });
+
+    it('cablea el override de categoría y el re-disparo con secuencia', () => {
+        const normalizado = FORM_SOURCE.replace(/\s+/g, ' ');
+        expect(FORM_SOURCE).toContain('categoria_override');
+        expect(normalizado).toContain(
+            'onCambiarCategoriaSugerencia={ cambiarCategoriaSugerencia }'
+        );
+
+        const handler = bloque(
+            FORM_SOURCE,
+            'function cambiarCategoriaSugerencia(',
+            'async function analizarFoto('
+        );
+        expect(handler).not.toBe('');
+        expect(handler).toContain('analisisSeqRef.current += 1');
+        expect(handler).toContain(
+            'void ejecutarSugerenciaProactiva('
+        );
+        expect(handler).toContain('categoria');
+        expect(handler).not.toContain('setReferenciaConfirmada');
+    });
+
+    it('deshabilita el selector offline, guardando o con multimodal en curso', () => {
+        expect(FORM_SOURCE).toContain(
+            'guardando || !online || analizandoMultimodal'
+        );
+    });
 });
 
 describe('SugerenciasVision — bloque proactivo', () => {
@@ -142,6 +169,20 @@ describe('SugerenciasVision — bloque proactivo', () => {
         expect(SUGERENCIAS_SOURCE).toContain('aria-pressed=');
         expect(SUGERENCIAS_SOURCE).toContain("'Seleccionada'");
         expect(SUGERENCIAS_SOURCE).toContain("'Seleccionar'");
+    });
+
+    it('ofrece un selector de categoría editable y solo activas', () => {
+        expect(SUGERENCIAS_SOURCE).toContain(
+            'onCambiarCategoriaSugerencia'
+        );
+        expect(SUGERENCIAS_SOURCE).toContain(
+            'categorias_disponibles'
+        );
+        expect(SUGERENCIAS_SOURCE).toContain('Corregir categoría');
+        expect(SUGERENCIAS_SOURCE).toContain('Usando categoría corregida');
+        expect(SUGERENCIAS_SOURCE).toContain(
+            'analizandoSugerencia ||'
+        );
     });
 });
 
@@ -175,6 +216,38 @@ describe('sugerirReferenciasPorFoto — contrato de fuente', () => {
         expect(ACCION_SOURCE).not.toContain('runTransaction');
         expect(ACCION_SOURCE).not.toContain("'conteos_inventario'");
         expect(ACCION_SOURCE).not.toContain('setReferenciaConfirmada');
+    });
+
+    it('valida el override canónico y resuelve su familia', () => {
+        expect(ACCION_SOURCE).toContain('categoria_override');
+        expect(ACCION_SOURCE).toContain('NOMBRES_CANONICOS_V1');
+        expect(ACCION_SOURCE).toContain('categoriasConsultaDe');
+    });
+
+    it('recupera por prefijo de descripción antes de rankear', () => {
+        expect(ACCION_SOURCE).toContain("where('descripcion', '>='");
+        expect(ACCION_SOURCE).toContain("where('descripcion', '<='");
+        expect(ACCION_SOURCE).toContain("orderBy('descripcion')");
+        expect(ACCION_SOURCE).toContain(
+            'SUGERENCIA_VENTANA_POR_TERMINO'
+        );
+        expect(ACCION_SOURCE).toContain(
+            'SUGERENCIA_MAX_TERMINOS_BUSQUEDA'
+        );
+        expect(ACCION_SOURCE).toContain(
+            'ordenarCandidatosParaMatching'
+        );
+    });
+
+    it('lista categorías activas con Admin SDK y las devuelve al cliente', () => {
+        expect(ACCION_SOURCE).toContain(
+            "collection('categorias_repuestos')"
+        );
+        expect(ACCION_SOURCE).toContain('data.activo === false');
+        expect(ACCION_SOURCE).toContain('categorias_disponibles');
+        expect(ACCION_SOURCE).toContain(
+            "categoria_override: parametros.categoriaOverride"
+        );
     });
 });
 

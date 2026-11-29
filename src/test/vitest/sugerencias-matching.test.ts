@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
     SUGERENCIA_MAX_REFERENCIAS,
+    ordenarCandidatosParaMatching,
     seleccionarSugerencias,
+    type CandidatoMatchingEntrada,
     type SugerenciaSeleccionada,
 } from '@/lib/inventario/sugerencias-matching';
+import type { CandidatoFuente } from '@/lib/inventario/matching';
 import type {
     MatchingVisualPar,
     RepuestoCandidato,
@@ -165,5 +168,103 @@ describe('seleccionarSugerencias', () => {
             10
         );
         expect(resultado).toHaveLength(SUGERENCIA_MAX_REFERENCIAS);
+    });
+});
+
+describe('ordenarCandidatosParaMatching', () => {
+    function entrada(
+        referencia: string,
+        descripcion: string = `Repuesto ${referencia}`,
+        documentoId: string = referencia
+    ): CandidatoMatchingEntrada {
+        const fuente: CandidatoFuente = {
+            documento_id: documentoId,
+            referencia,
+            referencias_alternativas: [],
+            descripcion,
+            fabricante: 'BOSCH',
+            categoria: 'REPUESTOS',
+            aplica_a: [],
+            stock: 1,
+        };
+        return {
+            fuente,
+            candidato: {
+                ...candidato(referencia, documentoId),
+                descripcion,
+            },
+            urlB: `https://example.com/${referencia}.jpg`,
+            referenciaStoragePath: `inventario_repuestos/ref-${referencia}.jpg`,
+        };
+    }
+
+    it('rankea por término antes de cortar a 10', () => {
+        const entradas = [
+            entrada('REF-001', 'Repuesto genérico'),
+            entrada('REF-002', 'Llanta delantera de motocicleta'),
+            ...Array.from({ length: 10 }, (_, indice) =>
+                entrada(`REF-${String(indice + 3).padStart(3, '0')}`)
+            ),
+        ];
+
+        const resultado = ordenarCandidatosParaMatching(
+            entradas,
+            ['llanta']
+        );
+
+        expect(resultado).toHaveLength(10);
+        expect(resultado[0].fuente.referencia).toBe('REF-002');
+        expect(resultado[0].candidato.score).toBeGreaterThan(0);
+    });
+
+    it('completa hasta 10 por referencia cuando no hay coincidencias', () => {
+        const entradas = Array.from({ length: 12 }, (_, indice) =>
+            entrada(`REF-${String(indice + 1).padStart(3, '0')}`)
+        );
+
+        const resultado = ordenarCandidatosParaMatching(
+            entradas,
+            []
+        );
+
+        expect(resultado).toHaveLength(10);
+        expect(resultado.map((item) => item.fuente.referencia)).toEqual([
+            'REF-001',
+            'REF-002',
+            'REF-003',
+            'REF-004',
+            'REF-005',
+            'REF-006',
+            'REF-007',
+            'REF-008',
+            'REF-009',
+            'REF-010',
+        ]);
+    });
+
+    it('deduplica por documento_id', () => {
+        const resultado = ordenarCandidatosParaMatching(
+            [
+                entrada('REF-001', 'Repuesto 1', 'doc-1'),
+                entrada('REF-002', 'Repuesto 2', 'doc-1'),
+                entrada('REF-003', 'Repuesto 3', 'doc-3'),
+            ],
+            []
+        );
+
+        expect(resultado).toHaveLength(2);
+        expect(
+            new Set(resultado.map((item) => item.fuente.documento_id)).size
+        ).toBe(2);
+    });
+
+    it('devuelve vacío si el máximo es cero', () => {
+        expect(
+            ordenarCandidatosParaMatching(
+                [entrada('REF-001')],
+                ['llanta'],
+                0
+            )
+        ).toEqual([]);
     });
 });

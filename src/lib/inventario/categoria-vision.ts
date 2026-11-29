@@ -104,6 +104,7 @@ function agregarUnico(destino: string[], vistos: Set<string>, valor: string): vo
 }
 
 function familiaDe(categoria: string): string[] {
+    if (!CATEGORIAS_CANONICAS.has(categoria)) return [];
     const familia = DEFINICION.familias[categoria];
     if (!Array.isArray(familia) || familia.length === 0) return [categoria];
 
@@ -119,6 +120,16 @@ function familiaDe(categoria: string): string[] {
     if (resultado.length === 0) return [categoria];
     if (!resultado.includes(categoria)) resultado.unshift(categoria);
     return resultado;
+}
+
+/**
+ * Devuelve la familia de consulta de una categoría canónica:
+ * - REPUESTOS → REPUESTOS + LOS ORIGINALES + GENERICOS.
+ * - Las demás → solo su propia categoría.
+ * - Categoría no canónica → [] (fail-closed).
+ */
+export function categoriasConsultaDe(categoria: string): string[] {
+    return familiaDe(categoria);
 }
 
 /**

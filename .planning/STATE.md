@@ -304,3 +304,15 @@
 - **Gates locales:** `npx tsc --noEmit`, `npm run lint`, `npm run test:ci` (312 unit, 57 render), `npm run build` y `git diff --check` EXIT 0; AST freeze y offline-isolation PASS.
 - **Pendiente:** UAT beta con ≥10 fichas por categoría/familia con `imagenes_referencia` válidas y seed WEB-INV-053 autorizado; precisión familiar ≥70%, exacta ≥70% en `ACCESORIOS`/`LUBRICANTES`/`LINEA DE CUIDADO`, Precision@1 ≥70%, recall@10 ≥70%, p50 ≤5 s y 0 autocompletados inseguros.
 - **Invariantes:** `vision-client`, `matching.ts`, `matching-visual.ts`, `package*.json`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `bot-tiendalasmotos/**`, inventario-aprobaciones e inventario-categorias intactos; sin dependencias nuevas ni bump de versión.
+
+## Implementación WEB-INV-052-HOTFIX-002 — Recall por prefijo y escape de categoría (2026-11-29)
+- **Estado:** IMPLEMENTADO LOCALMENTE; deploy beta y UAT pendientes.
+- **Recall:** recuperación por stems de términos (máx. 4) y 3 variantes de caja sobre `descripcion`, con `limit(40)` por variante; dedupe, filtro por familia, validación de imágenes, ranking con `rankearCandidatos` y corte a 10 después del ranking. Fallback de 120/categoría si quedan <10 candidatos válidos. La ficha `11039126` se recupera por `BOMBI`.
+- **Costo:** peor caso 4 × 3 × 40 = 480 lecturas de términos + 360 de fallback = 840/foto. `SUGERENCIA_MAX_TERMINOS_BUSQUEDA=4` y `SUGERENCIA_VENTANA_POR_TERMINO=40` configurables post-UAT (C-1).
+- **Override:** `categoria_override` opcional validado contra `NOMBRES_CANONICOS_V1`; omite el guard de baja confianza y se audita por separado de `categoria_sugerida`.
+- **Categorías activas:** la action lee `categorias_repuestos` con Admin SDK, filtra `activo !== false` y devuelve `categorias_disponibles` para el selector (C-2).
+- **UI:** selector nativo “Corregir categoría” en `SugerenciasVision`, visible también en fallback `categoria_baja_confianza`, deshabilitado al analizar/guardar/offline/multimodal; `ConteoAsesorForm` re-dispara con secuencia incrementada y matching completo, sin autocompletar el formulario.
+- **Gates locales:** `npx tsc --noEmit`, `npm run lint`, `npm run test:ci` (345 unit, 62 render), `npm run build` y `git diff --check` EXIT 0; AST freeze y offline-isolation PASS; `grep -c '?\.'` = 0.
+- **OBS:** `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001`, `OBS-WEB-INV-052-SIN-ESCAPE-CATEGORIA-001` y `OBS-WEB-INV-052-HOTFIX-FALLBACK-SIN-SELECTOR-001` mitigadas.
+- **Pendiente UAT:** foto H11/H8 con `11039126` entre los 10 evaluados; selector y re-disparo ACCESORIOS→REPUESTOS; latencia ≤5 s; 0 autocompletados.
+- **Invariantes:** sin dependencias nuevas, sin bump de versión, `matching.ts`/`matching-visual.ts`/`vision-client.ts`/`package*.json`/`firestore.*`/bot intactos.

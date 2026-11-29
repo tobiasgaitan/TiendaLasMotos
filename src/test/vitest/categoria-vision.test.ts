@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import definicion from '@/lib/inventario/categoria-vision.json';
 import {
+    categoriasConsultaDe,
     normalizarEtiquetaVision,
     resolverCategoriaDesdeEtiquetas,
 } from '@/lib/inventario/categoria-vision';
@@ -255,6 +256,34 @@ describe('categoria-vision — resolución', () => {
     it('devuelve la versión del mapeo', () => {
         const resultado = resolverCategoriaDesdeEtiquetas(['Tire']);
         expect(resultado.version).toBe(definicion.version);
+    });
+
+    it('categoriasConsultaDe expande la familia de REPUESTOS', () => {
+        expect(categoriasConsultaDe('REPUESTOS')).toEqual([
+            'REPUESTOS',
+            'LOS ORIGINALES',
+            'GENERICOS',
+        ]);
+    });
+
+    it('categoriasConsultaDe deja intactas las categorías primarias únicas', () => {
+        for (const categoria of [
+            'ACCESORIOS',
+            'LUBRICANTES',
+            'LINEA DE CUIDADO',
+        ]) {
+            expect(categoriasConsultaDe(categoria)).toEqual([categoria]);
+        }
+    });
+
+    it('categoriasConsultaDe mantiene las categorías no primarias solas', () => {
+        for (const categoria of ['LOS ORIGINALES', 'GENERICOS']) {
+            expect(categoriasConsultaDe(categoria)).toEqual([categoria]);
+        }
+    });
+
+    it('categoriasConsultaDe falla cerrado con categorías desconocidas', () => {
+        expect(categoriasConsultaDe('INVENTADO')).toEqual([]);
     });
 
     it('resuelve Headlamp sola como REPUESTOS con confianza plena', () => {

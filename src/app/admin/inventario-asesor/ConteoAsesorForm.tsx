@@ -460,7 +460,8 @@ export default function ConteoAsesorForm() {
     async function ejecutarSugerenciaProactiva(
         fotoUrl: string,
         etiquetasFoto: string[],
-        secuencia: number
+        secuencia: number,
+        categoriaOverride?: string
     ): Promise<void> {
         if (!online) {
             setSugerenciaReferencia(null);
@@ -474,18 +475,27 @@ export default function ConteoAsesorForm() {
         setAnalizandoSugerencia(true);
         setErrorSugerencia(null);
 
+        const inputSugerencia: {
+            foto_url: string;
+            etiquetas: string[];
+            categoria_override?: string;
+        } = {
+            foto_url: fotoUrl,
+            etiquetas: etiquetasFoto.slice(0, 10),
+        };
+        if (categoriaOverride) {
+            inputSugerencia.categoria_override = categoriaOverride;
+        }
+
         try {
             const idToken = await usuario.getIdToken();
             if (analisisSeqRef.current !== secuencia) return;
 
             const resultado = await conTimeout(
-                sugerirReferenciasPorFoto(
-                    {
-                        foto_url: fotoUrl,
-                        etiquetas: etiquetasFoto.slice(0, 10),
-                    },
-                    { uid: usuario.uid, idToken }
-                ),
+                sugerirReferenciasPorFoto(inputSugerencia, {
+                    uid: usuario.uid,
+                    idToken,
+                }),
                 TIMEOUT_SUGERENCIA_MS,
                 "La sugerencia por foto tardó demasiado. Elige la referencia manualmente."
             );
@@ -523,6 +533,20 @@ export default function ConteoAsesorForm() {
                 setAnalizandoSugerencia(false);
             }
         }
+    }
+
+    function cambiarCategoriaSugerencia(categoria: string): void {
+        if (!fotoSubida || etiquetas.length === 0 || analizandoMultimodal) {
+            return;
+        }
+        analisisSeqRef.current += 1;
+        const secuencia = analisisSeqRef.current;
+        void ejecutarSugerenciaProactiva(
+            fotoSubida.foto_url,
+            etiquetas,
+            secuencia,
+            categoria
+        );
     }
 
     async function analizarFoto(
@@ -1145,15 +1169,32 @@ export default function ConteoAsesorForm() {
                     sugerenciaReferencia={sugerenciaReferencia}
                     analizandoSugerencia={analizandoSugerencia}
                     errorSugerencia={errorSugerencia}
-                    seleccionDeshabilitada={guardando}
+                    seleccionDeshabilitada={
+                        guardando || !online || analizandoMultimodal
+                    }
                     referenciaConfirmada={referenciaConfirmada}
                     onSeleccionarSugerencia={aplicarCandidatoSeleccionado}
+                    onCambiarCategoriaSugerencia={
+                        cambiarCategoriaSugerencia
+                    }
                     onReintentarSugerencia={() => {
-                        if (fotoSubida && etiquetas.length > 0) {
+                        if (
+                            fotoSubida &&
+                            etiquetas.length > 0 &&
+                            !analizandoMultimodal
+                        ) {
+                            analisisSeqRef.current += 1;
+                            const secuencia = analisisSeqRef.current;
+                            const override =
+                                sugerenciaReferencia &&
+                                sugerenciaReferencia.categoria_override
+                                    ? sugerenciaReferencia.categoria_override
+                                    : undefined;
                             void ejecutarSugerenciaProactiva(
                                 fotoSubida.foto_url,
                                 etiquetas,
-                                analisisSeqRef.current
+                                secuencia,
+                                override
                             );
                         }
                     }}

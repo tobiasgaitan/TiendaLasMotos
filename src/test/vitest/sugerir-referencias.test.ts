@@ -8,7 +8,13 @@ const mockState = vi.hoisted(() => {
 
     const colecciones = new Map<string, Map<string, Record<string, unknown>>>();
     const writes: Array<{ path: string; data: Record<string, unknown> }> = [];
-    const queryCalls: Array<{ categoria: string; limit: number }> = [];
+    const queryCalls: Array<{
+        field: string;
+        op: string;
+        value: string;
+        orderBy: string | null;
+        limit: number;
+    }> = [];
     const matchingCalls: Array<{ urlA: string; urlB: string }> = [];
 
     const state = {
@@ -51,13 +57,17 @@ const mockState = vi.hoisted(() => {
 
     const db = {
         collection(nombre: string) {
-            const filtros: Array<{ field: string; value: unknown }> = [];
+            const filtros: Array<{
+                field: string;
+                op: string;
+                value: unknown;
+            }> = [];
             let limite: number | null = null;
             let orden: string | null = null;
 
             const api = {
-                where(field: string, _op: string, value: unknown) {
-                    filtros.push({ field, value });
+                where(field: string, op: string, value: unknown) {
+                    filtros.push({ field, op, value });
                     return api;
                 },
                 orderBy(field: string) {
@@ -66,20 +76,28 @@ const mockState = vi.hoisted(() => {
                 },
                 limit(n: number) {
                     limite = n;
+                    const primero = filtros[0];
                     queryCalls.push({
-                        categoria: String(filtros[0] ? filtros[0].value : ''),
+                        field: primero ? primero.field : '',
+                        op: primero ? primero.op : '',
+                        value: primero ? String(primero.value) : '',
+                        orderBy: orden,
                         limit: n,
                     });
                     return api;
                 },
                 async get() {
+                    const primerFiltro = filtros[0];
                     const categoria = String(
-                        filtros[0] ? filtros[0].value : ''
+                        primerFiltro ? primerFiltro.value : ''
                     );
                     if (state.fallarTodasLasConsultas) {
                         throw new Error('Fallo simulado de Firestore');
                     }
-                    if (state.fallarCategoria === categoria) {
+                    if (
+                        state.fallarCategoria &&
+                        state.fallarCategoria === categoria
+                    ) {
                         throw new Error('Fallo simulado de categoría');
                     }
 
@@ -87,9 +105,28 @@ const mockState = vi.hoisted(() => {
                         docsDe(nombre).entries()
                     ).map(([id, data]) => ({ id, data }));
                     for (const filtro of filtros) {
-                        docs = docs.filter(
-                            (doc) => doc.data[filtro.field] === filtro.value
-                        );
+                        if (filtro.op === '==') {
+                            docs = docs.filter(
+                                (doc) =>
+                                    doc.data[filtro.field] === filtro.value
+                            );
+                        } else if (filtro.op === '>=') {
+                            docs = docs.filter(
+                                (doc) =>
+                                    typeof doc.data[filtro.field] ===
+                                        'string' &&
+                                    String(doc.data[filtro.field]) >=
+                                        String(filtro.value)
+                            );
+                        } else if (filtro.op === '<=') {
+                            docs = docs.filter(
+                                (doc) =>
+                                    typeof doc.data[filtro.field] ===
+                                        'string' &&
+                                    String(doc.data[filtro.field]) <=
+                                        String(filtro.value)
+                            );
+                        }
                     }
                     if (orden !== null) {
                         const campo = orden;
@@ -282,12 +319,44 @@ function seedRepuestos(cantidad: number, categoria = 'REPUESTOS'): void {
     }
 }
 
+const CATEGORIAS_ACTIVAS = [
+    'REPUESTOS',
+    'LOS ORIGINALES',
+    'ACCESORIOS',
+    'LUBRICANTES',
+    'GENERICOS',
+    'LINEA DE CUIDADO',
+] as const;
+
+function seedCategoriasActivas(): void {
+    CATEGORIAS_ACTIVAS.forEach((nombre, indice) => {
+        mockState.seed('categorias_repuestos', nombre, {
+            nombre,
+            activo: true,
+            orden: (indice + 1) * 10,
+        });
+    });
+}
+
+function consultasCategoria() {
+    return mockState.state.queryCalls.filter(
+        (llamada) => llamada.field === 'categoria'
+    );
+}
+
+function consultasDescripcion() {
+    return mockState.state.queryCalls.filter(
+        (llamada) => llamada.field === 'descripcion'
+    );
+}
+
 function input(etiquetas: string[] = ['Tire']) {
     return { foto_url: FOTO_URL, etiquetas };
 }
 
 beforeEach(() => {
     mockState.reset();
+    seedCategoriasActivas();
     vi.stubEnv('OPENROUTER_API_KEY', 'test-key');
     vi.stubEnv('VISION_MODEL_SLUG', 'z-ai/glm-5.3-flash');
 });
@@ -450,6 +519,29 @@ describe('sugerirReferenciasPorFoto — guardas pre-LLM', () => {
         expect(mockState.state.matchingCalls).toHaveLength(0);
     });
 
+    it('devuelve solo categorías activas incluso en el fallback de baja confianza', async () => {
+        seedRepuestos(3);
+        mockState.seed('categorias_repuestos', 'LINEA DE CUIDADO', {
+            nombre: 'LINEA DE CUIDADO',
+            activo: false,
+            orden: 60,
+        });
+
+        const resultado = await sugerirReferenciasPorFoto(
+            input(['Motorcycle', 'Vehicle']),
+            ACTOR
+        );
+
+        expect(resultado.motivo).toBe('categoria_baja_confianza');
+        expect(resultado.categorias_disponibles).toEqual([
+            'REPUESTOS',
+            'LOS ORIGINALES',
+            'ACCESORIOS',
+            'LUBRICANTES',
+            'GENERICOS',
+        ]);
+    });
+
     it('no consulta ni llama al modelo sin configuración de OpenRouter', async () => {
         vi.stubEnv('OPENROUTER_API_KEY', '');
         seedRepuestos(3);
@@ -464,7 +556,8 @@ describe('sugerirReferenciasPorFoto — guardas pre-LLM', () => {
         const resultado = await sugerirReferenciasPorFoto(input(), ACTOR);
         expect(resultado.success).toBe(true);
         expect(resultado.motivo).toBe('sin_candidatos');
-        expect(mockState.state.queryCalls).toHaveLength(3);
+        expect(consultasCategoria()).toHaveLength(3);
+        expect(consultasDescripcion().length).toBeGreaterThan(0);
         expect(mockState.state.matchingCalls).toHaveLength(0);
     });
 
@@ -489,16 +582,28 @@ describe('sugerirReferenciasPorFoto — guardas pre-LLM', () => {
 });
 
 describe('sugerirReferenciasPorFoto — ventana y matching', () => {
-    it('consulta la familia de REPUESTOS con límite 120', async () => {
+    it('consulta la familia de REPUESTOS con límite 120 y términos por descripción', async () => {
         seedRepuestos(3);
         await sugerirReferenciasPorFoto(input(), ACTOR);
-        expect(mockState.state.queryCalls).toHaveLength(3);
+        const porCategoria = consultasCategoria();
+        expect(porCategoria).toHaveLength(3);
+        expect(porCategoria.map((llamada) => llamada.value)).toEqual([
+            'REPUESTOS',
+            'LOS ORIGINALES',
+            'GENERICOS',
+        ]);
         expect(
-            mockState.state.queryCalls.map((llamada) => llamada.categoria)
-        ).toEqual(['REPUESTOS', 'LOS ORIGINALES', 'GENERICOS']);
+            porCategoria.every((llamada) => llamada.limit === 120)
+        ).toBe(true);
+
+        const porDescripcion = consultasDescripcion();
+        expect(porDescripcion.length).toBeGreaterThan(0);
         expect(
-            mockState.state.queryCalls.every(
-                (llamada) => llamada.limit === 120
+            porDescripcion.every(
+                (llamada) =>
+                    llamada.op === '>=' &&
+                    llamada.orderBy === 'descripcion' &&
+                    llamada.limit === 40
             )
         ).toBe(true);
     });
@@ -506,8 +611,9 @@ describe('sugerirReferenciasPorFoto — ventana y matching', () => {
     it('consulta solo una categoría para ACCESORIOS', async () => {
         seedRepuestos(3, 'ACCESORIOS');
         await sugerirReferenciasPorFoto(input(['Helmet']), ACTOR);
-        expect(mockState.state.queryCalls).toHaveLength(1);
-        expect(mockState.state.queryCalls[0].categoria).toBe('ACCESORIOS');
+        const porCategoria = consultasCategoria();
+        expect(porCategoria).toHaveLength(1);
+        expect(porCategoria[0].value).toBe('ACCESORIOS');
     });
 
     it('sigue con las demás categorías si una consulta de la familia falla', async () => {
@@ -516,8 +622,49 @@ describe('sugerirReferenciasPorFoto — ventana y matching', () => {
         const resultado = await sugerirReferenciasPorFoto(input(), ACTOR);
         expect(resultado.success).toBe(true);
         expect(resultado.disponible).toBe(true);
-        expect(mockState.state.queryCalls).toHaveLength(3);
+        expect(consultasCategoria()).toHaveLength(3);
         expect(mockState.state.matchingCalls).toHaveLength(3);
+    });
+
+    it('recupera la ficha 11039126 fuera de la ventana alfabética de 120', async () => {
+        for (let indice = 1; indice <= 200; indice += 1) {
+            const referencia = String(indice).padStart(8, '0');
+            seedRepuesto(`doc-rec-${indice}`, referencia, {
+                categoria: 'REPUESTOS',
+                descripcion: `Repuesto ${referencia}`,
+            });
+        }
+        seedRepuesto('doc-target', '11039126', {
+            categoria: 'REPUESTOS',
+            descripcion: 'BOMBILLO FAROLA 12V',
+        });
+        mockState.state.matchingImpl = async ({ urlB }) => ({
+            estado: 'coincide',
+            coincide: true,
+            confianza: urlB.includes('11039126') ? 0.95 : 0.5,
+            justificacion: 'Misma pieza.',
+            latencia_ms: 100,
+        });
+
+        const resultado = await sugerirReferenciasPorFoto(
+            input(['Headlamp', 'Automotive Light Bulb']),
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(true);
+        expect(resultado.disponible).toBe(true);
+        expect(mockState.state.matchingCalls).toHaveLength(10);
+        expect(
+            mockState.state.matchingCalls.some((llamada) =>
+                llamada.urlB.includes('11039126')
+            )
+        ).toBe(true);
+        expect(
+            resultado.sugerencias.some(
+                (sugerencia) =>
+                    sugerencia.par.referencia === '11039126'
+            )
+        ).toBe(true);
     });
 
     it('evalúa como máximo 10 candidatos y devuelve top-3', async () => {
@@ -562,6 +709,7 @@ describe('sugerirReferenciasPorFoto — ventana y matching', () => {
             'LOS ORIGINALES',
             'GENERICOS',
         ]);
+        expect(resultado.categorias_disponibles).toHaveLength(6);
         expect(resultado.latencia_ms).toBeGreaterThanOrEqual(0);
         expect(Number.isFinite(resultado.latencia_ms)).toBe(true);
     });
@@ -662,6 +810,84 @@ describe('sugerirReferenciasPorFoto — ventana y matching', () => {
     });
 });
 
+describe('sugerirReferenciasPorFoto — override de categoría', () => {
+    it('usa la categoría corregida y su familia', async () => {
+        seedRepuestos(3);
+        const resultado = await sugerirReferenciasPorFoto(
+            {
+                ...input(['Helmet']),
+                categoria_override: 'REPUESTOS',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(true);
+        expect(resultado.categoria).toBe('ACCESORIOS');
+        expect(resultado.categoria_override).toBe('REPUESTOS');
+        expect(resultado.categorias_consulta).toEqual([
+            'REPUESTOS',
+            'LOS ORIGINALES',
+            'GENERICOS',
+        ]);
+        expect(mockState.state.matchingCalls.length).toBeGreaterThan(0);
+    });
+
+    it('omite el guard de baja confianza cuando hay override humano', async () => {
+        seedRepuestos(3);
+        const resultado = await sugerirReferenciasPorFoto(
+            {
+                ...input(['Foo', 'Bar']),
+                categoria_override: 'REPUESTOS',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(true);
+        expect(resultado.disponible).toBe(true);
+        expect(resultado.motivo).toBeUndefined();
+        expect(resultado.categoria).toBeNull();
+        expect(resultado.categoria_override).toBe('REPUESTOS');
+        expect(resultado.categorias_consulta).toEqual([
+            'REPUESTOS',
+            'LOS ORIGINALES',
+            'GENERICOS',
+        ]);
+        expect(mockState.state.matchingCalls).toHaveLength(3);
+    });
+
+    it('permite override a una categoría no primaria', async () => {
+        seedRepuestos(2, 'LOS ORIGINALES');
+        const resultado = await sugerirReferenciasPorFoto(
+            {
+                ...input(['Tire']),
+                categoria_override: 'LOS ORIGINALES',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(true);
+        expect(resultado.categoria_override).toBe('LOS ORIGINALES');
+        expect(resultado.categorias_consulta).toEqual([
+            'LOS ORIGINALES',
+        ]);
+        expect(mockState.state.matchingCalls).toHaveLength(2);
+    });
+
+    it('rechaza un override que no está en NOMBRES_CANONICOS_V1', async () => {
+        const resultado = await sugerirReferenciasPorFoto(
+            {
+                ...input(['Tire']),
+                categoria_override: 'INVENTADO',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        expect(mockState.state.queryCalls).toHaveLength(0);
+        expect(mockState.state.matchingCalls).toHaveLength(0);
+    });
+});
+
 describe('sugerirReferenciasPorFoto — auditoría y contrato', () => {
     it('escribe un batch con origen proactivo y campos de categoría', async () => {
         seedRepuestos(3);
@@ -677,6 +903,7 @@ describe('sugerirReferenciasPorFoto — auditoría y contrato', () => {
         const primero = mockState.state.writes[0].data;
         expect(primero.origen).toBe('proactivo');
         expect(primero.categoria_sugerida).toBe('REPUESTOS');
+        expect(primero.categoria_override).toBeNull();
         expect(primero.categoria_confianza).toBe(1);
         expect(primero.categorias_consulta).toEqual([
             'REPUESTOS',
@@ -685,6 +912,26 @@ describe('sugerirReferenciasPorFoto — auditoría y contrato', () => {
         ]);
         expect(primero.etiquetas_vision).toEqual(['Tire']);
         expect(primero.version).toBe(1);
+    });
+
+    it('audita la categoría detectada y el override por separado', async () => {
+        seedRepuestos(3);
+        await sugerirReferenciasPorFoto(
+            {
+                ...input(['Helmet']),
+                categoria_override: 'REPUESTOS',
+            },
+            ACTOR
+        );
+
+        const primero = mockState.state.writes[0].data;
+        expect(primero.categoria_sugerida).toBe('ACCESORIOS');
+        expect(primero.categoria_override).toBe('REPUESTOS');
+        expect(primero.categorias_consulta).toEqual([
+            'REPUESTOS',
+            'LOS ORIGINALES',
+            'GENERICOS',
+        ]);
     });
 
     it('no rompe la sugerencia si la auditoría falla', async () => {

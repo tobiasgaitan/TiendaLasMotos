@@ -493,12 +493,21 @@ describe('SugerenciasVision — sugerencia proactiva por foto', () => {
             success: true,
             disponible: true,
             categoria: 'REPUESTOS',
+            categoria_override: null,
             categoria_confianza: 1,
             categoria_evidencia: ['Tire'],
             categorias_consulta: [
                 'REPUESTOS',
                 'LOS ORIGINALES',
                 'GENERICOS',
+            ],
+            categorias_disponibles: [
+                'REPUESTOS',
+                'LOS ORIGINALES',
+                'ACCESORIOS',
+                'LUBRICANTES',
+                'GENERICOS',
+                'LINEA DE CUIDADO',
             ],
             modelo: 'z-ai/glm-5.3-flash',
             sugerencias: [
@@ -773,5 +782,181 @@ describe('SugerenciasVision — sugerencia proactiva por foto', () => {
         expect(
             screen.getByText(/Referencias sugeridas por foto/i)
         ).toBeInTheDocument();
+    });
+});
+
+function resultadoProactivo(
+    overrides: Partial<SugerenciaReferenciaResult> = {}
+): SugerenciaReferenciaResult {
+    return {
+        success: true,
+        disponible: true,
+        categoria: 'REPUESTOS',
+        categoria_override: null,
+        categoria_confianza: 1,
+        categoria_evidencia: [],
+        categorias_consulta: [
+            'REPUESTOS',
+            'LOS ORIGINALES',
+            'GENERICOS',
+        ],
+        categorias_disponibles: [
+            'REPUESTOS',
+            'LOS ORIGINALES',
+            'ACCESORIOS',
+            'LUBRICANTES',
+            'GENERICOS',
+            'LINEA DE CUIDADO',
+        ],
+        modelo: 'z-ai/glm-5.3-flash',
+        sugerencias: [],
+        mejor: null,
+        pares_evaluados: 0,
+        latencia_ms: 100,
+        ...overrides,
+    };
+}
+
+describe('SugerenciasVision — corrección de categoría', () => {
+    it('muestra las seis categorías activas y la detectada seleccionada', () => {
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultadoProactivo()}
+                onCambiarCategoriaSugerencia={vi.fn()}
+            />
+        );
+
+        const selector = screen.getByLabelText(
+            /Corregir categoría/i
+        ) as HTMLSelectElement;
+        expect(selector.value).toBe('REPUESTOS');
+        expect(
+            screen
+                .getAllByRole('option')
+                .map((opcion) => opcion.textContent)
+        ).toEqual([
+            'Selecciona una categoría…',
+            'REPUESTOS',
+            'LOS ORIGINALES',
+            'ACCESORIOS',
+            'LUBRICANTES',
+            'GENERICOS',
+            'LINEA DE CUIDADO',
+        ]);
+    });
+
+    it('solo re-dispara al cambiar la categoría manualmente', () => {
+        const onCambiarCategoriaSugerencia = vi.fn();
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultadoProactivo()}
+                onCambiarCategoriaSugerencia={
+                    onCambiarCategoriaSugerencia
+                }
+            />
+        );
+
+        expect(onCambiarCategoriaSugerencia).not.toHaveBeenCalled();
+        fireEvent.change(
+            screen.getByLabelText(/Corregir categoría/i),
+            { target: { value: 'ACCESORIOS' } }
+        );
+        expect(onCambiarCategoriaSugerencia).toHaveBeenCalledWith(
+            'ACCESORIOS'
+        );
+    });
+
+    it('muestra la categoría corregida y su nota', () => {
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultadoProactivo({
+                    categoria_override: 'LOS ORIGINALES',
+                })}
+                onCambiarCategoriaSugerencia={vi.fn()}
+            />
+        );
+
+        const selector = screen.getByLabelText(
+            /Corregir categoría/i
+        ) as HTMLSelectElement;
+        expect(selector.value).toBe('LOS ORIGINALES');
+        expect(
+            screen.getByText(/Usando categoría corregida: LOS ORIGINALES/i)
+        ).toBeInTheDocument();
+    });
+
+    it('muestra el selector también en el fallback de categoría baja', () => {
+        const onCambiarCategoriaSugerencia = vi.fn();
+        render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultadoProactivo({
+                    disponible: false,
+                    motivo: 'categoria_baja_confianza',
+                    categoria: null,
+                    sugerencias: [],
+                    mejor: null,
+                    message:
+                        'No pudimos determinar la categoría con confianza suficiente. Elige la referencia manualmente o repite la foto.',
+                })}
+                onCambiarCategoriaSugerencia={
+                    onCambiarCategoriaSugerencia
+                }
+            />
+        );
+
+        const selector = screen.getByLabelText(
+            /Corregir categoría/i
+        ) as HTMLSelectElement;
+        expect(selector.value).toBe('');
+        fireEvent.change(selector, {
+            target: { value: 'REPUESTOS' },
+        });
+        expect(onCambiarCategoriaSugerencia).toHaveBeenCalledWith(
+            'REPUESTOS'
+        );
+    });
+
+    it('deshabilita el selector al analizar o guardar', () => {
+        const { rerender } = render(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultadoProactivo()}
+                analizandoSugerencia
+                onCambiarCategoriaSugerencia={vi.fn()}
+            />
+        );
+
+        expect(
+            screen.getByLabelText(/Corregir categoría/i)
+        ).toBeDisabled();
+
+        rerender(
+            <SugerenciasVision
+                {...PROPS_BASE}
+                conteoMultimodal={conteo()}
+                onUsarCantidadMultimodal={vi.fn()}
+                sugerenciaReferencia={resultadoProactivo()}
+                seleccionDeshabilitada
+                onCambiarCategoriaSugerencia={vi.fn()}
+            />
+        );
+
+        expect(
+            screen.getByLabelText(/Corregir categoría/i)
+        ).toBeDisabled();
     });
 });

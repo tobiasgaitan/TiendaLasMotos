@@ -297,3 +297,13 @@
 - [x] **Gates locales:** `test:ci` EXIT 0 (312 unit, 57 render), `tsc`/`lint`/`build`/`git diff --check` EXIT 0; AST freeze y offline-isolation PASS.
 - [ ] **UAT beta:** precisión familiar ≥70%, exacta ≥70% en `ACCESORIOS`/`LUBRICANTES`/`LINEA DE CUIDADO`, Precision@1 ≥70%, recall@10 ≥70%, p50 ≤5 s, 0 autocompletados inseguros.
 - [ ] **Promoción:** bloqueada hasta cerrar UAT WEB-INV-050/051 y certificación QWEN; Builder no promueve en esta fase.
+
+## Fase 052.1 — WEB-INV-052-HOTFIX-002: recall por prefijo + escape de categoría (IMPLEMENTADO LOCAL, 2026-11-29)
+- [x] **Recall:** stems de términos + variantes de caja sobre `descripcion`, dedupe, filtro de familia, ranking antes del corte a 10 y fallback 120/categoría.
+- [x] **Ficha 11039126:** recuperable por prefijo `BOMBI` sin depender de la ventana alfabética de referencia.
+- [x] **Override:** `categoria_override` validado contra `NOMBRES_CANONICOS_V1`, con bypass del guard de baja confianza y auditoría separada.
+- [x] **Categorías activas:** Admin SDK sobre `categorias_repuestos`; `categorias_disponibles` alimenta el selector.
+- [x] **UI:** selector nativo “Corregir categoría”, visible en fallback, deshabilitado al analizar/guardar/offline/multimodal; re-disparo completo con secuencia.
+- [x] **Gates:** `test:ci` EXIT 0 (345 unit, 62 render), `tsc`/`lint`/`build`/`git diff --check` EXIT 0; AST freeze y offline-isolation PASS.
+- [ ] **Deploy beta y UAT:** foto H11/H8, recall@10 ≥70%, cambio ACCESORIOS→REPUESTOS, latencia ≤5 s, 0 autocompletados.
+- [ ] **Ajuste post-UAT:** evaluar `SUGERENCIA_MAX_TERMINOS_BUSQUEDA` y `SUGERENCIA_VENTANA_POR_TERMINO` si recall <70% (C-1).

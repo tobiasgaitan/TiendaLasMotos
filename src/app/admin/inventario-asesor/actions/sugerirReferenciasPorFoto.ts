@@ -27,19 +27,25 @@ import {
     validarActor,
 } from '@/lib/actions/inventario-actor';
 import { validarUrlImagenInventario } from '@/lib/actions/inventario-storage';
-import { resolverCategoriaDesdeEtiquetas } from '@/lib/inventario/categoria-vision';
 import {
-    rankearCandidatos,
-    type CandidatoFuente,
-} from '@/lib/inventario/matching';
+    categoriasConsultaDe,
+    normalizarEtiquetaVision,
+    resolverCategoriaDesdeEtiquetas,
+} from '@/lib/inventario/categoria-vision';
+import { NOMBRES_CANONICOS_V1 } from '@/lib/inventario/categorias-canonicas';
+import type { CandidatoFuente } from '@/lib/inventario/matching';
 import { analizarMatchingVisual } from '@/lib/inventario/matching-visual';
 import {
     SUGERENCIA_CONFIANZA_MINIMA,
     SUGERENCIA_MAX_CANDIDATOS_MATCHING,
+    SUGERENCIA_MAX_TERMINOS_BUSQUEDA,
     SUGERENCIA_TIMEOUT_AUDITORIA_MS,
     SUGERENCIA_TIMEOUT_SERVIDOR_MS,
     SUGERENCIA_VENTANA_POR_CATEGORIA,
+    SUGERENCIA_VENTANA_POR_TERMINO,
+    ordenarCandidatosParaMatching,
     seleccionarSugerencias,
+    type CandidatoMatchingEntrada,
     type SugerenciaSeleccionada,
 } from '@/lib/inventario/sugerencias-matching';
 import { VISION_MULTIMODAL_MODELO_REGEX } from '@/lib/vision-client';
@@ -50,12 +56,20 @@ import type {
     SugerenciaReferenciaResult,
 } from '@/types/inventario';
 
+const categoriaOverrideSchema = z
+    .string()
+    .trim()
+    .refine((value) => NOMBRES_CANONICOS_V1.includes(value), {
+        message: 'Categoría inválida.',
+    });
+
 const sugerirSchema = z
     .object({
         foto_url: z.string().trim().max(2048).url(),
         etiquetas: z
             .array(z.string().trim().min(1).max(80))
             .max(10),
+        categoria_override: categoriaOverrideSchema.optional(),
     })
     .strict();
 
@@ -79,12 +93,7 @@ interface DocumentoCrudo {
     data: Record<string, unknown>;
 }
 
-interface EntradaCandidato {
-    fuente: CandidatoFuente;
-    candidato: RepuestoCandidato;
-    urlB: string;
-    referenciaStoragePath: string;
-}
+type EntradaCandidato = CandidatoMatchingEntrada;
 
 function texto(value: unknown): string {
     return typeof value === 'string' ? value.trim() : '';
@@ -104,9 +113,11 @@ function resultadoBase(): SugerenciaReferenciaResult {
         success: true,
         disponible: false,
         categoria: null,
+        categoria_override: null,
         categoria_confianza: 0,
         categoria_evidencia: [],
         categorias_consulta: [],
+        categorias_disponibles: [],
         modelo: null,
         sugerencias: [],
         mejor: null,
@@ -222,40 +233,180 @@ function construirEntradas(documentos: readonly DocumentoCrudo[]): EntradaCandid
     return entradas;
 }
 
-function ordenarCandidatos(
-    entradas: readonly EntradaCandidato[],
-    terminos: readonly string[]
-): EntradaCandidato[] {
-    const porDocumento = new Map<string, EntradaCandidato>();
-    for (const entrada of entradas) {
-        porDocumento.set(entrada.fuente.documento_id ?? '', entrada);
-    }
+interface ResultadoConsultaCandidatos {
+    documentos: DocumentoCrudo[];
+    consultas: number;
+    fallidas: number;
+}
 
-    const rankeados = rankearCandidatos(
-        entradas.map((entrada) => entrada.fuente),
-        { etiquetas: terminos }
+function resultadoConsultaVacio(): ResultadoConsultaCandidatos {
+    return { documentos: [], consultas: 0, fallidas: 0 };
+}
+
+function agregarDocumentos(
+    destino: Map<string, DocumentoCrudo>,
+    documentos: readonly DocumentoCrudo[]
+): void {
+    for (const documento of documentos) {
+        if (!destino.has(documento.id)) {
+            destino.set(documento.id, documento);
+        }
+    }
+}
+
+function filtrarDocumentosPorCategoria(
+    documentos: readonly DocumentoCrudo[],
+    categorias: readonly string[]
+): DocumentoCrudo[] {
+    const familia = new Set(categorias);
+    return documentos.filter((documento) =>
+        familia.has(texto(documento.data.categoria))
     );
+}
 
-    const ordenados: EntradaCandidato[] = [];
+function mapearDocumentos(snap: {
+    docs: Array<{ id: string; data: () => unknown }>;
+}): DocumentoCrudo[] {
+    return snap.docs.map((doc) => ({
+        id: doc.id,
+        data: doc.data() as Record<string, unknown>,
+    }));
+}
+
+function generarStemsBusqueda(terminos: readonly string[]): string[] {
     const vistos = new Set<string>();
-    for (const rankeado of rankeados) {
-        const entrada = porDocumento.get(rankeado.documento_id);
-        if (!entrada || vistos.has(rankeado.documento_id)) continue;
-        vistos.add(rankeado.documento_id);
-        ordenados.push({
-            ...entrada,
-            candidato: rankeado,
-        });
+    const stems: string[] = [];
+
+    for (const termino of terminos) {
+        const normalizado = normalizarEtiquetaVision(termino);
+        if (!normalizado) continue;
+        const primerToken = normalizado.split(' ')[0] ?? '';
+        if (primerToken.length < 3) continue;
+        const stem = primerToken.slice(
+            0,
+            Math.min(5, primerToken.length)
+        );
+        if (vistos.has(stem)) continue;
+        vistos.add(stem);
+        stems.push(stem);
+        if (stems.length >= SUGERENCIA_MAX_TERMINOS_BUSQUEDA) break;
     }
 
-    const resto = entradas
-        .filter((entrada) => !vistos.has(entrada.fuente.documento_id ?? ''))
-        .sort((a, b) =>
-            a.fuente.referencia.localeCompare(b.fuente.referencia, 'es')
-        );
-    ordenados.push(...resto);
+    return stems;
+}
 
-    return ordenados.slice(0, SUGERENCIA_MAX_CANDIDATOS_MATCHING);
+function variantesCaja(stem: string): string[] {
+    const title = stem.charAt(0).toUpperCase() + stem.slice(1);
+    return Array.from(new Set([stem, stem.toUpperCase(), title]));
+}
+
+async function consultarPorTerminos(
+    adminDb: ReturnType<typeof getDb>,
+    stems: readonly string[]
+): Promise<ResultadoConsultaCandidatos> {
+    const variantes: string[] = [];
+    const vistas = new Set<string>();
+    for (const stem of stems) {
+        for (const variante of variantesCaja(stem)) {
+            if (vistas.has(variante)) continue;
+            vistas.add(variante);
+            variantes.push(variante);
+        }
+    }
+
+    if (variantes.length === 0) return resultadoConsultaVacio();
+
+    const consultas = variantes.map(async (variante) => {
+        const snap = await adminDb
+            .collection('inventario_repuestos')
+            .where('descripcion', '>=', variante)
+            .where('descripcion', '<=', `${variante}\uf8ff`)
+            .orderBy('descripcion')
+            .limit(SUGERENCIA_VENTANA_POR_TERMINO)
+            .get();
+        return mapearDocumentos(snap);
+    });
+
+    const resultados = await Promise.allSettled(consultas);
+    const documentos: DocumentoCrudo[] = [];
+    let fallidas = 0;
+
+    for (const resultado of resultados) {
+        if (resultado.status === 'fulfilled') {
+            documentos.push(...resultado.value);
+        } else {
+            fallidas += 1;
+        }
+    }
+
+    return { documentos, consultas: variantes.length, fallidas };
+}
+
+async function consultarPorCategoria(
+    adminDb: ReturnType<typeof getDb>,
+    categorias: readonly string[]
+): Promise<ResultadoConsultaCandidatos> {
+    if (categorias.length === 0) return resultadoConsultaVacio();
+
+    const consultas = categorias.map(async (categoriaConsulta) => {
+        const snap = await adminDb
+            .collection('inventario_repuestos')
+            .where('categoria', '==', categoriaConsulta)
+            .orderBy('referencia')
+            .limit(SUGERENCIA_VENTANA_POR_CATEGORIA)
+            .get();
+        return mapearDocumentos(snap);
+    });
+
+    const resultados = await Promise.allSettled(consultas);
+    const documentos: DocumentoCrudo[] = [];
+    let fallidas = 0;
+
+    for (const resultado of resultados) {
+        if (resultado.status === 'fulfilled') {
+            documentos.push(...resultado.value);
+        } else {
+            fallidas += 1;
+        }
+    }
+
+    return { documentos, consultas: categorias.length, fallidas };
+}
+
+async function listarCategoriasActivas(
+    adminDb: ReturnType<typeof getDb>
+): Promise<string[]> {
+    try {
+        const snap = await adminDb
+            .collection('categorias_repuestos')
+            .get();
+        const activas = new Set<string>();
+        const docs = snap.docs as Array<{
+            id: string;
+            data: () => Record<string, unknown>;
+        }>;
+
+        for (const doc of docs) {
+            const data = doc.data();
+            const nombre = texto(data.nombre);
+            if (!nombre) continue;
+            if (data.activo === false) continue;
+            if (!NOMBRES_CANONICOS_V1.includes(nombre)) continue;
+            activas.add(nombre);
+        }
+
+        return NOMBRES_CANONICOS_V1.filter((nombre) =>
+            activas.has(nombre)
+        );
+    } catch (errorCategorias) {
+        console.error(
+            '[sugerencia-referencia] no se pudieron leer categorías activas; se usa la lista canónica:',
+            errorCategorias instanceof Error
+                ? errorCategorias.message
+                : 'error desconocido'
+        );
+        return [...NOMBRES_CANONICOS_V1];
+    }
 }
 
 async function auditarSugerencia(
@@ -265,7 +416,8 @@ async function auditarSugerencia(
         asesorEmail: string;
         fotoStoragePath: string;
         modelo: string;
-        categoria: string;
+        categoria: string | null;
+        categoriaOverride: string | null;
         categoriaConfianza: number;
         categoriasConsulta: string[];
         etiquetasVision: string[];
@@ -306,6 +458,7 @@ async function auditarSugerencia(
                     latencia_ms: par.latencia_ms,
                     origen: 'proactivo',
                     categoria_sugerida: parametros.categoria,
+                    categoria_override: parametros.categoriaOverride,
                     categoria_confianza: parametros.categoriaConfianza,
                     categorias_consulta: parametros.categoriasConsulta,
                     etiquetas_vision: parametros.etiquetasVision,
@@ -383,17 +536,34 @@ export async function sugerirReferenciasPorFoto(
         const resolucion = resolverCategoriaDesdeEtiquetas(
             parsed.data.etiquetas
         );
-        const categoria = resolucion.categoria;
+        const categoriaDetectada = resolucion.categoria;
+        const categoriaOverride = parsed.data.categoria_override ?? null;
+        const categoriaEfectiva =
+            categoriaOverride ?? categoriaDetectada;
+        const categoriasConsulta =
+            categoriaEfectiva === null
+                ? []
+                : categoriaOverride !== null
+                  ? categoriasConsultaDe(categoriaOverride)
+                  : resolucion.categorias_consulta;
+
+        const adminDb = getDb();
+        const categoriasDisponibles =
+            await listarCategoriasActivas(adminDb);
+
         const extraCategoria = {
-            categoria,
+            categoria: categoriaDetectada,
+            categoria_override: categoriaOverride,
             categoria_confianza: resolucion.confianza,
             categoria_evidencia: resolucion.evidencia,
-            categorias_consulta: resolucion.categorias_consulta,
+            categorias_consulta: categoriasConsulta,
+            categorias_disponibles: categoriasDisponibles,
         };
 
         if (
-            categoria === null ||
-            resolucion.confianza < SUGERENCIA_CONFIANZA_MINIMA
+            categoriaOverride === null &&
+            (categoriaDetectada === null ||
+                resolucion.confianza < SUGERENCIA_CONFIANZA_MINIMA)
         ) {
             return {
                 ...falloNegocio(
@@ -419,46 +589,42 @@ export async function sugerirReferenciasPorFoto(
             };
         }
 
-        const adminDb = getDb();
-        const consultas = resolucion.categorias_consulta.map(
-            async (categoriaConsulta): Promise<DocumentoCrudo[]> => {
-                const snap = await adminDb
-                    .collection('inventario_repuestos')
-                    .where('categoria', '==', categoriaConsulta)
-                    .orderBy('referencia')
-                    .limit(SUGERENCIA_VENTANA_POR_CATEGORIA)
-                    .get();
-                return snap.docs.map(
-                    (doc: { id: string; data: () => unknown }) => ({
-                        id: doc.id,
-                        data: doc.data() as Record<string, unknown>,
-                    })
-                );
-            }
-        );
-
-        const resultadosConsulta = await Promise.allSettled(consultas);
+        const stems = generarStemsBusqueda(resolucion.terminos);
+        const porTerminos = await consultarPorTerminos(adminDb, stems);
         const documentos = new Map<string, DocumentoCrudo>();
-        for (const resultado of resultadosConsulta) {
-            if (resultado.status !== 'fulfilled') continue;
-            for (const documento of resultado.value) {
-                if (!documentos.has(documento.id)) {
-                    documentos.set(documento.id, documento);
-                }
-            }
+        agregarDocumentos(documentos, porTerminos.documentos);
+
+        let filtrados = filtrarDocumentosPorCategoria(
+            Array.from(documentos.values()),
+            categoriasConsulta
+        );
+        let entradas = construirEntradas(filtrados);
+        let porCategoria = resultadoConsultaVacio();
+
+        if (entradas.length < SUGERENCIA_MAX_CANDIDATOS_MATCHING) {
+            porCategoria = await consultarPorCategoria(
+                adminDb,
+                categoriasConsulta
+            );
+            agregarDocumentos(documentos, porCategoria.documentos);
+            filtrados = filtrarDocumentosPorCategoria(
+                Array.from(documentos.values()),
+                categoriasConsulta
+            );
+            entradas = construirEntradas(filtrados);
         }
 
-        if (documentos.size === 0) {
-            const todasFallaron = resultadosConsulta.every(
-                (resultado) => resultado.status === 'rejected'
-            );
-            const motivo: SugerenciaReferenciaMotivo = todasFallaron
+        if (filtrados.length === 0) {
+            const fallbackFalló =
+                porCategoria.consultas > 0 &&
+                porCategoria.fallidas === porCategoria.consultas;
+            const motivo: SugerenciaReferenciaMotivo = fallbackFalló
                 ? 'error'
                 : 'sin_candidatos';
             return {
                 ...falloNegocio(
                     motivo,
-                    todasFallaron
+                    fallbackFalló
                         ? MENSAJE_ERROR
                         : MENSAJE_SIN_CANDIDATOS,
                     extraCategoria
@@ -468,7 +634,6 @@ export async function sugerirReferenciasPorFoto(
             };
         }
 
-        const entradas = construirEntradas(Array.from(documentos.values()));
         if (entradas.length === 0) {
             return {
                 ...falloNegocio(
@@ -481,7 +646,10 @@ export async function sugerirReferenciasPorFoto(
             };
         }
 
-        const candidatos = ordenarCandidatos(entradas, resolucion.terminos);
+        const candidatos = ordenarCandidatosParaMatching(
+            entradas,
+            resolucion.terminos
+        );
 
         const resultadosMatching = await conTimeoutTotal(
             Promise.allSettled(
@@ -586,9 +754,10 @@ export async function sugerirReferenciasPorFoto(
             asesorEmail: me.email,
             fotoStoragePath: foto.storagePath,
             modelo,
-            categoria,
+            categoria: categoriaDetectada,
+            categoriaOverride,
             categoriaConfianza: resolucion.confianza,
-            categoriasConsulta: resolucion.categorias_consulta,
+            categoriasConsulta,
             etiquetasVision: parsed.data.etiquetas.slice(0, 10),
             pares,
             entradas: candidatos,
@@ -597,10 +766,12 @@ export async function sugerirReferenciasPorFoto(
         const resultado: SugerenciaReferenciaResult = {
             success: true,
             disponible,
-            categoria,
+            categoria: categoriaDetectada,
+            categoria_override: categoriaOverride,
             categoria_confianza: resolucion.confianza,
             categoria_evidencia: resolucion.evidencia,
-            categorias_consulta: resolucion.categorias_consulta,
+            categorias_consulta: categoriasConsulta,
+            categorias_disponibles: categoriasDisponibles,
             modelo,
             sugerencias,
             mejor,
@@ -611,9 +782,11 @@ export async function sugerirReferenciasPorFoto(
         if (message) resultado.message = message;
 
         console.info('[sugerencia-referencia]', {
-            categoria,
+            categoria: categoriaDetectada,
+            categoria_override: categoriaOverride,
             categoria_confianza: resolucion.confianza,
-            categorias_consulta: resolucion.categorias_consulta,
+            categorias_consulta: categoriasConsulta,
+            categorias_disponibles: categoriasDisponibles,
             candidatos: candidatos.map(
                 (entrada) => entrada.fuente.referencia
             ),

@@ -1,8 +1,8 @@
 # Documento Maestro de la Página (Tienda Las Motos)
 **Versión del Stack & Hitos:** v8.9.18  
-**Última Actualización:** 2026-11-28
+**Última Actualización:** 2026-11-29
 **Estado:**  v8.9.18 vigente; promoción v8.9.18 certificada vía PR #11/#12/§34.10 (WEB-INV-CASE-NORMALIZATION-001); T-01 certificado vía PR #14 (cfe7af1, deploy #79); T-02 certificado vía PR #15 (beta) + PR #16 (main, deploy #80); T-04 certificado vía PR #18 (beta, deploy #223) + PR #19 (main, deploy #84); addendum §34.11 (0c32acb), §34.12 (8ac55a5), §34.13, §34.14, §34.15, §34.16, §34.17, §34.18 y §34.19 registrados; WEB-INV-SEARCH-PARTIAL-001 CERRADO SIN CÓDIGO; WEB-AUTH-SCHEMA-HOMOGENIZATION-001 CERRADO SIN CÓDIGO (datos auditados); WEB-TEST-CI-COVERAGE-001 CERRADO SIN CÓDIGO (CI/Config); WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); WEB-USERS-TIMESTAMP-DUAL-WRITE-001 CERRADO SIN CÓDIGO (normalización); OBS-AUDIT-LEDGERS-UNIFICATION-001 CERRADA (no proceder); OBS-TEST-UTILS-INVENTARIO-SCHEMAS-STALE-001 CERRADA (2026-11-23; 47dea28 + 7549833; 12/12 CI run #235);
-WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); OBS-INVENTORY-NAMESPACE-LEGACY CERRADA; OBS-PROD-UAT-T03-RESIDUALES CERRADA (2026-11-24; ver §34.14.G); OBS-INV-FILTRO-ADMIN-SIN-ALTERNATIVAS-001 CERRADA (2026-11-23; T-01 cfe7af1; PR #14); OBS-INV-FILTRO-ALTERNATIVA-UX-001 CERRADA; OBS-INV-ADMIN-EMPTY-COPY-MISLEADING CERRADA; OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA; OBS-PROMOTE-PR14-SKIP-BETA-001 registrada (no re-manifestada); OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO aceptada (diseño); OBS-PROMOTE-PR37-38-ORPHAN-CLOSED-001 CERRADA; OBS-INV-APROBACION-FALLBACK-SIN-ALTERNATIVAS-001 abierta (baja prioridad); OBS-PSD-HEADER-A11Y-DUPLICADO-001 abierta (cosmética); OBS-ASESOR-EMPTY-CATALOG-MISATTRIBUTION CERRADA (2026-11-23; 1407b9b; PR #54; run #100); OBS-DOCTRINA-NO-VERSIONADA CERRADA (2026-11-23; DOCTRINA_QWEN_WEB.md; SHA-256 bf3520d…); OBS-OFFLINE-MIGRATION-LOG-DUPLICADO CERRADA (2026-11-23; 9c87392; sin cambio de código); OBS-WEB046-REDIRECT-ASESOR-SIMULADOR CERRADA (2026-11-23; 2e4e20b; sin cambio de código); pipeline canónico feature→beta→main restaurado; WEB-INV-049 CERRADO END-TO-END (2026-11-27); OBS-INFRA-PROD-SETSECRETS-CLOBBER-001 y OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 registradas. WEB-INV-049 CERRADO CON CÓDIGO (2026-11-27); OBS-WEB-INV-049-BLOBS-HUERFANOS-001 y OBS-WEB-INV-049-CAMPO-LEGIBLE-ASESOR-001 registradas; OBS-INFRA-PROD-SETSECRETS-CLOBBER-001, OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 y OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 registradas. WEB-INV-053 IMPLEMENTADO (2026-11-27), seed/UAT/deploy beta pendientes de autorización del Director (§34.31). WEB-INV-052 IMPLEMENTADO LOCALMENTE (2026-11-28), UAT/deploy beta bloqueados por gobernanza y certificación QWEN pendiente (§34.32).
+WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); OBS-INVENTORY-NAMESPACE-LEGACY CERRADA; OBS-PROD-UAT-T03-RESIDUALES CERRADA (2026-11-24; ver §34.14.G); OBS-INV-FILTRO-ADMIN-SIN-ALTERNATIVAS-001 CERRADA (2026-11-23; T-01 cfe7af1; PR #14); OBS-INV-FILTRO-ALTERNATIVA-UX-001 CERRADA; OBS-INV-ADMIN-EMPTY-COPY-MISLEADING CERRADA; OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA; OBS-PROMOTE-PR14-SKIP-BETA-001 registrada (no re-manifestada); OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO aceptada (diseño); OBS-PROMOTE-PR37-38-ORPHAN-CLOSED-001 CERRADA; OBS-INV-APROBACION-FALLBACK-SIN-ALTERNATIVAS-001 abierta (baja prioridad); OBS-PSD-HEADER-A11Y-DUPLICADO-001 abierta (cosmética); OBS-ASESOR-EMPTY-CATALOG-MISATTRIBUTION CERRADA (2026-11-23; 1407b9b; PR #54; run #100); OBS-DOCTRINA-NO-VERSIONADA CERRADA (2026-11-23; DOCTRINA_QWEN_WEB.md; SHA-256 bf3520d…); OBS-OFFLINE-MIGRATION-LOG-DUPLICADO CERRADA (2026-11-23; 9c87392; sin cambio de código); OBS-WEB046-REDIRECT-ASESOR-SIMULADOR CERRADA (2026-11-23; 2e4e20b; sin cambio de código); pipeline canónico feature→beta→main restaurado; WEB-INV-049 CERRADO END-TO-END (2026-11-27); OBS-INFRA-PROD-SETSECRETS-CLOBBER-001 y OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 registradas. WEB-INV-049 CERRADO CON CÓDIGO (2026-11-27); OBS-WEB-INV-049-BLOBS-HUERFANOS-001 y OBS-WEB-INV-049-CAMPO-LEGIBLE-ASESOR-001 registradas; OBS-INFRA-PROD-SETSECRETS-CLOBBER-001, OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 y OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 registradas. WEB-INV-053 IMPLEMENTADO (2026-11-27), seed/UAT/deploy beta pendientes de autorización del Director (§34.31). WEB-INV-052 IMPLEMENTADO LOCALMENTE (2026-11-28), UAT/deploy beta bloqueados por gobernanza y certificación QWEN pendiente (§34.32). WEB-INV-052-HOTFIX-002 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.1).
 
 ---
 
@@ -1790,3 +1790,51 @@ N. Invariantes
 2. Sin dependencias nuevas, sin bump de versión y sin cambios en `sys_permissions_matrix`.
 3. Promoción a producción bloqueada hasta el cierre de la UAT de WEB-INV-050/051 y la certificación QWEN de WEB-INV-052. El Builder no promueve en esta fase.
 4. §1–§34.31 byte-idénticas; §34.32 aditiva conforme al precedente §25.A.
+
+34.32.1 Hotfix WEB-INV-052-HOTFIX-002 — Recall por prefijo y escape de categoría (2026-11-29)
+Estado: IMPLEMENTADO LOCALMENTE; deploy beta y UAT pendientes de ejecución.
+Versión: se mantiene v8.9.18 sin bump. `categoria-vision.json` conserva `version: 1` (condición C-1 de HOTFIX-001).
+Inserción: aditiva al final; §1–§34.32 permanecen byte-idénticas.
+A. Defectos corregidos
+1. `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001` — MITIGADA. La consulta `orderBy('referencia').limit(120)` cortaba alfabéticamente antes del ranking y dejaba fuera la ficha enriquecida `11039126` (BOMBILLO FAROLA 12V, REPUESTOS) con 18.856 documentos.
+2. `OBS-WEB-INV-052-SIN-ESCAPE-CATEGORIA-001` — MITIGADA. El asesor no podía corregir una categoría mal detectada por Vision sin abandonar el bloque proactivo.
+3. `OBS-WEB-INV-052-HOTFIX-FALLBACK-SIN-SELECTOR-001` — MITIGADA. El fallback `categoria_baja_confianza` ahora muestra el selector de categoría y permite re-disparar la búsqueda.
+B. Recuperación por prefijo de término (D-1)
+1. Se generan hasta 4 stems desde `resolucion.terminos`: primer token normalizado y prefijo de 5 caracteres. Ejemplos: `bombilla`/`bombillo` → `bombi`; `faro`/`farola` → `faro`; `luz delantera` → `luz`.
+2. Para cada stem se consultan 3 variantes de caja (minúsculas, MAYÚSCULAS y Title Case) con `where('descripcion','>=',variante)`, `where('descripcion','<=',variante+'\uf8ff')`, `orderBy('descripcion')` y `limit(40)`. Usa el índice automático de un solo campo; no se añaden índices.
+3. Los documentos se deduplican por `documento_id`, se filtran por la familia efectiva, se validan las `imagenes_referencia` y se construyen `CandidatoFuente`.
+4. El ranking con `rankearCandidatos` se ejecuta sobre el conjunto recuperado y el corte a 10 ocurre después (`ordenarCandidatosParaMatching`).
+5. Fallback: si quedan menos de 10 candidatos válidos, se ejecuta la ventana anterior de 120 por categoría con `orderBy('referencia')` y se une por `documento_id`. Si el fallback falla por completo y no hay documentos, se devuelve `error`; si responde vacío, `sin_candidatos`.
+6. Presupuesto: `SUGERENCIA_MAX_TERMINOS_BUSQUEDA=4` y `SUGERENCIA_VENTANA_POR_TERMINO=40` son configurables (C-1). Peor caso: 4 × 3 × 40 = 480 lecturas por término + 3 × 120 = 360 de fallback = 840 lecturas por foto. Si los términos devuelven ≥10 candidatos válidos, el fallback no se ejecuta.
+7. La ficha `BOMBILLO FAROLA 12V` se recupera con el stem `bombi` en mayúsculas (`BOMBI`), sin depender de su posición alfabética por `referencia`.
+C. Override de categoría (D-2)
+1. El schema acepta `categoria_override` opcional y lo valida contra `NOMBRES_CANONICOS_V1`; un valor inválido devuelve `success:false` por input inválido.
+2. Sin override se usa la categoría detectada y se conserva el guard `<0.60`. Con override válido se usa la categoría corregida y se omite el guard de baja confianza, porque la decisión es humana; se mantienen Faraday Cage, foto válida y configuración de OpenRouter.
+3. La respuesta conserva `categoria` (detectada, puede ser `null`), `categoria_override` (corregida o `null`) y `categorias_consulta` (familia efectiva). El audit guarda `categoria_sugerida`, `categoria_override` y `categorias_consulta`.
+4. `categoriasConsultaDe(categoria)` se exportó desde `categoria-vision.ts`: `REPUESTOS` expande a su familia; las demás categorías canónicas quedan solas; una categoría desconocida devuelve `[]` (fail-closed).
+D. Categorías activas (C-2)
+1. La Server Action lee `categorias_repuestos` con Admin SDK, filtra `activo !== false` y valida contra `NOMBRES_CANONICOS_V1`.
+2. Devuelve `categorias_disponibles` en el resultado; el selector de UI solo muestra esas categorías. Si la lectura falla, se usa la lista canónica como resiliencia y se registra el error.
+3. Esta lectura es metadata (máximo 6 documentos) y ocurre incluso en el fallback de baja confianza para que el selector esté disponible. No se consulta `inventario_repuestos` ni se llama al modelo en ese fallback.
+E. UI y decisión humana (D-3/D-4)
+1. `SugerenciasVision.tsx` incorpora un `<select>` nativo "Corregir categoría" con las categorías activas devueltas por la acción, sin autofocus ni autoselección.
+2. El selector aparece también en el fallback `categoria_baja_confianza` y se deshabilita al analizar, guardar, estar offline o mientras corre el análisis multimodal.
+3. `ConteoAsesorForm.tsx` cablea `cambiarCategoriaSugerencia`: incrementa `analisisSeqRef`, re-dispara la acción con `categoria_override` y mantiene el override en el reintento.
+4. El re-disparo reinicia el matching completo (D-4): la categoría corregida puede cambiar la familia y el conjunto de candidatos; re-filtrar solo los 10 pares anteriores perdería fichas.
+5. Cambiar la categoría no setea `referencia_confirmada`, descripción, fabricante, categoría del formulario ni `aplicaA`; la selección de referencia sigue siendo el único acto humano que llena el formulario. Cero autoselección y cero autocompletado.
+6. El formulario no contiene optional chaining (`?.`); el disparo sigue siendo `void` y los resets de foto/limpieza conservan la sugerencia en `null`.
+F. Tests y gates ejecutados
+1. `npx vitest run src/test/vitest/categoria-vision.test.ts` EXIT 0: 37 tests (incluye `categoriasConsultaDe`).
+2. `npm run test:ci` EXIT 0: 345 unit y 62 render; smoke/utils ALL PASSED. Nuevos: 21 tests de acción, ranking, override, categorías activas y render del selector.
+3. `npx tsc --noEmit` EXIT 0; `npm run lint` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0.
+4. `inventario-matching-ast.test.ts` PASS: `matching.ts` intacto; solo se importa `rankearCandidatos`.
+5. `offline-isolation.test.ts` PASS y `grep -c '?\.' ConteoAsesorForm.tsx` = 0.
+G. Riesgos y observaciones
+1. El prefijo solo recupera descripciones que comienzan por un stem; descripciones con marca o palabra genérica al inicio pueden seguir dependiendo del fallback de 120. Si la UAT no alcanza recall@10 ≥70%, el siguiente paso es un índice derivado, fuera de este hotfix.
+2. El costo máximo sube a ~840 lecturas por foto; `SUGERENCIA_MAX_TERMINOS_BUSQUEDA` y `SUGERENCIA_VENTANA_POR_TERMINO` son ajustables post-UAT (C-1).
+3. La lectura de `categorias_repuestos` añade una consulta de metadata incluso en fallback; no afecta el guard de 0 LLM.
+4. Si `categorias_repuestos` no tiene categorías activas, el selector queda vacío; el asesor conserva el selector manual de referencia.
+H. Invariantes
+1. Intactos: `src/lib/vision-client.ts`, `src/lib/inventario/matching.ts`, `src/lib/inventario/matching-visual.ts`, `package.json`, `package-lock.json`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `bot-tiendalasmotos/**`, `src/app/admin/inventario-aprobaciones/**` y `src/app/admin/inventario-categorias/actions/listarCategorias.ts`.
+2. Sin dependencias nuevas, sin bump de versión y sin cambios en `sys_permissions_matrix`.
+3. §1–§34.32 byte-idénticas; §34.32.1 aditiva conforme al precedente §25.A.

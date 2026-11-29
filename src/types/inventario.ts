@@ -250,9 +250,11 @@ export interface SugerenciaReferenciaResult {
     success: boolean;
     disponible: boolean;
     categoria: string | null;
+    categoria_override: string | null;
     categoria_confianza: number;
     categoria_evidencia: string[];
     categorias_consulta: string[];
+    categorias_disponibles: string[];
     motivo?: SugerenciaReferenciaMotivo;
     modelo: string | null;
     sugerencias: SugerenciaReferencia[];
