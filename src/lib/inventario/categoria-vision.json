@@ -754,6 +754,56 @@
         ]
       }
     ],
+    "headlamp": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "faro",
+          "farola",
+          "luz delantera",
+          "bombilla",
+          "foco"
+        ]
+      }
+    ],
+    "automotive light bulb": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 3,
+        "terminos": [
+          "bombilla automotriz",
+          "bombilla faro",
+          "bombillo",
+          "foco",
+          "luz"
+        ]
+      }
+    ],
+    "lamp": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 0.5,
+        "terminos": [
+          "lampara",
+          "faro",
+          "luz",
+          "foco"
+        ]
+      }
+    ],
+    "bulb": [
+      {
+        "categoria": "REPUESTOS",
+        "peso": 0.5,
+        "terminos": [
+          "bombilla",
+          "bombillo",
+          "foco",
+          "luz"
+        ]
+      }
+    ],
     "taillight": [
       {
         "categoria": "REPUESTOS",
