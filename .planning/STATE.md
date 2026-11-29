@@ -316,3 +316,15 @@
 - **OBS:** `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001`, `OBS-WEB-INV-052-SIN-ESCAPE-CATEGORIA-001` y `OBS-WEB-INV-052-HOTFIX-FALLBACK-SIN-SELECTOR-001` mitigadas.
 - **Pendiente UAT:** foto H11/H8 con `11039126` entre los 10 evaluados; selector y re-disparo ACCESORIOS→REPUESTOS; latencia ≤5 s; 0 autocompletados.
 - **Invariantes:** sin dependencias nuevas, sin bump de versión, `matching.ts`/`matching-visual.ts`/`vision-client.ts`/`package*.json`/`firestore.*`/bot intactos.
+
+## Implementación WEB-INV-052-HOTFIX-003 — Recall con variante única mayúscula (2026-11-29)
+- **Estado:** IMPLEMENTADO LOCALMENTE; deploy beta y UAT pendientes.
+- **Causa raíz H-A:** 104 descripciones `BOMBI...`; `limit(40)` tomaba las 40 primeras y dejaba fuera `11039126` (`BOMBILLO FAROLA 12V - 35W`).
+- **Fix:** `variantesCaja` retorna solo `[stem.toUpperCase()]`; `SUGERENCIA_VENTANA_POR_TERMINO` sube de 40 a 120.
+- **Presupuesto:** 4 stems × 1 variante × 120 = 480 lecturas en caso feliz; +360 fallback = 840 máximo. Sin aumento de costo.
+- **Evidencia TDD:** pre-flight C-1 FAIL (`matchingCalls` = BOMBI-001..010, sin target); post-flight C-2 PASS (target en `matchingCalls` y `sugerencias`).
+- **Test de recall:** 200 distractores + 119 competidores `BOMBILLA REF-xxx` + target; 4 consultas de descripción, `limit=120`, `orderBy=descripcion`, valores MAYÚSCULAS, sin fallback de categoría.
+- **Gates locales:** `npx tsc --noEmit`, `npm run lint`, `npm run test:ci` (345 unit, 62 render), `npm run build` y `git diff --check` EXIT 0; AST freeze y offline-isolation PASS; `grep -c '?\.'` = 0.
+- **OBS:** `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001` mitigada; `OBS-WEB-INV-052-DESCRIPCION-CASE-001` nueva (schema no normaliza `descripcion`).
+- **Pendiente UAT:** foto H11/H8 con `11039126` entre los 10 evaluados; 0 autocompletados.
+- **Invariantes:** sin dependencias nuevas, sin bump de versión, `matching.ts`/`matching-visual.ts`/`vision-client.ts`/`package*.json`/`firestore.*`/bot intactos.

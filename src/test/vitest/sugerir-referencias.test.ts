@@ -603,7 +603,7 @@ describe('sugerirReferenciasPorFoto — ventana y matching', () => {
                 (llamada) =>
                     llamada.op === '>=' &&
                     llamada.orderBy === 'descripcion' &&
-                    llamada.limit === 40
+                    llamada.limit === 120
             )
         ).toBe(true);
     });
@@ -626,17 +626,24 @@ describe('sugerirReferenciasPorFoto — ventana y matching', () => {
         expect(mockState.state.matchingCalls).toHaveLength(3);
     });
 
-    it('recupera la ficha 11039126 fuera de la ventana alfabética de 120', async () => {
+    it('recupera la ficha 11039126 con crowding BOMBI y ventana de 120', async () => {
         for (let indice = 1; indice <= 200; indice += 1) {
             const referencia = String(indice).padStart(8, '0');
             seedRepuesto(`doc-rec-${indice}`, referencia, {
                 categoria: 'REPUESTOS',
-                descripcion: `Repuesto ${referencia}`,
+                descripcion: `REPUESTO REF-${referencia}`,
+            });
+        }
+        for (let indice = 1; indice <= 119; indice += 1) {
+            const sufijo = String(indice).padStart(3, '0');
+            seedRepuesto(`doc-bombi-${indice}`, `BOMBI-${sufijo}`, {
+                categoria: 'REPUESTOS',
+                descripcion: `BOMBILLA REF-${sufijo}`,
             });
         }
         seedRepuesto('doc-target', '11039126', {
             categoria: 'REPUESTOS',
-            descripcion: 'BOMBILLO FAROLA 12V',
+            descripcion: 'BOMBILLO FAROLA 12V - 35W',
         });
         mockState.state.matchingImpl = async ({ urlB }) => ({
             estado: 'coincide',
@@ -665,6 +672,24 @@ describe('sugerirReferenciasPorFoto — ventana y matching', () => {
                     sugerencia.par.referencia === '11039126'
             )
         ).toBe(true);
+
+        const porDescripcion = consultasDescripcion();
+        expect(porDescripcion).toHaveLength(4);
+        expect(
+            porDescripcion.every((llamada) => llamada.limit === 120)
+        ).toBe(true);
+        expect(
+            porDescripcion.every(
+                (llamada) => llamada.orderBy === 'descripcion'
+            )
+        ).toBe(true);
+        expect(
+            porDescripcion.every(
+                (llamada) =>
+                    llamada.value === llamada.value.toUpperCase()
+            )
+        ).toBe(true);
+        expect(consultasCategoria()).toHaveLength(0);
     });
 
     it('evalúa como máximo 10 candidatos y devuelve top-3', async () => {

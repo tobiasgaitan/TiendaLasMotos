@@ -2,7 +2,7 @@
 **Versión del Stack & Hitos:** v8.9.18  
 **Última Actualización:** 2026-11-29
 **Estado:**  v8.9.18 vigente; promoción v8.9.18 certificada vía PR #11/#12/§34.10 (WEB-INV-CASE-NORMALIZATION-001); T-01 certificado vía PR #14 (cfe7af1, deploy #79); T-02 certificado vía PR #15 (beta) + PR #16 (main, deploy #80); T-04 certificado vía PR #18 (beta, deploy #223) + PR #19 (main, deploy #84); addendum §34.11 (0c32acb), §34.12 (8ac55a5), §34.13, §34.14, §34.15, §34.16, §34.17, §34.18 y §34.19 registrados; WEB-INV-SEARCH-PARTIAL-001 CERRADO SIN CÓDIGO; WEB-AUTH-SCHEMA-HOMOGENIZATION-001 CERRADO SIN CÓDIGO (datos auditados); WEB-TEST-CI-COVERAGE-001 CERRADO SIN CÓDIGO (CI/Config); WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); WEB-USERS-TIMESTAMP-DUAL-WRITE-001 CERRADO SIN CÓDIGO (normalización); OBS-AUDIT-LEDGERS-UNIFICATION-001 CERRADA (no proceder); OBS-TEST-UTILS-INVENTARIO-SCHEMAS-STALE-001 CERRADA (2026-11-23; 47dea28 + 7549833; 12/12 CI run #235);
-WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); OBS-INVENTORY-NAMESPACE-LEGACY CERRADA; OBS-PROD-UAT-T03-RESIDUALES CERRADA (2026-11-24; ver §34.14.G); OBS-INV-FILTRO-ADMIN-SIN-ALTERNATIVAS-001 CERRADA (2026-11-23; T-01 cfe7af1; PR #14); OBS-INV-FILTRO-ALTERNATIVA-UX-001 CERRADA; OBS-INV-ADMIN-EMPTY-COPY-MISLEADING CERRADA; OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA; OBS-PROMOTE-PR14-SKIP-BETA-001 registrada (no re-manifestada); OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO aceptada (diseño); OBS-PROMOTE-PR37-38-ORPHAN-CLOSED-001 CERRADA; OBS-INV-APROBACION-FALLBACK-SIN-ALTERNATIVAS-001 abierta (baja prioridad); OBS-PSD-HEADER-A11Y-DUPLICADO-001 abierta (cosmética); OBS-ASESOR-EMPTY-CATALOG-MISATTRIBUTION CERRADA (2026-11-23; 1407b9b; PR #54; run #100); OBS-DOCTRINA-NO-VERSIONADA CERRADA (2026-11-23; DOCTRINA_QWEN_WEB.md; SHA-256 bf3520d…); OBS-OFFLINE-MIGRATION-LOG-DUPLICADO CERRADA (2026-11-23; 9c87392; sin cambio de código); OBS-WEB046-REDIRECT-ASESOR-SIMULADOR CERRADA (2026-11-23; 2e4e20b; sin cambio de código); pipeline canónico feature→beta→main restaurado; WEB-INV-049 CERRADO END-TO-END (2026-11-27); OBS-INFRA-PROD-SETSECRETS-CLOBBER-001 y OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 registradas. WEB-INV-049 CERRADO CON CÓDIGO (2026-11-27); OBS-WEB-INV-049-BLOBS-HUERFANOS-001 y OBS-WEB-INV-049-CAMPO-LEGIBLE-ASESOR-001 registradas; OBS-INFRA-PROD-SETSECRETS-CLOBBER-001, OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 y OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 registradas. WEB-INV-053 IMPLEMENTADO (2026-11-27), seed/UAT/deploy beta pendientes de autorización del Director (§34.31). WEB-INV-052 IMPLEMENTADO LOCALMENTE (2026-11-28), UAT/deploy beta bloqueados por gobernanza y certificación QWEN pendiente (§34.32). WEB-INV-052-HOTFIX-002 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.1).
+WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); OBS-INVENTORY-NAMESPACE-LEGACY CERRADA; OBS-PROD-UAT-T03-RESIDUALES CERRADA (2026-11-24; ver §34.14.G); OBS-INV-FILTRO-ADMIN-SIN-ALTERNATIVAS-001 CERRADA (2026-11-23; T-01 cfe7af1; PR #14); OBS-INV-FILTRO-ALTERNATIVA-UX-001 CERRADA; OBS-INV-ADMIN-EMPTY-COPY-MISLEADING CERRADA; OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA; OBS-PROMOTE-PR14-SKIP-BETA-001 registrada (no re-manifestada); OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO aceptada (diseño); OBS-PROMOTE-PR37-38-ORPHAN-CLOSED-001 CERRADA; OBS-INV-APROBACION-FALLBACK-SIN-ALTERNATIVAS-001 abierta (baja prioridad); OBS-PSD-HEADER-A11Y-DUPLICADO-001 abierta (cosmética); OBS-ASESOR-EMPTY-CATALOG-MISATTRIBUTION CERRADA (2026-11-23; 1407b9b; PR #54; run #100); OBS-DOCTRINA-NO-VERSIONADA CERRADA (2026-11-23; DOCTRINA_QWEN_WEB.md; SHA-256 bf3520d…); OBS-OFFLINE-MIGRATION-LOG-DUPLICADO CERRADA (2026-11-23; 9c87392; sin cambio de código); OBS-WEB046-REDIRECT-ASESOR-SIMULADOR CERRADA (2026-11-23; 2e4e20b; sin cambio de código); pipeline canónico feature→beta→main restaurado; WEB-INV-049 CERRADO END-TO-END (2026-11-27); OBS-INFRA-PROD-SETSECRETS-CLOBBER-001 y OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 registradas. WEB-INV-049 CERRADO CON CÓDIGO (2026-11-27); OBS-WEB-INV-049-BLOBS-HUERFANOS-001 y OBS-WEB-INV-049-CAMPO-LEGIBLE-ASESOR-001 registradas; OBS-INFRA-PROD-SETSECRETS-CLOBBER-001, OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 y OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 registradas. WEB-INV-053 IMPLEMENTADO (2026-11-27), seed/UAT/deploy beta pendientes de autorización del Director (§34.31). WEB-INV-052 IMPLEMENTADO LOCALMENTE (2026-11-28), UAT/deploy beta bloqueados por gobernanza y certificación QWEN pendiente (§34.32). WEB-INV-052-HOTFIX-002 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.1). WEB-INV-052-HOTFIX-003 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.2).
 
 ---
 
@@ -1838,3 +1838,39 @@ H. Invariantes
 1. Intactos: `src/lib/vision-client.ts`, `src/lib/inventario/matching.ts`, `src/lib/inventario/matching-visual.ts`, `package.json`, `package-lock.json`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `bot-tiendalasmotos/**`, `src/app/admin/inventario-aprobaciones/**` y `src/app/admin/inventario-categorias/actions/listarCategorias.ts`.
 2. Sin dependencias nuevas, sin bump de versión y sin cambios en `sys_permissions_matrix`.
 3. §1–§34.32 byte-idénticas; §34.32.1 aditiva conforme al precedente §25.A.
+
+34.32.2 Hotfix WEB-INV-052-HOTFIX-003 — Recall con variante única mayúscula y ventana 120 (2026-11-29)
+Estado: IMPLEMENTADO LOCALMENTE; deploy beta y UAT pendientes.
+Versión: se mantiene v8.9.18 sin bump. `categoria-vision.json` conserva `version: 1`.
+Inserción: aditiva al final; §1–§34.32.1 permanecen byte-idénticas.
+A. Causa raíz H-A certificada
+1. La consulta de prefijo usaba 3 variantes por stem (minúsculas, MAYÚSCULAS, Title Case) con `SUGERENCIA_VENTANA_POR_TERMINO=40`.
+2. El corpus medido tiene 104 descripciones que empiezan por `BOMBI`; los 40 primeros documentos alfabéticamente son `BOMBILLA...`, `BOMBA...`, etc., y la ficha `11039126` (`BOMBILLO FAROLA 12V - 35W`) queda fuera de la ventana.
+3. Las variantes minúscula y Title Case no coinciden con el corpus en mayúsculas, por lo que 2/3 del presupuesto se desperdiciaba.
+B. Corrección
+1. `variantesCaja` retorna únicamente `[stem.toUpperCase()]`.
+2. `SUGERENCIA_VENTANA_POR_TERMINO` sube de 40 a 120.
+3. Presupuesto: 4 stems × 1 variante × 120 = 480 lecturas en caso feliz; +360 de fallback = 840 máximo. No aumenta el costo actual.
+4. Con 104 competidores `BOMBI` + target, el target entra en la ventana de 120 y el ranking lo sube al top-10 por coincidir con `bombillo` y `farola`.
+C. Evidencia TDD
+1. Pre-flight C-1: el test de recall con 200 distractores + 119 competidores `BOMBILLA REF-xxx` + `11039126` falla con la implementación anterior; `matchingCalls` evalúa `BOMBI-001..010` y no contiene `11039126`.
+2. Post-flight C-2: el mismo test pasa tras el cambio; `11039126` aparece en `matchingCalls` y en `sugerencias`.
+3. El test certifica 4 consultas de descripción (`faro`, `luz`, `bombi`, `foco`), `limit=120`, `orderBy=descripcion`, valores en MAYÚSCULAS y ausencia de fallback de categoría (120 candidatos ≥10).
+D. Hallazgo crítico de casing
+1. `textoCatalogoSchema` NO normaliza `descripcion`: `crearRepuestoSchema.descripcion` y `cambiosRepuestoSchema.descripcion` usan `z.string().trim().min(1).max(500)` sin `.toUpperCase()`.
+2. El corpus actual y la ficha objetivo están en mayúsculas por diseño de F2, pero futuras altas/ediciones no están garantizadas.
+3. La recuperación por prefijo asume mayúsculas. Se registra `OBS-WEB-INV-052-DESCRIPCION-CASE-001` para un ticket futuro: normalizar `descripcion` al escribir/backfill o añadir un campo derivado.
+E. Tests y gates ejecutados
+1. `npx vitest run src/test/vitest/sugerir-referencias.test.ts -t 'recupera la ficha 11039126'`: FAIL pre-fix, PASS post-fix.
+2. `npx vitest run src/test/vitest/categoria-vision.test.ts` EXIT 0: 37 tests.
+3. `npm run test:ci` EXIT 0: 345 unit y 62 render; smoke/utils ALL PASSED.
+4. `npx tsc --noEmit` EXIT 0; `npm run lint` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0.
+5. `inventario-matching-ast.test.ts` PASS; `offline-isolation.test.ts` PASS; `grep -c '?\.' ConteoAsesorForm.tsx` = 0.
+F. Observaciones
+1. `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001` — MITIGADA en HOTFIX-003: la ficha `11039126` entra en la ventana de 120 por stem y resuelve el recall@10=0 del caso `BOMBI` en REPUESTOS.
+2. `OBS-WEB-INV-052-DESCRIPCION-CASE-001` — NUEVA: descripciones no normalizadas por schema; la estrategia de variante única mayúscula asume el corpus actual.
+3. Riesgo residual: stems con más de 120 documentos pueden seguir sufriendo crowding; el caso `BOMBI` (104) queda resuelto.
+G. Invariantes
+1. Intactos: `src/lib/vision-client.ts`, `src/lib/inventario/matching.ts`, `src/lib/inventario/matching-visual.ts`, `package.json`, `package-lock.json`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `bot-tiendalasmotos/**`, `src/app/admin/inventario-aprobaciones/**` y `src/app/admin/inventario-categorias/actions/listarCategorias.ts`.
+2. Sin dependencias nuevas, sin bump de versión y sin cambios en `sys_permissions_matrix`.
+3. §1–§34.32.1 byte-idénticas; §34.32.2 aditiva conforme al precedente §25.A.

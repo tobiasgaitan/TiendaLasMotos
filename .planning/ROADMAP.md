@@ -307,3 +307,12 @@
 - [x] **Gates:** `test:ci` EXIT 0 (345 unit, 62 render), `tsc`/`lint`/`build`/`git diff --check` EXIT 0; AST freeze y offline-isolation PASS.
 - [ ] **Deploy beta y UAT:** foto H11/H8, recall@10 ≥70%, cambio ACCESORIOS→REPUESTOS, latencia ≤5 s, 0 autocompletados.
 - [ ] **Ajuste post-UAT:** evaluar `SUGERENCIA_MAX_TERMINOS_BUSQUEDA` y `SUGERENCIA_VENTANA_POR_TERMINO` si recall <70% (C-1).
+
+## Fase 052.2 — WEB-INV-052-HOTFIX-003: variante única mayúscula + ventana 120 (IMPLEMENTADO LOCAL, 2026-11-29)
+- [x] **Recall:** `variantesCaja` retorna solo `[stem.toUpperCase()]`; ventana por término 40→120.
+- [x] **Presupuesto:** 4×1×120=480 lecturas; +360 fallback=840 máximo, sin aumento.
+- [x] **Test de recall:** 200 distractores + 119 competidores `BOMBI...` + `11039126`; 4 consultas, `limit=120`, sin fallback.
+- [x] **TDD:** pre-flight FAIL y post-flight PASS certificados.
+- [x] **Gates:** `test:ci` EXIT 0 (345 unit, 62 render), `tsc`/`lint`/`build`/`git diff --check` EXIT 0; AST freeze y offline-isolation PASS.
+- [x] **OBS:** `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001` mitigada; `OBS-WEB-INV-052-DESCRIPCION-CASE-001` registrada.
+- [ ] **Deploy beta y UAT:** foto H11/H8 con `11039126` entre los 10 evaluados; 0 autocompletados.

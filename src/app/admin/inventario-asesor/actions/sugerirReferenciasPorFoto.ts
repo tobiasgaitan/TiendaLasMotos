@@ -296,8 +296,10 @@ function generarStemsBusqueda(terminos: readonly string[]): string[] {
 }
 
 function variantesCaja(stem: string): string[] {
-    const title = stem.charAt(0).toUpperCase() + stem.slice(1);
-    return Array.from(new Set([stem, stem.toUpperCase(), title]));
+    // El corpus de descripciones observado está en MAYÚSCULAS. Una sola
+    // variante evita gastar 2/3 del presupuesto en minúsculas/Title Case que
+    // no pueden coincidir con descripciones normalizadas.
+    return [stem.toUpperCase()];
 }
 
 async function consultarPorTerminos(
