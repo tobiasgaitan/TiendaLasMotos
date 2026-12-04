@@ -87,6 +87,18 @@ const BUSCAR_SOURCE = readFileSync(
     'utf8'
 );
 const INDEXES_SOURCE = readFileSync('firestore.indexes.json', 'utf8');
+const ESCANEO_ACTION_SOURCE = readFileSync(
+    'src/app/admin/inventario-repuestos/actions/extraerCodigoDeImagen.ts',
+    'utf8'
+);
+const ESCANER_SOURCE = readFileSync(
+    'src/components/inventario/EscanerCodigo.tsx',
+    'utf8'
+);
+const CODIGOS_SOURCE = readFileSync(
+    'src/lib/inventario/codigos-escaneados.ts',
+    'utf8'
+);
 
 let failures = 0;
 function check(name: string, cond: boolean) {
@@ -1234,6 +1246,79 @@ async function run() {
             TYPES_SOURCE.includes('sede_nombre') &&
             TYPES_SOURCE.includes('creado_en') &&
             TYPES_SOURCE.includes('actualizado_en')
+    );
+
+    check(
+        'escáner carga ZXing con import dinámico dentro del efecto',
+        ESCANER_SOURCE.includes("await import(") &&
+            ESCANER_SOURCE.includes("'@zxing/browser'") &&
+            ESCANER_SOURCE.includes('BrowserMultiFormatReader') &&
+            !ESCANER_SOURCE.includes("from '@zxing/browser'")
+    );
+
+    check(
+        'UI difiere el escáner con next/dynamic ssr:false',
+        CLIENT_SOURCE.includes("from 'next/dynamic'") &&
+            CLIENT_SOURCE.includes("import('@/components/inventario/EscanerCodigo')") &&
+            CLIENT_SOURCE.includes('ssr: false') &&
+            MODAL_SOURCE.includes("from 'next/dynamic'") &&
+            MODAL_SOURCE.includes("import('@/components/inventario/EscanerCodigo')") &&
+            MODAL_SOURCE.includes('ssr: false')
+    );
+
+    check(
+        'escáner aplica timeout 20 s y fallback de foto IA',
+        ESCANER_SOURCE.includes('TIEMPO_MAX_ESCANEO_MS = 20_000') &&
+            ESCANER_SOURCE.includes('TIMEOUT_ANALISIS_MS') &&
+            ESCANER_SOURCE.includes('conTimeout') &&
+            ESCANER_SOURCE.includes('Usar foto (IA)') &&
+            ESCANER_SOURCE.includes('escaneo-${Date.now()}.jpg') &&
+            ESCANER_SOURCE.includes('inventario_repuestos/${email}/')
+    );
+
+    check(
+        'action IA es stateless, valida Faraday y no escribe',
+        ESCANEO_ACTION_SOURCE.includes("'use server'") &&
+            ESCANEO_ACTION_SOURCE.includes('requireActorInventario') &&
+            ESCANEO_ACTION_SOURCE.includes('requirePermiso') &&
+            ESCANEO_ACTION_SOURCE.includes('validarUrlImagenInventario') &&
+            ESCANEO_ACTION_SOURCE.includes("redirect: 'error'") &&
+            ESCANEO_ACTION_SOURCE.includes('AbortSignal.timeout') &&
+            ESCANEO_ACTION_SOURCE.includes('PROMPT_EXTRAER_CODIGO') &&
+            !ESCANEO_ACTION_SOURCE.includes("from '@/lib/firebase-admin'") &&
+            !ESCANEO_ACTION_SOURCE.includes('setDoc(') &&
+            !ESCANEO_ACTION_SOURCE.includes('updateDoc(') &&
+            !ESCANEO_ACTION_SOURCE.includes('addDoc(') &&
+            !ESCANEO_ACTION_SOURCE.includes('uploadBytes')
+    );
+
+    check(
+        'prompt IA es literal y rechaza SIN_CODIGO',
+        ESCANEO_ACTION_SOURCE.includes(
+            'Extrae el código QR o de barras visible en esta imagen. Devuelve ÚNICAMENTE el string del código, sin explicaciones, sin comillas. Si no ves ningún código, responde EXACTAMENTE: SIN_CODIGO'
+        ) && CODIGOS_SOURCE.includes('SIN_CODIGO_REGEX')
+    );
+
+    check(
+        'helpers normalizan antes de referenciaSchema con umbral 0.65',
+        CODIGOS_SOURCE.includes('trim().toUpperCase()') &&
+            CODIGOS_SOURCE.includes('referenciaSchema.safeParse') &&
+            CODIGOS_SOURCE.includes('CONFIANZA_MINIMA_CODIGO = 0.65') &&
+            CODIGOS_SOURCE.includes('MAX_ALTERNATIVAS = 50')
+    );
+
+    check(
+        'UI cablea cámara en filtro, alta y edición inline',
+        CLIENT_SOURCE.includes('EscanerCodigo') &&
+            CLIENT_SOURCE.includes('setEscaneo') &&
+            CLIENT_SOURCE.includes("origen: 'filtro'") &&
+            CLIENT_SOURCE.includes("origen: 'edicion'") &&
+            CLIENT_SOURCE.includes('Escanear referencia alternativa') &&
+            CLIENT_SOURCE.includes('Escanear nueva alternativa de') &&
+            MODAL_SOURCE.includes('EscanerCodigo') &&
+            MODAL_SOURCE.includes('origen="creacion"') &&
+            MODAL_SOURCE.includes('Escanear nueva referencia alternativa') &&
+            MODAL_SOURCE.includes('agregarCodigoEscaneado')
     );
 }
 

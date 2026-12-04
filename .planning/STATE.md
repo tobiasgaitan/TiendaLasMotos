@@ -34,6 +34,7 @@
 | 044 | Tier B G: Vitest/fake-indexeddb/tsx + gate CI fail-closed | 2026-11-09 | `5a25664` | `.planning/quick/044-web044-tierb-g-tests-ci/` |
 | 045 | Tier B A+I: v8.9.5 + consolidación no semántica sección 8 | 2026-11-09 | `—` | `.planning/quick/045-web044-tierb-ai-docs/` |
 | 046 | WEB-048: reload de AuthContext eliminado; navegación post-login tras rol y flag | 2026-11-10 | `2e4e20b` | `.planning/quick/046-web048-auth-reload/` |
+| 047 | WEB-INV-ESCANEADOR-002: captura dual QR/barras con ZXing dinámico + fallback IA stateless en referencias alternativas | 2026-12-03 | `—` | `.planning/quick/047-web-inv-escaneador-002/` |
 
 - **WEB-LEGACY-CONFIG-001 (Migración params mailer):** COMPLETADO. Resolver .value() en runtime dentro de sendErrorEmail, cero functions.config(), deploy beta exitoso (commits 25388fc, dedbabf).
 - **WEB-044-P1 Tier A (CERTIFICADO):** O-38 forward-only certificado en runtime beta (`revisado_por` UID; ledger UID+email; sin backfill). MT-02 cerrado como `NO_GHOST_OBSERVADO`; MT-03 sin trigger; O-37 reconvertido a `OBS-O37-NO-REPRODUCIBLE-PERFIL-NORMAL`. MT-04.C estático OK; runtime no curable en Tier A por `sw.js` byte-idéntico y prohibición de bump/unregister; derivado a Tier B. MT-06 ALL PASSED. Commits `c02e5e3`/`1cf14b6`/`1dc538e`/`5707b9e`; CI #183 success.
@@ -328,3 +329,17 @@
 - **OBS:** `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001` mitigada; `OBS-WEB-INV-052-DESCRIPCION-CASE-001` nueva (schema no normaliza `descripcion`).
 - **Pendiente UAT:** foto H11/H8 con `11039126` entre los 10 evaluados; 0 autocompletados.
 - **Invariantes:** sin dependencias nuevas, sin bump de versión, `matching.ts`/`matching-visual.ts`/`vision-client.ts`/`package*.json`/`firestore.*`/bot intactos.
+
+## Implementación WEB-INV-ESCANEADOR-002 — Captura dual QR/barras (2026-12-03)
+- **Estado:** IMPLEMENTADO LOCALMENTE; deploy beta y UAT de cámara pendientes.
+- **Dependencias:** `@zxing/browser@0.2.1` + `@zxing/library@0.23.0` exactas, autorizadas por el ticket. CDN descartado por SSOT §10.E (PWA): el chunk debe cachearse y no depender de red en runtime.
+- **Fase 1:** `EscanerCodigo` cargado con `next/dynamic(..., { ssr:false })`; `@zxing/browser` se importa dentro del efecto; timeout 20 s; cámara trasera ideal; limpieza de tracks y object URLs.
+- **Fase 2:** foto cruda → `inventario_repuestos/{email}/escaneo-{timestamp}.jpg` → Server Action stateless → OpenRouter con prompt literal; timeout cliente 30 s (sub-timeouts 7 s + 18 s); confianza determinista ≥0.65; `SIN_CODIGO` rechazado.
+- **Faraday Cage:** `verifyIdToken` + `requirePermiso`; `origen=filtro` ⇒ `read` (admin/superadmin/asesor), `origen=creacion` ⇒ `create` y `origen=edicion` ⇒ `update` (admin/superadmin); URL HTTPS canónica con prefijo del actor; cero escrituras Firestore/Storage desde la action.
+- **Alternativas:** normalización `trim().toUpperCase()` antes de `referenciaSchema`; append idempotente case-insensitive; exclusión de la maestra; máximo 50. Cero cambios en schemas, rules o indexes.
+- **UI:** iconos de cámara en filtro “Referencia Alternativa”, alta y edición inline; toasts para duplicado/maestra/inválido/límite.
+- **Gates locales:** `npx vitest run src/test/vitest/escaneo-codigo.test.ts` 19/19; `actions.test.ts` 97/97; render escáner 6/6; render alta 3/3; static utils ALL PASSED; `npm run test:ci` 372 unit + 71 render; `npx tsc --noEmit`, `npm run lint`, `npm run build` y `git diff --check` EXIT 0.
+- **Lighthouse:** no ejecutado sobre la ruta admin por exigir sesión autenticada y no haber credenciales de prueba en esta sesión (`OBS-INV-ESCANEADOR-LIGHTHOUSE-001`). Verificación arquitectónica: el manifest de la ruta lista 12 chunks y ninguno contiene ZXing; el chunk de 479 KB con los lectores permanece diferido y solo se descarga al abrir el escáner.
+- **Coherence:** 0.98 por autopsia de diff canónico; `npm run agent-eval` no disponible (401 Unauthorized en `npm.pkg.github.com/@tobiasgaitan/agent-cli`).
+- **OBS:** `OBS-INV-ESCANEADOR-BLOB-ORFANO-001` (storage.rules sin delete), `OBS-INV-ESCANEADOR-ASESOR-FILTRO-001` (action permite asesor en filtro pero la página sigue admin-only), `OBS-INV-ESCANEADOR-LIGHTHOUSE-001` (Lighthouse autenticado pendiente).
+- **Invariantes:** `firestore.rules`, `firestore.indexes.json`, `inventario-repuestos-schemas.ts`, `crearRepuesto.ts`, `editarRepuesto.ts`, `bot-tiendalasmotos/**` y `src/lib/offline/**` intactos; NAMING LOCK y `referenciaSchema` sin cambios.

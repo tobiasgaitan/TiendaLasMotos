@@ -2,20 +2,30 @@
 
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import dynamic from 'next/dynamic';
 import type { ZodIssue } from 'zod';
-import { AlertCircle, Loader2, Save } from 'lucide-react';
+import { AlertCircle, Camera, Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import ModalWrapper from '@/components/admin/ModalWrapper';
 import { useAuth } from '@/context/AuthContext';
 import { crearRepuesto } from '@/app/admin/inventario-repuestos/actions/crearRepuesto';
 import { crearRepuestoSchema } from '@/lib/actions/inventario-repuestos-schemas';
 import { parseAplicaA } from '@/lib/inventario/ui-helpers';
+import {
+    agregarCodigoEscaneado,
+    normalizarCodigoEscaneado,
+} from '@/lib/inventario/codigos-escaneados';
 import SelectorCategoriaRepuesto from '@/components/inventario/SelectorCategoriaRepuesto';
 import type { CategoriaRepuestoDTO } from '@/types/categorias-repuestos';
 import {
     UNIDADES_MEDIDA,
     type UnidadMedida,
 } from '@/types/inventario';
+
+const EscanerCodigo = dynamic(
+    () => import('@/components/inventario/EscanerCodigo'),
+    { ssr: false }
+);
 
 interface CrearRepuestoModalProps {
     isOpen: boolean;
@@ -89,8 +99,12 @@ export default function CrearRepuestoModal({
     const [imagenUrl, setImagenUrl] = useState('');
     const [creando, setCreando] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [escanerAbierto, setEscanerAbierto] = useState(false);
+    const [escanerIndice, setEscanerIndice] = useState<number | null>(null);
 
     useEffect(() => {
+        setEscanerAbierto(false);
+        setEscanerIndice(null);
         if (!isOpen) return;
 
         setReferencia('');
@@ -107,6 +121,49 @@ export default function CrearRepuestoModal({
         setCreando(false);
         setError(null);
     }, [isOpen]);
+
+    function aplicarCodigoEscaneado(codigo: string): void {
+        const normalizado = normalizarCodigoEscaneado(codigo);
+
+        if (escanerIndice === null) {
+            const resultado = agregarCodigoEscaneado(
+                referenciasAlternativas,
+                normalizado,
+                referencia
+            );
+
+            if (resultado.estado !== 'agregado') {
+                toast.error(resultado.mensaje);
+                return;
+            }
+
+            setReferenciasAlternativas(resultado.alternativas);
+            toast.success(`Código ${resultado.codigo} agregado.`);
+            return;
+        }
+
+        if (normalizado === normalizarCodigoEscaneado(referencia)) {
+            toast.error('La referencia maestra no se repite como alternativa.');
+            return;
+        }
+
+        const duplicado = referenciasAlternativas.some(
+            (item, posicion) =>
+                posicion !== escanerIndice &&
+                normalizarCodigoEscaneado(item) === normalizado
+        );
+
+        if (duplicado) {
+            toast.error('Esa referencia alternativa ya está en la lista.');
+            return;
+        }
+
+        setReferenciasAlternativas((actual) =>
+            actual.map((item, posicion) =>
+                posicion === escanerIndice ? normalizado : item
+            )
+        );
+    }
 
     function cerrar(): void {
         if (creando) return;
@@ -185,12 +242,13 @@ export default function CrearRepuestoModal({
     }
 
     return (
-        <ModalWrapper
-            isOpen={isOpen}
-            onClose={cerrar}
-            title="Nuevo repuesto"
-            maxWidth="720px"
-        >
+        <>
+            <ModalWrapper
+                isOpen={isOpen}
+                onClose={cerrar}
+                title="Nuevo repuesto"
+                maxWidth="720px"
+            >
             <form
                 onSubmit={handleSubmit}
                 className="space-y-4 p-6"
@@ -304,6 +362,22 @@ export default function CrearRepuestoModal({
                                 <button
                                     type="button"
                                     disabled={creando}
+                                    onClick={() => {
+                                        setEscanerIndice(indice);
+                                        setEscanerAbierto(true);
+                                    }}
+                                    aria-label={`Escanear referencia alternativa ${indice + 1}`}
+                                    title="Escanear QR o código de barras"
+                                    className="shrink-0 rounded-lg border border-gray-700 px-3 py-2 text-gray-300 transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <Camera
+                                        aria-hidden="true"
+                                        className="h-4 w-4"
+                                    />
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={creando}
                                     onClick={() =>
                                         setReferenciasAlternativas((actual) =>
                                             actual.filter(
@@ -320,21 +394,41 @@ export default function CrearRepuestoModal({
                             </div>
                         ))}
                     </div>
-                    <button
-                        type="button"
-                        disabled={
-                            creando || referenciasAlternativas.length >= 50
-                        }
-                        onClick={() =>
-                            setReferenciasAlternativas((actual) => [
-                                ...actual,
-                                '',
-                            ])
-                        }
-                        className="mt-2 text-xs font-semibold text-red-300 underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        + Agregar referencia
-                    </button>
+                    <div className="mt-2 flex flex-wrap items-center gap-4">
+                        <button
+                            type="button"
+                            disabled={
+                                creando ||
+                                referenciasAlternativas.length >= 50
+                            }
+                            onClick={() =>
+                                setReferenciasAlternativas((actual) => [
+                                    ...actual,
+                                    '',
+                                ])
+                            }
+                            className="text-xs font-semibold text-red-300 underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            + Agregar referencia
+                        </button>
+                        <button
+                            type="button"
+                            disabled={creando}
+                            onClick={() => {
+                                setEscanerIndice(null);
+                                setEscanerAbierto(true);
+                            }}
+                            aria-label="Escanear nueva referencia alternativa"
+                            title="Escanear QR o código de barras"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <Camera
+                                aria-hidden="true"
+                                className="h-3.5 w-3.5"
+                            />
+                            Escanear código
+                        </button>
+                    </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -560,6 +654,16 @@ export default function CrearRepuestoModal({
                     </button>
                 </div>
             </form>
-        </ModalWrapper>
+            </ModalWrapper>
+
+            {escanerAbierto ? (
+                <EscanerCodigo
+                    isOpen
+                    origen="creacion"
+                    onClose={() => setEscanerAbierto(false)}
+                    onDetected={aplicarCodigoEscaneado}
+                />
+            ) : null}
+        </>
     );
 }

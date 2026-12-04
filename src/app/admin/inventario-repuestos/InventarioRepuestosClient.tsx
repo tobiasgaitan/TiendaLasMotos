@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
     AlertCircle,
+    Camera,
     Loader2,
     Pencil,
     Plus,
@@ -12,6 +14,7 @@ import {
     Trash2,
     X,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import CrearRepuestoModal from '@/components/inventario/CrearRepuestoModal';
 import EliminarRepuestoModal from '@/components/inventario/EliminarRepuestoModal';
@@ -25,6 +28,11 @@ import {
     construirCambiosRepuesto,
     hayFiltrosActivos,
 } from '@/lib/inventario/repuestos';
+import {
+    agregarCodigoEscaneado,
+    normalizarCodigoEscaneado,
+    type OrigenEscaneoCodigo,
+} from '@/lib/inventario/codigos-escaneados';
 import { LIMITE_REPUESTOS_POR_PAGINA } from '@/lib/actions/inventario-repuestos-schemas';
 import {
     UNIDADES_MEDIDA,
@@ -36,6 +44,11 @@ import type {
     FiltrosRepuesto,
     RepuestoInventarioDTO,
 } from '@/types/inventario-repuestos';
+
+const EscanerCodigo = dynamic(
+    () => import('@/components/inventario/EscanerCodigo'),
+    { ssr: false }
+);
 
 type CampoBorrador = Exclude<
     keyof BorradorRepuesto,
@@ -106,6 +119,10 @@ export default function InventarioRepuestosClient() {
     const [repuestoAEliminar, setRepuestoAEliminar] =
         useState<RepuestoInventarioDTO | null>(null);
     const [modalImagenesAbierto, setModalImagenesAbierto] = useState(false);
+    const [escaneo, setEscaneo] = useState<{
+        origen: OrigenEscaneoCodigo;
+        indice: number | null;
+    } | null>(null);
     const cargaRef = useRef(0);
     const {
         categorias,
@@ -301,6 +318,7 @@ export default function InventarioRepuestosClient() {
     function cancelarEdicion(): void {
         if (guardando) return;
         setModalImagenesAbierto(false);
+        setEscaneo(null);
         setEdicion(null);
     }
 
@@ -345,6 +363,64 @@ export default function InventarioRepuestosClient() {
                 },
             };
         });
+    }
+
+    function aplicarCodigoEscaneado(codigo: string): void {
+        if (!escaneo) return;
+
+        if (escaneo.origen === 'filtro') {
+            setFiltros((actual) => ({
+                ...actual,
+                referencia_alternativa: codigo,
+            }));
+            return;
+        }
+
+        if (!edicion) return;
+
+        const actuales = edicion.borrador.referencias_alternativas;
+
+        if (escaneo.indice === null) {
+            const resultado = agregarCodigoEscaneado(
+                actuales,
+                codigo,
+                edicion.referencia
+            );
+
+            if (resultado.estado !== 'agregado') {
+                toast.error(resultado.mensaje);
+                return;
+            }
+
+            actualizarAlternativas(() => resultado.alternativas);
+            toast.success(`Código ${resultado.codigo} agregado.`);
+            return;
+        }
+
+        const indice = escaneo.indice;
+        const normalizado = normalizarCodigoEscaneado(codigo);
+
+        if (normalizado === normalizarCodigoEscaneado(edicion.referencia)) {
+            toast.error('La referencia maestra no se repite como alternativa.');
+            return;
+        }
+
+        const duplicado = actuales.some(
+            (item, posicion) =>
+                posicion !== indice &&
+                normalizarCodigoEscaneado(item) === normalizado
+        );
+
+        if (duplicado) {
+            toast.error('Esa referencia alternativa ya está en la lista.');
+            return;
+        }
+
+        actualizarAlternativas((lista) =>
+            lista.map((item, posicion) =>
+                posicion === indice ? normalizado : item
+            )
+        );
     }
 
     function actualizarImagenesReferencia(
@@ -648,22 +724,38 @@ export default function InventarioRepuestosClient() {
 
                 <label className="space-y-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
                     Referencia Alternativa
-                    <input
-                        id="filtro-referencia-alternativa"
-                        name="referencia_alternativa"
-                        type="search"
-                        value={filtros.referencia_alternativa}
-                        maxLength={64}
-                        onChange={(event) =>
-                            setFiltros((actual) => ({
-                                ...actual,
-                                referencia_alternativa: event.target.value,
-                            }))
-                        }
-                        aria-label="Filtrar por referencia alternativa"
-                        placeholder="Alternativa exacta…"
-                        className="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm font-normal normal-case text-white placeholder-gray-500 outline-none focus:border-red-500"
-                    />
+                    <span className="relative block">
+                        <input
+                            id="filtro-referencia-alternativa"
+                            name="referencia_alternativa"
+                            type="search"
+                            value={filtros.referencia_alternativa}
+                            maxLength={64}
+                            onChange={(event) =>
+                                setFiltros((actual) => ({
+                                    ...actual,
+                                    referencia_alternativa: event.target.value,
+                                }))
+                            }
+                            aria-label="Filtrar por referencia alternativa"
+                            placeholder="Alternativa exacta…"
+                            className="w-full rounded-lg border border-gray-700 bg-gray-950 py-2.5 pl-3 pr-10 text-sm font-normal normal-case text-white placeholder-gray-500 outline-none focus:border-red-500"
+                        />
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setEscaneo({ origen: 'filtro', indice: null })
+                            }
+                            aria-label="Escanear referencia alternativa"
+                            title="Escanear QR o código de barras"
+                            className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-800 hover:text-red-300"
+                        >
+                            <Camera
+                                aria-hidden="true"
+                                className="h-4 w-4"
+                            />
+                        </button>
+                    </span>
                 </label>
 
                 <SelectorCategoriaRepuesto
@@ -871,6 +963,28 @@ export default function InventarioRepuestosClient() {
                                                                 />
                                                                 <button
                                                                     type="button"
+                                                                    disabled={
+                                                                        guardando
+                                                                    }
+                                                                    onClick={() =>
+                                                                        setEscaneo(
+                                                                            {
+                                                                                origen: 'edicion',
+                                                                                indice,
+                                                                            }
+                                                                        )
+                                                                    }
+                                                                    aria-label={`Escanear alternativa ${indice + 1} de ${repuesto.referencia}`}
+                                                                    title="Escanear QR o código de barras"
+                                                                    className="shrink-0 rounded border border-gray-700 px-1.5 py-1 text-gray-300 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                                                >
+                                                                    <Camera
+                                                                        aria-hidden="true"
+                                                                        className="h-3.5 w-3.5"
+                                                                    />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
                                                                     onClick={() =>
                                                                         actualizarAlternativas(
                                                                             (
@@ -894,25 +1008,50 @@ export default function InventarioRepuestosClient() {
                                                             </div>
                                                         )
                                                     )}
-                                                    <button
-                                                        type="button"
-                                                        disabled={
-                                                            borrador
-                                                                .referencias_alternativas
-                                                                .length >= 50
-                                                        }
-                                                        onClick={() =>
-                                                            actualizarAlternativas(
-                                                                (actuales) => [
-                                                                    ...actuales,
-                                                                    '',
-                                                                ]
-                                                            )
-                                                        }
-                                                        className="text-[11px] font-semibold text-red-300 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                                                    >
-                                                        + Alternativa
-                                                    </button>
+                                                    <div className="flex flex-wrap items-center gap-3">
+                                                        <button
+                                                            type="button"
+                                                            disabled={
+                                                                borrador
+                                                                    .referencias_alternativas
+                                                                    .length >= 50
+                                                            }
+                                                            onClick={() =>
+                                                                actualizarAlternativas(
+                                                                    (
+                                                                        actuales
+                                                                    ) => [
+                                                                        ...actuales,
+                                                                        '',
+                                                                    ]
+                                                                )
+                                                            }
+                                                            className="text-[11px] font-semibold text-red-300 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                                                        >
+                                                            + Alternativa
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={
+                                                                guardando
+                                                            }
+                                                            onClick={() =>
+                                                                setEscaneo({
+                                                                    origen: 'edicion',
+                                                                    indice: null,
+                                                                })
+                                                            }
+                                                            aria-label={`Escanear nueva alternativa de ${repuesto.referencia}`}
+                                                            title="Escanear QR o código de barras"
+                                                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-300 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                                                        >
+                                                            <Camera
+                                                                aria-hidden="true"
+                                                                className="h-3.5 w-3.5"
+                                                            />
+                                                            Escanear
+                                                        </button>
+                                                    </div>
                                                     <p className="text-[10px] leading-relaxed text-gray-600">
                                                         Sin espacios · A-Z, 0-9,
                                                         ., _, - · máx. 64
@@ -1255,6 +1394,15 @@ export default function InventarioRepuestosClient() {
                     repuesto={repuestoAEliminar}
                     onClose={() => setRepuestoAEliminar(null)}
                     onEliminado={cargarRepuestos}
+                />
+            ) : null}
+
+            {escaneo ? (
+                <EscanerCodigo
+                    isOpen
+                    origen={escaneo.origen}
+                    onClose={() => setEscaneo(null)}
+                    onDetected={aplicarCodigoEscaneado}
                 />
             ) : null}
         </div>

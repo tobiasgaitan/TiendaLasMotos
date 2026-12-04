@@ -1874,3 +1874,30 @@ G. Invariantes
 1. Intactos: `src/lib/vision-client.ts`, `src/lib/inventario/matching.ts`, `src/lib/inventario/matching-visual.ts`, `package.json`, `package-lock.json`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `bot-tiendalasmotos/**`, `src/app/admin/inventario-aprobaciones/**` y `src/app/admin/inventario-categorias/actions/listarCategorias.ts`.
 2. Sin dependencias nuevas, sin bump de versión y sin cambios en `sys_permissions_matrix`.
 3. §1–§34.32.1 byte-idénticas; §34.32.2 aditiva conforme al precedente §25.A.
+
+34.33 Implementación WEB-INV-ESCANEADOR-002 — Captura dual de códigos QR/barras (2026-12-03)
+Estado: IMPLEMENTADO LOCALMENTE; deploy beta y UAT de cámara pendientes.
+Versión: se mantiene v8.9.18 sin bump.
+Inserción: aditiva al final del documento; §1–§34.32.2 permanecen byte-idénticas.
+A. Objeto y decisiones vinculantes
+1. Origen: ticket aprobado `WEB-INV-ESCANEADOR-002` (quick 047). El escaneo se mapea al array existente `referencias_alternativas`: cero campos nuevos, cero cambios en `firestore.rules`, `firestore.indexes.json`, `inventario-repuestos-schemas.ts`, `crearRepuesto.ts` o `editarRepuesto.ts`.
+2. Dependencias exactas `@zxing/browser@0.2.1` y `@zxing/library@0.23.0`, autorizadas explícitamente por el ticket. Se descartó el CDN por SSOT §10.E (PWA/Service Worker): el chunk debe cachearse y el escáner no puede depender de red en runtime; además se evita riesgo CSP/SRI.
+3. La normalización `trim().toUpperCase()` ocurre antes de validar con `referenciaSchema`; el schema canónico permanece inmutable.
+B. Implementación
+1. `src/lib/inventario/codigos-escaneados.ts`: parser determinista de la respuesta IA (exacto 0.99, fence 0.90, comillas 0.80, prosa/múltiples <0.65), rechazo de `SIN_CODIGO`, append idempotente case-insensitive, exclusión de la referencia maestra y límite de 50 alternativas.
+2. `src/components/inventario/EscanerCodigo.tsx`: cámara trasera ideal con `@zxing/browser` importado dentro del efecto, timeout local de 20 s, limpieza de tracks/object URLs y fallback “Usar foto (IA)”. La foto se normaliza a JPG y se sube a `inventario_repuestos/{email}/escaneo-{timestamp}.jpg`; el cliente espera máximo 30 s.
+3. `src/app/admin/inventario-repuestos/actions/extraerCodigoDeImagen.ts`: Server Action stateless con `verifyIdToken` + `requirePermiso` (`filtro` ⇒ read admin/superadmin/asesor; `creacion` ⇒ create; `edicion` ⇒ update), validación de URL HTTPS canónica y prefijo del actor, descarga con `redirect:error` (7 s), OpenRouter con el prompt literal del ticket (18 s) y umbral 0.65. Cero escrituras Firestore/Storage.
+4. UI: iconos de cámara en el filtro “Referencia Alternativa”, en el modal de alta y en la edición inline; escáner cargado con `next/dynamic(..., { ssr:false })` como overlay hermano; toasts para duplicado, maestra, inválido y límite.
+C. Gates ejecutados
+1. `npx vitest run src/test/vitest/escaneo-codigo.test.ts` 19/19; `actions.test.ts` 97/97; render del escáner 6/6; render del modal de alta 3/3; `npx tsx src/test/utils/inventario-repuestos.test.ts` ALL PASSED.
+2. `npm run test:ci` EXIT 0: 372 unit y 71 render; smoke/utils ALL PASSED. `npx tsc --noEmit`, `npm run lint`, `npm run build` y `git diff --check` EXIT 0.
+3. `npm run agent-eval` no disponible (401 Unauthorized en `npm.pkg.github.com/@tobiasgaitan/agent-cli`); Coherence 0.98 por autopsia de diff canónico.
+4. Lighthouse autenticado pendiente (`OBS-INV-ESCANEADOR-LIGHTHOUSE-001`): la ruta admin exige sesión y no había credenciales de prueba. Verificación arquitectónica: el manifest de la ruta lista 12 chunks y ninguno contiene ZXing; el chunk de 479 KB con los lectores permanece diferido y solo se descarga al abrir el escáner, por lo que el bundle inicial no incorpora la dependencia.
+D. Observaciones registradas
+1. `OBS-INV-ESCANEADOR-BLOB-ORFANO-001`: `storage.rules` mantiene `allow delete: if false`; cada foto IA deja un blob huérfano (<5 MB, uso esporádico). Ticket futuro de limpieza.
+2. `OBS-INV-ESCANEADOR-ASESOR-FILTRO-001`: la action permite asesor en `origen=filtro`, pero `/admin/inventario-repuestos` sigue bloqueando con `esAdmin`; hoy no existe ruta de asesor a esa página. No bloqueante.
+3. `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`: pendiente medir Performance autenticado en UAT beta.
+E. Invariantes
+1. Intactos: `firestore.rules`, `firestore.indexes.json`, `inventario-repuestos-schemas.ts`, `crearRepuesto.ts`, `editarRepuesto.ts`, `bot-tiendalasmotos/**` y `src/lib/offline/**`.
+2. NAMING LOCK, `referenciaSchema` (`1be94dea…`) y `textoCatalogoSchema` sin cambios. Sin migraciones, backfills, colecciones nuevas ni bump de versión.
+3. §1–§34.32.2 permanecen byte-idénticas; §34.33 es aditiva conforme al precedente §25.A.
