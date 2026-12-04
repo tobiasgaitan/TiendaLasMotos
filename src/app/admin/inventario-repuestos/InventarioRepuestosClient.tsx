@@ -368,6 +368,14 @@ export default function InventarioRepuestosClient() {
     function aplicarCodigoEscaneado(codigo: string): void {
         if (!escaneo) return;
 
+        if (escaneo.origen === 'filtro-referencia') {
+            setFiltros((actual) => ({
+                ...actual,
+                referencia: codigo,
+            }));
+            return;
+        }
+
         if (escaneo.origen === 'filtro') {
             setFiltros((actual) => ({
                 ...actual,
@@ -717,8 +725,25 @@ export default function InventarioRepuestosClient() {
                             }
                             aria-label="Filtrar por referencia"
                             placeholder="Prefijo de referencia…"
-                            className="w-full rounded-lg border border-gray-700 bg-gray-950 py-2.5 pl-9 pr-3 text-sm font-normal normal-case text-white placeholder-gray-500 outline-none focus:border-red-500"
+                            className="w-full rounded-lg border border-gray-700 bg-gray-950 py-2.5 pl-9 pr-10 text-sm font-normal normal-case text-white placeholder-gray-500 outline-none focus:border-red-500"
                         />
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setEscaneo({
+                                    origen: 'filtro-referencia',
+                                    indice: null,
+                                })
+                            }
+                            aria-label="Escanear referencia principal"
+                            title="Escanear QR o código de barras"
+                            className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-800 hover:text-red-300"
+                        >
+                            <Camera
+                                aria-hidden="true"
+                                className="h-4 w-4"
+                            />
+                        </button>
                     </span>
                 </label>
 
@@ -1029,27 +1054,6 @@ export default function InventarioRepuestosClient() {
                                                             className="text-[11px] font-semibold text-red-300 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                                                         >
                                                             + Alternativa
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            disabled={
-                                                                guardando
-                                                            }
-                                                            onClick={() =>
-                                                                setEscaneo({
-                                                                    origen: 'edicion',
-                                                                    indice: null,
-                                                                })
-                                                            }
-                                                            aria-label={`Escanear nueva alternativa de ${repuesto.referencia}`}
-                                                            title="Escanear QR o código de barras"
-                                                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-300 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                                                        >
-                                                            <Camera
-                                                                aria-hidden="true"
-                                                                className="h-3.5 w-3.5"
-                                                            />
-                                                            Escanear
                                                         </button>
                                                     </div>
                                                     <p className="text-[10px] leading-relaxed text-gray-600">

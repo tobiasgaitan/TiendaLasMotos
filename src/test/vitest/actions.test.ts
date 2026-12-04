@@ -2792,6 +2792,29 @@ describe('WEB-INV-ESCANEADOR-002 extraerCodigoDeImagen', () => {
         expect(mockState.writes).toHaveLength(0);
     });
 
+    it('permite asesor en origen filtro-referencia con su propia foto', async () => {
+        seedAsesor();
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValueOnce(respuestaFoto())
+                .mockResolvedValueOnce(respuestaVision('11029238'))
+        );
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: FOTO_URL, origen: 'filtro-referencia' },
+            ACTOR
+        );
+
+        expect(resultado).toEqual({
+            success: true,
+            codigo: '11029238',
+            confianza: 0.99,
+        });
+        expect(mockState.writes).toHaveLength(0);
+    });
+
     it('mapea el timeout de descarga de la foto', async () => {
         const errorTimeout = new Error('timeout');
         errorTimeout.name = 'TimeoutError';
