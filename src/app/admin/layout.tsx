@@ -44,7 +44,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
                 {/* Drawer Panel (El menú deslizable) */}
                 <div className={`
-                fixed inset-y-0 left-0 z-50 w-64 bg-gray-900 border-r border-gray-800 shadow-xl transform transition-transform duration-300 ease-in-out md:hidden
+                fixed inset-y-0 left-0 z-50 w-64 bg-gray-900 border-r border-gray-800 shadow-xl transform transition-transform duration-300 ease-in-out md:hidden flex flex-col
                 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>
                     <div className="flex justify-end p-4">
@@ -54,7 +54,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             </svg>
                         </button>
                     </div>
-                    <div className="h-full overflow-y-auto">
+                    <div className="flex-1 overflow-y-auto">
                         <AdminSidebar />
                     </div>
                 </div>
