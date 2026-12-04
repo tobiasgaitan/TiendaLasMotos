@@ -3,6 +3,7 @@
 **Ticket:** WEB-INV-ESCANEADOR-002 — Captura dual QR/códigos de barras
 **Fecha:** 2026-12-03
 **Estado:** IMPLEMENTADO LOCALMENTE; deploy beta y UAT de cámara pendientes.
+**Commits:** `43442e5` (helpers + deps), `feb81f2` (action + escáner), `9cae466` (UI + tests + docs).
 
 ## Alcance entregado
 

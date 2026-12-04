@@ -34,7 +34,7 @@
 | 044 | Tier B G: Vitest/fake-indexeddb/tsx + gate CI fail-closed | 2026-11-09 | `5a25664` | `.planning/quick/044-web044-tierb-g-tests-ci/` |
 | 045 | Tier B A+I: v8.9.5 + consolidación no semántica sección 8 | 2026-11-09 | `—` | `.planning/quick/045-web044-tierb-ai-docs/` |
 | 046 | WEB-048: reload de AuthContext eliminado; navegación post-login tras rol y flag | 2026-11-10 | `2e4e20b` | `.planning/quick/046-web048-auth-reload/` |
-| 047 | WEB-INV-ESCANEADOR-002: captura dual QR/barras con ZXing dinámico + fallback IA stateless en referencias alternativas | 2026-12-03 | `—` | `.planning/quick/047-web-inv-escaneador-002/` |
+| 047 | WEB-INV-ESCANEADOR-002: captura dual QR/barras con ZXing dinámico + fallback IA stateless en referencias alternativas | 2026-12-03 | `43442e5` + `feb81f2` + `9cae466` | `.planning/quick/047-web-inv-escaneador-002/` |
 
 - **WEB-LEGACY-CONFIG-001 (Migración params mailer):** COMPLETADO. Resolver .value() en runtime dentro de sendErrorEmail, cero functions.config(), deploy beta exitoso (commits 25388fc, dedbabf).
 - **WEB-044-P1 Tier A (CERTIFICADO):** O-38 forward-only certificado en runtime beta (`revisado_por` UID; ledger UID+email; sin backfill). MT-02 cerrado como `NO_GHOST_OBSERVADO`; MT-03 sin trigger; O-37 reconvertido a `OBS-O37-NO-REPRODUCIBLE-PERFIL-NORMAL`. MT-04.C estático OK; runtime no curable en Tier A por `sw.js` byte-idéntico y prohibición de bump/unregister; derivado a Tier B. MT-06 ALL PASSED. Commits `c02e5e3`/`1cf14b6`/`1dc538e`/`5707b9e`; CI #183 success.
