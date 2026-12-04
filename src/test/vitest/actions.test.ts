@@ -377,6 +377,7 @@ import { listarRepuestos } from '@/app/admin/inventario-repuestos/actions/listar
 import { contarRepuestos } from '@/app/admin/inventario-repuestos/actions/contarRepuestos';
 import { listarSedes } from '@/app/admin/inventario-repuestos/actions/listarSedes';
 import { verificarMatchingVisual } from '@/app/admin/inventario-asesor/actions/verificarMatchingVisual';
+import { extraerCodigoDeImagen } from '@/app/admin/inventario-repuestos/actions/extraerCodigoDeImagen';
 import { listarPendientes } from '@/app/admin/inventario-aprobaciones/actions/listarPendientes';
 import { obtenerRepuestoPorReferencia } from '@/app/admin/inventario-repuestos/actions/obtenerRepuestoPorReferencia';
 import { requireActorInventario } from '@/lib/actions/inventario-actor';
@@ -2591,5 +2592,224 @@ describe('WEB-INV-053 categorías canónicas', () => {
         expect(
             mockState.docs.get('inventario_repuestos/doc-brk-001')?.categoria
         ).toBe('FRENOS');
+    });
+});
+
+describe('WEB-INV-ESCANEADOR-002 extraerCodigoDeImagen', () => {
+    const PROMPT_EXACTO =
+        'Extrae el código QR o de barras visible en esta imagen. Devuelve ÚNICAMENTE el string del código, sin explicaciones, sin comillas. Si no ves ningún código, responde EXACTAMENTE: SIN_CODIGO';
+
+    function respuestaFoto(): Response {
+        return new Response(new Uint8Array([1, 2, 3]), {
+            status: 200,
+            headers: {
+                'content-type': 'image/jpeg',
+                'content-length': '3',
+            },
+        });
+    }
+
+    function respuestaVision(texto: string): Response {
+        return new Response(
+            JSON.stringify({
+                choices: [
+                    {
+                        message: { content: texto },
+                        finish_reason: 'stop',
+                    },
+                ],
+            }),
+            {
+                status: 200,
+                headers: { 'content-type': 'application/json' },
+            }
+        );
+    }
+
+    beforeEach(() => {
+        prepararAdmin();
+        vi.stubEnv('OPENROUTER_API_KEY', 'test-key');
+        vi.stubEnv('VISION_MODEL_SLUG', 'z-ai/glm-5.3-flash');
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
+    });
+
+    it('rechaza actor inválido antes de tocar red o Firestore', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: IMAGEN_REF_1, origen: 'filtro' },
+            {}
+        );
+
+        expect(resultado.success).toBe(false);
+        if (!resultado.success) {
+            expect(resultado.motivo).toBe('no_autorizado');
+        }
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(mockState.writes).toHaveLength(0);
+    });
+
+    it('rechaza una URL de otro usuario sin descargarla', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: FOTO_URL, origen: 'filtro' },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        if (!resultado.success) {
+            expect(resultado.motivo).toBe('url_invalida');
+        }
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('extrae un código exacto, usa el prompt literal y no escribe', async () => {
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValueOnce(respuestaFoto())
+            .mockResolvedValueOnce(respuestaVision('N5040900'));
+        vi.stubGlobal('fetch', fetchMock);
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: IMAGEN_REF_1, origen: 'edicion' },
+            ACTOR
+        );
+
+        expect(resultado).toEqual({
+            success: true,
+            codigo: 'N5040900',
+            confianza: 0.99,
+        });
+        expect(mockState.writes).toHaveLength(0);
+
+        const [urlFoto, initFoto] = fetchMock.mock.calls[0];
+        expect(urlFoto).toBe(IMAGEN_REF_1);
+        expect(initFoto.redirect).toBe('error');
+
+        const [, initVision] = fetchMock.mock.calls[1];
+        const payload = JSON.parse(initVision.body as string) as {
+            model: string;
+            temperature: number;
+            messages: Array<{
+                content: Array<{ type: string; text?: string }>;
+            }>;
+            provider: { data_collection: string };
+        };
+        expect(payload.model).toBe('z-ai/glm-5.3-flash');
+        expect(payload.temperature).toBe(0);
+        expect(payload.provider.data_collection).toBe('deny');
+        expect(payload.messages[0]?.content[0]?.text).toBe(PROMPT_EXACTO);
+    });
+
+    it('rechaza SIN_CODIGO con alerta de negocio', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValueOnce(respuestaFoto())
+                .mockResolvedValueOnce(respuestaVision('SIN_CODIGO'))
+        );
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: IMAGEN_REF_1, origen: 'filtro' },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        if (!resultado.success) {
+            expect(resultado.motivo).toBe('sin_codigo');
+            expect(resultado.message).toContain('No se detectó');
+        }
+    });
+
+    it('rechaza prosa con confianza menor a 0.65', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValueOnce(respuestaFoto())
+                .mockResolvedValueOnce(
+                    respuestaVision('El código es N5040900')
+                )
+        );
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: IMAGEN_REF_1, origen: 'filtro' },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        if (!resultado.success) {
+            expect(resultado.motivo).toBe('baja_confianza');
+            expect(resultado.message).toContain('confianza');
+        }
+    });
+
+    it('rechaza asesor en origen edicion antes de descargar la foto', async () => {
+        seedAsesor();
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: FOTO_URL, origen: 'edicion' },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        if (!resultado.success) {
+            expect(resultado.motivo).toBe('no_autorizado');
+        }
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('permite asesor en origen filtro con su propia foto', async () => {
+        seedAsesor();
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValueOnce(respuestaFoto())
+                .mockResolvedValueOnce(respuestaVision('11029238'))
+        );
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: FOTO_URL, origen: 'filtro' },
+            ACTOR
+        );
+
+        expect(resultado).toEqual({
+            success: true,
+            codigo: '11029238',
+            confianza: 0.99,
+        });
+        expect(mockState.writes).toHaveLength(0);
+    });
+
+    it('mapea el timeout de descarga de la foto', async () => {
+        const errorTimeout = new Error('timeout');
+        errorTimeout.name = 'TimeoutError';
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => {
+                throw errorTimeout;
+            })
+        );
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: IMAGEN_REF_1, origen: 'filtro' },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        if (!resultado.success) {
+            expect(resultado.motivo).toBe('timeout');
+        }
     });
 });

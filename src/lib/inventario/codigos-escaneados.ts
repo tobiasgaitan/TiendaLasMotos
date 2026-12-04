@@ -14,6 +14,26 @@ export const MAX_ALTERNATIVAS = 50;
 
 export type OrigenEscaneoCodigo = 'filtro' | 'creacion' | 'edicion';
 
+export type MotivoExtraccionCodigo =
+    | 'no_autorizado'
+    | 'url_invalida'
+    | 'sin_codigo'
+    | 'baja_confianza'
+    | 'timeout'
+    | 'error';
+
+export type ResultadoExtraccionCodigoIA =
+    | {
+          success: true;
+          codigo: string;
+          confianza: number;
+      }
+    | {
+          success: false;
+          motivo: MotivoExtraccionCodigo;
+          message: string;
+      };
+
 export type EstadoAgregarCodigo =
     | 'agregado'
     | 'duplicado'
