@@ -393,6 +393,7 @@ export default function ImagenesReferenciaModal({
                         id="imagenes-referencia-input"
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
+                        capture="environment"
                         multiple
                         onChange={handleSeleccion}
                         disabled={
