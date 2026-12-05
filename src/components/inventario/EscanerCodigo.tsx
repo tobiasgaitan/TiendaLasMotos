@@ -435,6 +435,11 @@ export default function EscanerCodigo({
 
     const mostrarVideo = fase === 'iniciando' || fase === 'escaneando';
 
+    const textoDestinoCodigo =
+        origen === 'filtro-referencia'
+            ? 'antes de aplicarse al filtro de referencia.'
+            : 'antes de agregarse a las referencias alternativas.';
+
     return (
         <ModalWrapper
             isOpen={isOpen}
@@ -445,8 +450,7 @@ export default function EscanerCodigo({
             <div className="space-y-4 p-6">
                 <p className="text-xs leading-relaxed text-gray-400">
                     Apunta la cámara al código QR o de barras. El código se
-                    normaliza y valida antes de agregarse a las referencias
-                    alternativas.
+                    normaliza y valida {textoDestinoCodigo}
                 </p>
 
                 {mostrarVideo ? (
