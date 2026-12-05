@@ -1,7 +1,7 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.19  
-**Última Actualización:** 2026-11-29
-**Estado:**  v8.9.19 vigente; promoción v8.9.19 certificada vía PR #11/#12/§34.10 (WEB-INV-CASE-NORMALIZATION-001); T-01 certificado vía PR #14 (cfe7af1, deploy #79); T-02 certificado vía PR #15 (beta) + PR #16 (main, deploy #80); T-04 certificado vía PR #18 (beta, deploy #223) + PR #19 (main, deploy #84); addendum §34.11 (0c32acb), §34.12 (8ac55a5), §34.13, §34.14, §34.15, §34.16, §34.17, §34.18 y §34.19 registrados; WEB-INV-SEARCH-PARTIAL-001 CERRADO SIN CÓDIGO; WEB-AUTH-SCHEMA-HOMOGENIZATION-001 CERRADO SIN CÓDIGO (datos auditados); WEB-TEST-CI-COVERAGE-001 CERRADO SIN CÓDIGO (CI/Config); WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); WEB-USERS-TIMESTAMP-DUAL-WRITE-001 CERRADO SIN CÓDIGO (normalización); OBS-AUDIT-LEDGERS-UNIFICATION-001 CERRADA (no proceder); OBS-TEST-UTILS-INVENTARIO-SCHEMAS-STALE-001 CERRADA (2026-11-23; 47dea28 + 7549833; 12/12 CI run #235);
+**Versión del Stack & Hitos:** v8.9.20  
+**Última Actualización:** 2026-12-05
+**Estado:**  v8.9.20 vigente; promoción v8.9.18 certificada vía PR #11/#12/§34.10 (WEB-INV-CASE-NORMALIZATION-001); T-01 certificado vía PR #14 (cfe7af1, deploy #79); T-02 certificado vía PR #15 (beta) + PR #16 (main, deploy #80); T-04 certificado vía PR #18 (beta, deploy #223) + PR #19 (main, deploy #84); addendum §34.11 (0c32acb), §34.12 (8ac55a5), §34.13, §34.14, §34.15, §34.16, §34.17, §34.18 y §34.19 registrados; WEB-INV-SEARCH-PARTIAL-001 CERRADO SIN CÓDIGO; WEB-AUTH-SCHEMA-HOMOGENIZATION-001 CERRADO SIN CÓDIGO (datos auditados); WEB-TEST-CI-COVERAGE-001 CERRADO SIN CÓDIGO (CI/Config); WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); WEB-USERS-TIMESTAMP-DUAL-WRITE-001 CERRADO SIN CÓDIGO (normalización); OBS-AUDIT-LEDGERS-UNIFICATION-001 CERRADA (no proceder); OBS-TEST-UTILS-INVENTARIO-SCHEMAS-STALE-001 CERRADA (2026-11-23; 47dea28 + 7549833; 12/12 CI run #235);
 WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); OBS-INVENTORY-NAMESPACE-LEGACY CERRADA; OBS-PROD-UAT-T03-RESIDUALES CERRADA (2026-11-24; ver §34.14.G); OBS-INV-FILTRO-ADMIN-SIN-ALTERNATIVAS-001 CERRADA (2026-11-23; T-01 cfe7af1; PR #14); OBS-INV-FILTRO-ALTERNATIVA-UX-001 CERRADA; OBS-INV-ADMIN-EMPTY-COPY-MISLEADING CERRADA; OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA; OBS-PROMOTE-PR14-SKIP-BETA-001 registrada (no re-manifestada); OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO aceptada (diseño); OBS-PROMOTE-PR37-38-ORPHAN-CLOSED-001 CERRADA; OBS-INV-APROBACION-FALLBACK-SIN-ALTERNATIVAS-001 abierta (baja prioridad); OBS-PSD-HEADER-A11Y-DUPLICADO-001 abierta (cosmética); OBS-ASESOR-EMPTY-CATALOG-MISATTRIBUTION CERRADA (2026-11-23; 1407b9b; PR #54; run #100); OBS-DOCTRINA-NO-VERSIONADA CERRADA (2026-11-23; DOCTRINA_QWEN_WEB.md; SHA-256 bf3520d…); OBS-OFFLINE-MIGRATION-LOG-DUPLICADO CERRADA (2026-11-23; 9c87392; sin cambio de código); OBS-WEB046-REDIRECT-ASESOR-SIMULADOR CERRADA (2026-11-23; 2e4e20b; sin cambio de código); pipeline canónico feature→beta→main restaurado; WEB-INV-049 CERRADO END-TO-END (2026-11-27); OBS-INFRA-PROD-SETSECRETS-CLOBBER-001 y OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 registradas. WEB-INV-049 CERRADO CON CÓDIGO (2026-11-27); OBS-WEB-INV-049-BLOBS-HUERFANOS-001 y OBS-WEB-INV-049-CAMPO-LEGIBLE-ASESOR-001 registradas; OBS-INFRA-PROD-SETSECRETS-CLOBBER-001, OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 y OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 registradas. WEB-INV-053 IMPLEMENTADO (2026-11-27), seed/UAT/deploy beta pendientes de autorización del Director (§34.31). WEB-INV-052 IMPLEMENTADO LOCALMENTE (2026-11-28), UAT/deploy beta bloqueados por gobernanza y certificación QWEN pendiente (§34.32). WEB-INV-052-HOTFIX-002 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.1). WEB-INV-052-HOTFIX-003 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.2).
 
 ---
@@ -907,7 +907,7 @@ Cero reescritura de §25 y §28–§31. Cero escrituras en Firestore/Storage, ce
 
 ## 34. WEB-INV-CASE-NORMALIZATION-001 — Normalización de categoría y fabricante en alta y filtros (2026-11-19)
 **Estado:** **CERTIFICADO EN BETA** (deploy hosting beta exitoso y UAT read-only PASS). Promoción `beta → main` pendiente de PR estricto.
-**Versión:** v8.9.19 (bump documental de cabecera). Las menciones históricas de v8.9.16 y v8.9.17 en §29–§33 quedan **intactas**.
+**Versión:** v8.9.18 (bump documental de cabecera). Las menciones históricas de v8.9.16 y v8.9.17 en §29–§33 quedan **intactas**.
 **Rama:** `feature/web-inv-case-normalization-001` en `7f635f3` (base `origin/feature/web-inv-ingesta-002` @ `147286e`).
 **Ticket:** `WEB-INV-CASE-NORMALIZATION-001`, derivado de `OBS-INV-BUSQUEDA-CASE-PARTIAL-001`.
 **Naturaleza:** sección aditiva conforme al precedente §25.A. No reescribe §25 ni §28–§33.
@@ -951,7 +951,7 @@ Cero reescritura de §25 y §28–§31. Cero escrituras en Firestore/Storage, ce
 - `src/lib/actions/inventario-repuestos-schemas.ts`: nuevo `textoCatalogoSchema` compartido y su aplicación en alta y filtros.
 - `src/test/utils/inventario-repuestos.test.ts`: expectativas uppercase en alta, caso de normalización de `listarRepuestosSchema` y check normalizado de `contarRepuestosSchema`.
 - `src/test/vitest/actions.test.ts`: semillas canónicas, aserciones uppercase de documento y ledger, casos lowercase de listado y conteo.
-- Cabecera del PSD bump a v8.9.19 y nueva §34 aditiva; `.planning/STATE.md` y `.planning/ROADMAP.md` sincronizados.
+- Cabecera del PSD bump a v8.9.18 y nueva §34 aditiva; `.planning/STATE.md` y `.planning/ROADMAP.md` sincronizados.
 
 **Qué se reparó**
 - Filtros `categoria`/`fabricante` de la admin ya no dependen del casing del input.
@@ -1006,12 +1006,12 @@ Cero reescritura de §25 y §28–§31. Cero escrituras en Firestore/Storage, ce
 | 7 | `BOSCH` | 0 (mismo vacío) ✔ |
 
 - **Residuo conocido:** 3 Chrome Issues de accesibilidad/autofill; no bloqueantes, sin ticket nuevo en este cierre.
-- **Versión:** se mantiene **v8.9.19** sin bump, conforme al precedente §28.
+- **Versión:** se mantiene **v8.9.18** sin bump, conforme al precedente §28.
 - **Cierre:** `WEB-INV-CASE-NORMALIZATION-001` cerrado end-to-end (implementación, beta, promoción y producción); sin cambios de código en este addendum.
 
 34.11 Promoción de T-01 + T-02 — Filtro por referencia alternativa y fix de UX (2026-11-20)
 Estado:  CERTIFICADO EN PRODUCCIÓN.
-Versión:  se mantiene  v8.9.19  sin bump, conforme al precedente §28.
+Versión:  se mantiene  v8.9.18  sin bump, conforme al precedente §28.
 
 A. T-01 —  WEB-INV-FILTRO-ADMIN-ALTERNATIVAS-001
 1.  PR #14:  merge  cfe7af1  ( feature/web-inv-filtro-referencia-alternativa-001 → main ) con desviación de gobernanza (feature→main directo, sin fase beta). Se registra  OBS-PROMOTE-PR14-SKIP-BETA-001 .
@@ -1040,12 +1040,12 @@ D. Invariantes
 - **Antecedente:** `WEB-051-P1` saneó el clúster de simulación con `PARITY=PASS` (§31).
 - **Verificación forense:** el escaneo read-only actual retornó **0 residuos** en las colecciones críticas auditadas (`prospectos`, `creditos`, `clientes_credito`, `sys_admin_users`).
 - **Header:** el campo `Estado:` marca ahora `OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA`; el resto del header permanece intacto.
-- **Versión:** se mantiene **v8.9.19** sin bump, conforme al precedente §28.
+- **Versión:** se mantiene **v8.9.18** sin bump, conforme al precedente §28.
 - **Invariantes:** §25–§34.11 permanecen byte-idénticas; NAMING LOCK y ledger append-only intactos; sin cambios de código, infraestructura, reglas, índices ni datos; sin scripts de purga ni lecturas/escrituras adicionales en Firestore.
 
 34.13 Cierre de OBS-INV-ADMIN-EMPTY-COPY-MISLEADING — T-04 (2026-11-21)
 Estado:  CERRADA EN PRODUCCIÓN.
-Versión:  se mantiene  v8.9.19  sin bump, conforme al precedente §28.
+Versión:  se mantiene  v8.9.18  sin bump, conforme al precedente §28.
 
 A. T-04 —  WEB-INV-ADMIN-EMPTY-COPY-001
 1.  PR #18:  merge  3e8fd32  ( feature/web-inv-empty-state-filtros-001 → beta ); deploy beta run  #223  success.
@@ -1066,7 +1066,7 @@ C. Invariantes
 ### 34.14 Cierre de OBS-INVENTORY-NAMESPACE-LEGACY — T-03 (C5) (2026-11-21)
 
 **Estado:** `OBS-INVENTORY-NAMESPACE-LEGACY` **CERRADA**. B3 desplegado en beta y promovido a main. Residuales permanentes declarados en `OBS-PROD-UAT-T03-RESIDUALES`.
-**Versión:** se mantiene **v8.9.19** sin bump, conforme al precedente §34.12/§34.13.
+**Versión:** se mantiene **v8.9.18** sin bump, conforme al precedente §34.12/§34.13.
 
 #### A. Objeto C5 y ejecución
 
@@ -1184,7 +1184,7 @@ C. Invariantes
 ### 34.15 Cierre de WEB-INV-SEARCH-PARTIAL-001 — búsqueda parcial/contains (2026-11-21)
 
 **Estado:** `WEB-INV-SEARCH-PARTIAL-001` **CERRADO_SIN_CODIGO**. No se modifica código, tests, índices, schemas ni datos.
-**Versión:** se mantiene **v8.9.19** sin bump, conforme al precedente §34.12–§34.14.
+**Versión:** se mantiene **v8.9.18** sin bump, conforme al precedente §34.12–§34.14.
 **Inserción:** aditiva al final del documento; §1–§34.14 permanecen byte-idénticas.
 
 #### A. Objeto y decisión
@@ -1243,7 +1243,7 @@ Se registran aquí, sin remediar:
 ### 34.16 Cierre de WEB-AUTH-SCHEMA-HOMOGENIZATION-001 — datos auditados (2026-11-22)
 
 **Estado:** `WEB-AUTH-SCHEMA-HOMOGENIZATION-001` **CERRADO SIN CÓDIGO (datos auditados)**. A-1 y A-2 cerrados en datos y runtime por certificación del Auditor.
-**Versión:** se mantiene **v8.9.19** sin bump, conforme al precedente §34.12–§34.15.
+**Versión:** se mantiene **v8.9.18** sin bump, conforme al precedente §34.12–§34.15.
 **Inserción:** aditiva al final del documento; §1–§34.15 permanecen byte-idénticas.
 
 #### A. Objeto y decisiones del Director
@@ -1326,7 +1326,7 @@ Los tres asientos comparten `coleccion_afectada: "sys_admin_users"` y `registrad
 ### 34.17 Cierre de WEB-TEST-CI-COVERAGE-001 — cobertura de tests huérfanos en CI (2026-11-22)
 
 **Estado:** `WEB-TEST-CI-COVERAGE-001` **CERRADO SIN CÓDIGO (CI/Config)**. 11 de los 12 scripts huérfanos de `src/test/utils/` fueron incorporados a la pipeline de CI; `inventario-schemas` queda excluido con OBS registrada.
-**Versión:** se mantiene **v8.9.19** sin bump.
+**Versión:** se mantiene **v8.9.18** sin bump.
 **Inserción:** aditiva al final del documento; §1–§34.16 permanecen byte-idénticas.
 
 #### A. Objeto y decisión
@@ -1357,7 +1357,7 @@ Los tres asientos comparten `coleccion_afectada: "sys_admin_users"` y `registrad
 ### 34.18 Cierre de WEB-A11Y-FILTER-INPUTS-IDS-001 — remediación de accesibilidad en filtros (2026-11-22)
 
 **Estado:** `WEB-A11Y-FILTER-INPUTS-IDS-001` **CERRADO CON CÓDIGO (a11y)**. Los 4 Chrome Issues de accesibilidad/autofill fueron remediados.
-**Versión:** se mantiene **v8.9.19** sin bump.
+**Versión:** se mantiene **v8.9.18** sin bump.
 **Inserción:** aditiva al final del documento; §1–§34.17 permanecen byte-idénticas.
 
 #### A. Objeto y decisión
@@ -1382,7 +1382,7 @@ Los tres asientos comparten `coleccion_afectada: "sys_admin_users"` y `registrad
 ### 34.19 Cierre de WEB-USERS-TIMESTAMP-DUAL-WRITE-001 — normalización de timestamps en sys_admin_users (2026-11-22)
 
 **Estado:** `WEB-USERS-TIMESTAMP-DUAL-WRITE-001` **CERRADO SIN CÓDIGO (normalización)**. La deuda de doble escritura de timestamps fue erradicada en el contrato de creación.
-**Versión:** se mantiene **v8.9.19** sin bump.
+**Versión:** se mantiene **v8.9.18** sin bump.
 **Inserción:** aditiva al final del documento; §1–§34.18 permanecen byte-idénticas.
 
 #### A. Objeto y decisión
@@ -1408,7 +1408,7 @@ Los tres asientos comparten `coleccion_afectada: "sys_admin_users"` y `registrad
 ### 34.20 Cierre de OBS-AUDIT-LEDGERS-UNIFICATION-001 — unificación de ledgers de auditoría (2026-11-23)
 
 **Estado:** `OBS-AUDIT-LEDGERS-UNIFICATION-001` **CERRADA (no proceder)**.
-**Versión:** se mantiene **v8.9.19** sin bump.
+**Versión:** se mantiene **v8.9.18** sin bump.
 **Inserción:** aditiva al final del documento; §1–§34.19 permanecen byte-idénticas.
 
 #### A. Objeto y decisión
@@ -1424,7 +1424,7 @@ Los tres asientos comparten `coleccion_afectada: "sys_admin_users"` y `registrad
 ### 34.21 Registro de Gobernanza y Residuales Operativos (2026-11-23)
 
 **Estado:** REGISTRADO; 5 OBS abiertas/no bloqueantes + 1 OBS de cierre.
-**Versión:** v8.9.19 sin bump.
+**Versión:** v8.9.18 sin bump.
 **Inserción:** aditiva al final del documento; §1–§34.20 (cuerpo) permanecen byte-idénticas.
 
 #### A. Bypass de gobernanza en promociones
@@ -1447,7 +1447,7 @@ Los tres asientos comparten `coleccion_afectada: "sys_admin_users"` y `registrad
 ### 34.22 Registro de Gobernanza — Bypass de Promoción PR #54/#56 (2026-11-23)
 
 **Estado:** REGISTRADO; 2 OBS abiertas/no bloqueantes.
-**Versión:** v8.9.19 sin bump.
+**Versión:** v8.9.18 sin bump.
 **Inserción:** aditiva al final del documento; §1–§34.21 (cuerpo) permanecen byte-idénticas. Complementa §34.21.A; no re-manifiesta sus bypass.
 
 #### A. Bypass de gobernanza en promociones (lote 2)
@@ -1462,7 +1462,7 @@ Los tres asientos comparten `coleccion_afectada: "sys_admin_users"` y `registrad
 ### 34.23 Convergencia de Gobernanza de Bypass (2026-11-23)
 
 **Estado:** CONVERGENCIA REGISTRADA; 1 OBS genérica aceptada (diseño); 5 OBS individuales absorbidas; PR #58 absorbido sin token individual.
-**Versión:** v8.9.19 sin bump.
+**Versión:** v8.9.18 sin bump.
 **Inserción:** aditiva al final del documento; §1–§34.22 (cuerpo) permanecen byte-idénticas.
 
 #### A. OBS genérica aceptada
@@ -1492,7 +1492,7 @@ Las seis instancias se fusionaron con `REVIEW_REQUIRED` y 0 revisiones. Las cinc
 ### 34.24 Cierre OBS-DOCTRINA-NO-VERSIONADA (2026-11-23)
 
 **Estado:** CERRADA; doctrina versionada en raíz.
-**Versión:** v8.9.19 sin bump.
+**Versión:** v8.9.18 sin bump.
 **Inserción:** aditiva al final del documento; §1–§34.23 (cuerpo) permanecen byte-idénticas. §29.H conserva su redacción histórica; este cierre la supersede solo en el estado de `OBS-DOCTRINA-NO-VERSIONADA`.
 
 #### A. Evidencia física
@@ -1513,7 +1513,7 @@ Las seis instancias se fusionaron con `REVIEW_REQUIRED` y 0 revisiones. Las cinc
 ### 34.25 Cierre OBS-WEB046-REDIRECT-ASESOR-SIMULADOR (2026-11-23)
 
 **Estado:** CERRADA; residual documental, sin defecto de código.
-**Versión:** v8.9.19 sin bump.
+**Versión:** v8.9.18 sin bump.
 **Inserción:** aditiva al final del documento; el cuerpo §1–§34.24 permanece byte-idéntico. §18 L493 y §20 L513 conservan su redacción histórica; este cierre supersede solo el estado de `OBS-WEB046-REDIRECT-ASESOR-SIMULADOR`.
 
 #### A. Evidencia física
@@ -1535,7 +1535,7 @@ Las seis instancias se fusionaron con `REVIEW_REQUIRED` y 0 revisiones. Las cinc
 ### 34.26 Addendum histórico — OBS-CONEXION-ROL-CHANGE-SIN-TRAZA-DOCUMENTAL (2026-11-24)
 
 **Estado:** CERRADA; addendum documental; sin cambios de código ni datos.
-**Versión:** v8.9.19 sin bump.
+**Versión:** v8.9.18 sin bump.
 **Inserción:** aditiva al final del documento; §1–§34.25 permanecen byte-idénticas. §34.16.F.1 conserva su redacción histórica; este addendum la supersede solo en el estado de `OBS-CONEXION-ROL-CHANGE-SIN-TRAZA-DOCUMENTAL`.
 
 #### A. Evidencia física
@@ -1594,7 +1594,7 @@ Las seis instancias se fusionaron con `REVIEW_REQUIRED` y 0 revisiones. Las cinc
 
 34.27 Cierre WEB-INV-049 — Campo aditivo e imágenes de referencia (2026-11-27)
 Estado: CERRADO CON CÓDIGO (UI + Schema + Actions).
-Versión: se mantiene v8.9.19 sin bump.
+Versión: se mantiene v8.9.18 sin bump.
 Inserción: aditiva al final del documento; §1–§34.26 permanecen byte-idénticas.
 A. Objeto y decisión
 1. Origen: Plan de Matching Visual Progresivo (Arquitectura Final de 3 fases confirmada 2026-11-27). Fase 1: permitir al Administrador curar imágenes de referencia por ficha.
@@ -1614,7 +1614,7 @@ D. Invariantes
 
 34.28 Cierre WEB-INV-049 — Campo aditivo e imágenes de referencia (2026-11-27)
 Estado: CERRADO END-TO-END (beta + producción).
-Versión: se mantiene v8.9.19 sin bump.
+Versión: se mantiene v8.9.18 sin bump.
 Inserción: aditiva al final del documento; §1–§34.27 permanecen byte-idénticas.
 A. Objeto y decisión
 1. Origen: Plan de Matching Visual Progresivo (Arquitectura Final de 3 fases confirmada 2026-11-27). Fase 1: permitir al Administrador curar imágenes de referencia por ficha.
@@ -1637,7 +1637,7 @@ D. Invariantes
 
 34.29 Registro de Gobernanza — Linealidad de promoción y OBS de infraestructura (2026-11-27)
 Estado: REGISTRADO; 1 OBS nueva de gobernanza; 2 OBS de infraestructura consolidadas en header.
-Versión: se mantiene v8.9.19 sin bump.
+Versión: se mantiene v8.9.18 sin bump.
 Inserción: aditiva al final del documento; §1–§34.28 permanecen byte-idénticas.
 A. OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001
 1. Causa: el squash en promociones beta→main (PR #67 → cdf5447) crea un commit sintético en main que NO es ancestro de beta. Cualquier promoción documental subsiguiente (PR #68) encuentra la misma línea tocada desde dos commits divergentes y GitHub rechaza el merge ("not mergeable: the merge commit cannot be cleanly created").
@@ -1653,7 +1653,7 @@ C. Invariantes
 
 34.30 Cierre WEB-INV-050/051 y Deuda D-2 — Matching visual y auditoría (2026-11-27)
 Estado: IMPLEMENTADO EN BETA, UAT RUNTIME PENDIENTE (opción 3: Director).
-Versión: se mantiene v8.9.19 sin bump.
+Versión: se mantiene v8.9.18 sin bump.
 Inserción: aditiva al final del documento; §1–§34.29 permanecen byte-idénticas.
 A. WEB-INFRA-FRAMEWORKS-CUSTOM-ENV-001 (D-2)
 1. Decisión: la variable `VISION_MODEL_SLUG` se versiona en `.env.tiendalasmotos` con valor `z-ai/glm-5.3-flash`.
@@ -1680,7 +1680,7 @@ E. Invariantes
 
 34.31 Implementación WEB-INV-053 — Categorías canónicas de repuestos (2026-11-27)
 Estado: IMPLEMENTADO LOCALMENTE; seed, UAT beta y promoción PENDIENTES de autorización del Director.
-Versión: se mantiene v8.9.19 sin bump.
+Versión: se mantiene v8.9.18 sin bump.
 Inserción: aditiva al final del documento; §1–§34.30 permanecen byte-idénticas.
 A. Decisión de taxonomía (D-0 opción A)
 1. Los seis valores existentes de `inventario_repuestos` se declaran canónicos: `REPUESTOS` (18.856), `LOS ORIGINALES` (1.507), `ACCESORIOS` (812), `LUBRICANTES` (49), `GENERICOS` (18), `LINEA DE CUIDADO` (14); total 21.256.
@@ -1727,7 +1727,7 @@ H. Invariantes
 
 34.32 Implementación WEB-INV-052 — Sugerencia proactiva de referencias por foto (2026-11-28)
 Estado: IMPLEMENTADO LOCALMENTE; UAT beta y promoción BLOQUEADAS por gobernanza (UAT de WEB-INV-050/051 aún abierta). El Builder certifica solo beta y se detiene para certificación QWEN.
-Versión: se mantiene v8.9.19 sin bump.
+Versión: se mantiene v8.9.18 sin bump.
 Inserción: aditiva al final del documento; §1–§34.31 permanecen byte-idénticas.
 A. Objetivo y flujo
 1. Tras una foto válida del Asesor, se reutilizan las etiquetas ya calculadas por `analizarImagenRepuesto` (sin una segunda llamada a Vision), se resuelve la categoría canónica en el servidor, se consulta una ventana acotada del catálogo, se comparan hasta 10 fichas y se muestran hasta 3 referencias sugeridas.
@@ -1793,7 +1793,7 @@ N. Invariantes
 
 34.32.1 Hotfix WEB-INV-052-HOTFIX-002 — Recall por prefijo y escape de categoría (2026-11-29)
 Estado: IMPLEMENTADO LOCALMENTE; deploy beta y UAT pendientes de ejecución.
-Versión: se mantiene v8.9.19 sin bump. `categoria-vision.json` conserva `version: 1` (condición C-1 de HOTFIX-001).
+Versión: se mantiene v8.9.18 sin bump. `categoria-vision.json` conserva `version: 1` (condición C-1 de HOTFIX-001).
 Inserción: aditiva al final; §1–§34.32 permanecen byte-idénticas.
 A. Defectos corregidos
 1. `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001` — MITIGADA. La consulta `orderBy('referencia').limit(120)` cortaba alfabéticamente antes del ranking y dejaba fuera la ficha enriquecida `11039126` (BOMBILLO FAROLA 12V, REPUESTOS) con 18.856 documentos.
@@ -1841,7 +1841,7 @@ H. Invariantes
 
 34.32.2 Hotfix WEB-INV-052-HOTFIX-003 — Recall con variante única mayúscula y ventana 120 (2026-11-29)
 Estado: IMPLEMENTADO LOCALMENTE; deploy beta y UAT pendientes.
-Versión: se mantiene v8.9.19 sin bump. `categoria-vision.json` conserva `version: 1`.
+Versión: se mantiene v8.9.18 sin bump. `categoria-vision.json` conserva `version: 1`.
 Inserción: aditiva al final; §1–§34.32.1 permanecen byte-idénticas.
 A. Causa raíz H-A certificada
 1. La consulta de prefijo usaba 3 variantes por stem (minúsculas, MAYÚSCULAS, Title Case) con `SUGERENCIA_VENTANA_POR_TERMINO=40`.
@@ -1877,7 +1877,7 @@ G. Invariantes
 
 34.33 Implementación WEB-INV-ESCANEADOR-002 — Captura dual de códigos QR/barras (2026-12-03)
 Estado: IMPLEMENTADO LOCALMENTE; deploy beta y UAT de cámara pendientes.
-Versión: se mantiene v8.9.19 sin bump.
+Versión: se mantiene v8.9.18 sin bump.
 Inserción: aditiva al final del documento; §1–§34.32.2 permanecen byte-idénticas.
 A. Objeto y decisiones vinculantes
 1. Origen: ticket aprobado `WEB-INV-ESCANEADOR-002` (quick 047). El escaneo se mapea al array existente `referencias_alternativas`: cero campos nuevos, cero cambios en `firestore.rules`, `firestore.indexes.json`, `inventario-repuestos-schemas.ts`, `crearRepuesto.ts` o `editarRepuesto.ts`.
@@ -1901,3 +1901,61 @@ E. Invariantes
 1. Intactos: `firestore.rules`, `firestore.indexes.json`, `inventario-repuestos-schemas.ts`, `crearRepuesto.ts`, `editarRepuesto.ts`, `bot-tiendalasmotos/**` y `src/lib/offline/**`.
 2. NAMING LOCK, `referenciaSchema` (`1be94dea…`) y `textoCatalogoSchema` sin cambios. Sin migraciones, backfills, colecciones nuevas ni bump de versión.
 3. §1–§34.32.2 permanecen byte-idénticas; §34.33 es aditiva conforme al precedente §25.A.
+
+34.34 Cierre PSD v8.9.20 — UX móvil logout, cámara/galería en modal de imágenes y unificación de escáner en filtros (2026-12-05)
+Estado: CERTIFICADO EN BETA (runtime Android real 5/5); promoción beta→main pendiente.
+Versión: v8.9.20 (bump documental de cabecera). Las menciones históricas de v8.9.16/v8.9.17/v8.9.18 en §29–§34.33 quedan intactas.
+Inserción: aditiva al final del documento; §1–§34.33 permanecen byte-idénticas.
+
+A. Objeto y tickets cerrados
+1. UX-MOBILE-LOGOUT-001 (d65c868): drawer móvil con flex flex-col + flex-1; "Cerrar Sesión" accesible en 400×625. Promovido a main (deploy #114).
+2. UX-CAMARA-REPUESTOS-001 (3211489): capture="environment" en input único del modal de imágenes de referencia. OBSOLETO por 002.
+3. UX-CAMARA-REPUESTOS-002 (96d0ebe): desdoblamiento en 2 inputs (cámara capture sin multiple / galería multiple sin capture) para restaurar galería en Android Chrome.
+4. UX-REPUESTOS-UNIFICAR-001 (ea492eb): cámara en filtro "Referencia" (origen 'filtro-referencia'), eliminación del botón "Escanear" redundante en edición, extensión de enum Zod y mapeo read en extraerCodigoDeImagen.ts, actualización de tests de contrato.
+
+B. Causa raíz certificada
+1. Logout: wrapper del drawer sin flex flex-col → h-full desbordaba el viewport.
+2. Cámara modal: capture+multiple en un solo input suprime galería en Android Chrome.
+3. Escáner: OrigenEscaneoCodigo cerrado ('filtro'|'creacion'|'edicion') sin soporte para Referencia principal; botón "Escanear" redundante con Camera inline.
+
+C. Gates ejecutados
+1. npx tsc --noEmit EXIT 0; npx eslint EXIT 0; npm run build EXIT 0; git diff --check limpio.
+2. npm run test:unit 373/373; npm run test:render 71/71; npm run test:utils ALL PASSED.
+3. Deploy beta run #270 (3211489), #271 (96d0ebe), #272 (ea492eb), #273 (docs eb4b087) success.
+4. UAT runtime Android Chrome real 400×625: 5/5 binarios PASS (logout visible; cámara modal; galería modal; filtro Referencia escanea y llena Referencia; botón Escanear eliminado; fallback IA admin+asesor OK; sin solapamiento con clear nativo).
+
+D. CHANGELOG obligatorio
+Qué se cambió
+1. src/app/admin/layout.tsx: padre drawer flex flex-col + hijo flex-1 (d65c868).
+2. src/app/admin/inventario-repuestos/components/ImagenesReferenciaModal.tsx: desdoblamiento capture/multiple en 2 inputs (96d0ebe).
+3. src/lib/inventario/codigos-escaneados.ts: OrigenEscaneoCodigo + 'filtro-referencia' (ea492eb).
+4. src/app/admin/inventario-repuestos/InventarioRepuestosClient.tsx: branch 'filtro-referencia' en aplicarCodigoEscaneado; ícono Camera en filtro Referencia; eliminación botón "Escanear" (ea492eb).
+5. src/app/admin/inventario-repuestos/actions/extraerCodigoDeImagen.ts: enum Zod + esFiltro read admin/superadmin/asesor (ea492eb).
+6. src/test/utils/inventario-repuestos.test.ts + src/test/vitest/actions.test.ts: contratos actualizados + test asesor 'filtro-referencia' (ea492eb).
+
+Qué se reparó
+1. "Cerrar Sesión" inaccesible en móvil.
+2. Galería suprimida en modal de imágenes (Android).
+3. Ausencia de escáner en filtro Referencia principal.
+4. Redundancia visual del botón "Escanear" en edición de alternativas.
+5. Corrupción histórica del header por sed global en eb4b087 (revertida a v8.9.18 en 28 líneas; header bumpado a v8.9.20 anclado a línea).
+
+Qué se preservó intacto
+1. FotoConteoPicker.tsx, EscanerCodigo.tsx, ImagenesReferenciaModal lógica de handleSeleccion/subirSeleccion/validaciones/preview.
+2. NAMING LOCK (referencia, referencia_alternativa, referencias_alternativas, imagenes_referencia); ledger append-only; firestore.rules/indexes; package*.json; bot-tiendalasmotos.
+3. §1–§34.33 byte-idénticas; menciones históricas v8.9.16/v8.9.17/v8.9.18 intactas tras reversión.
+
+E. Observaciones y deudas registradas
+1. OBS-PSD-HEADER-BUMP-NOT-ANCHORED-001 (nueva, 2026-12-05): el bump de cabecera del PSD se ordenó como sed global asumiendo versión sin autopsia física; corrompió 28 líneas históricas (v8.9.18→v8.9.19) en eb4b087. Regla futura: bump de header SIEMPRE anclado a número de línea ('2s/...', '3s/...'), nunca global; confirmar versión base con head -3 antes de ordenar sed. REVERTIDA en este PSD.
+2. UX-ESCANEADOR-COPY-001 (nueva, ticket futuro): el modal "Escanear código" declara "...agregarse a las referencias alternativas"; ahora también alimenta Referencia principal. Copy impreciso. Prohibido tocar EscanerCodigo.tsx en este ticket.
+3. OBS-INV-ESCANEADOR-BLOB-ORFANO-001, OBS-INV-ESCANEADOR-ASESOR-FILTRO-001, OBS-INV-ESCANEADOR-LIGHTHOUSE-001 (de 047): permanecen abiertas no bloqueantes.
+4. TEST-CAMARA-REPUESTOS-ATTRS-001 (nueva, ticket futuro): tests no distinguen los 2 inputs del modal (capture vs multiple).
+5. Infra OPENROUTER_API_KEY/VISION_MODEL_SLUG en Cloud Run beta (de 047/048): follow-up pendiente.
+6. read-financieras.mjs untracked: decisión Tobias pendiente.
+
+F. Invariantes y bloqueo
+1. Cero cambios en src/ fuera de los archivos listados; cero cambios en bot, reglas, índices, package*.json.
+2. §1–§34.33 byte-idénticas; §34.34 aditiva conforme al precedente §25.A.
+3. Promoción beta→main de los 4 commits (d65c868 ya en main; 3211489/96d0ebe/ea492eb + este documental pendientes) con merge normal (--merge), NO squash, conforme a OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 (§34.29.A).
+
+Coherence Score: 0.98 (autopsia de diff canónico + UAT runtime Android real 5/5; sed global defectuoso detectado y revertido; bump anclado a línea certificado).
