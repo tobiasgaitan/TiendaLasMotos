@@ -12,7 +12,11 @@ import { referenciaSchema } from '@/lib/actions/inventario-schemas';
 export const CONFIANZA_MINIMA_CODIGO = 0.65;
 export const MAX_ALTERNATIVAS = 50;
 
-export type OrigenEscaneoCodigo = 'filtro' | 'creacion' | 'edicion';
+export type OrigenEscaneoCodigo =
+    | 'filtro'
+    | 'filtro-referencia'
+    | 'creacion'
+    | 'edicion';
 
 export type MotivoExtraccionCodigo =
     | 'no_autorizado'

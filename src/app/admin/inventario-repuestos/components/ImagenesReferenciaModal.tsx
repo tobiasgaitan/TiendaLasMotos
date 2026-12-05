@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import Image from 'next/image';
-import { AlertCircle, ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { AlertCircle, Camera, ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import ModalWrapper from '@/components/admin/ModalWrapper';
 import { useAuth } from '@/context/AuthContext';
@@ -370,37 +370,84 @@ export default function ImagenesReferenciaModal({
                     </div>
                 ) : null}
 
-                <label
-                    htmlFor="imagenes-referencia-input"
-                    className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${
+                <div
+                    className={`rounded-xl border-2 border-dashed px-4 py-6 transition ${
                         subiendo ||
                         total >= MAX_IMAGENES_REFERENCIA
-                            ? 'cursor-not-allowed border-gray-800 bg-gray-950/40 opacity-60'
-                            : 'border-gray-700 bg-gray-950/60 hover:border-red-500/70'
+                            ? 'border-gray-800 bg-gray-950/40 opacity-60'
+                            : 'border-gray-700 bg-gray-950/60'
                     }`}
                 >
-                    <ImagePlus
-                        aria-hidden="true"
-                        className="h-6 w-6 text-red-400"
-                    />
-                    <span className="text-sm font-semibold text-white">
-                        Seleccionar imágenes
-                    </span>
-                    <span className="text-[11px] text-gray-500">
-                        Puedes elegir varias a la vez
-                    </span>
-                    <input
-                        id="imagenes-referencia-input"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        multiple
-                        onChange={handleSeleccion}
-                        disabled={
-                            subiendo || total >= MAX_IMAGENES_REFERENCIA
-                        }
-                        className="sr-only"
-                    />
-                </label>
+                    <div className="flex flex-col items-center justify-center gap-2 text-center">
+                        <ImagePlus
+                            aria-hidden="true"
+                            className="h-6 w-6 text-red-400"
+                        />
+                        <span className="text-sm font-semibold text-white">
+                            Seleccionar imágenes
+                        </span>
+                        <span className="text-[11px] text-gray-500">
+                            Toma una foto o elige varias de tu galería
+                        </span>
+                    </div>
+
+                    <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                        <label
+                            htmlFor="imagenes-referencia-camara"
+                            className={`inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition ${
+                                subiendo ||
+                                total >= MAX_IMAGENES_REFERENCIA
+                                    ? 'cursor-not-allowed border-gray-800 text-gray-500'
+                                    : 'cursor-pointer border-red-500/60 text-red-100 hover:border-red-400 hover:bg-red-950/40'
+                            }`}
+                        >
+                            <Camera
+                                aria-hidden="true"
+                                className="h-4 w-4"
+                            />
+                            Tomar foto
+                            <input
+                                id="imagenes-referencia-camara"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                capture="environment"
+                                onChange={handleSeleccion}
+                                disabled={
+                                    subiendo ||
+                                    total >= MAX_IMAGENES_REFERENCIA
+                                }
+                                className="sr-only"
+                            />
+                        </label>
+                        <label
+                            htmlFor="imagenes-referencia-galeria"
+                            className={`inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition ${
+                                subiendo ||
+                                total >= MAX_IMAGENES_REFERENCIA
+                                    ? 'cursor-not-allowed border-gray-800 text-gray-500'
+                                    : 'cursor-pointer border-gray-600 text-gray-100 hover:border-gray-500 hover:bg-gray-800/60'
+                            }`}
+                        >
+                            <ImagePlus
+                                aria-hidden="true"
+                                className="h-4 w-4"
+                            />
+                            Subir de galería
+                            <input
+                                id="imagenes-referencia-galeria"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple
+                                onChange={handleSeleccion}
+                                disabled={
+                                    subiendo ||
+                                    total >= MAX_IMAGENES_REFERENCIA
+                                }
+                                className="sr-only"
+                            />
+                        </label>
+                    </div>
+                </div>
 
                 {error ? (
                     <p

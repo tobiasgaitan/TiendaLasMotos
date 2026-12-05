@@ -1308,13 +1308,15 @@ async function run() {
     );
 
     check(
-        'UI cablea cámara en filtro, alta y edición inline',
+        'UI cablea cámara en filtros, alta y edición inline',
         CLIENT_SOURCE.includes('EscanerCodigo') &&
             CLIENT_SOURCE.includes('setEscaneo') &&
             CLIENT_SOURCE.includes("origen: 'filtro'") &&
+            CLIENT_SOURCE.includes("origen: 'filtro-referencia'") &&
             CLIENT_SOURCE.includes("origen: 'edicion'") &&
+            CLIENT_SOURCE.includes('Escanear referencia principal') &&
             CLIENT_SOURCE.includes('Escanear referencia alternativa') &&
-            CLIENT_SOURCE.includes('Escanear nueva alternativa de') &&
+            !CLIENT_SOURCE.includes('Escanear nueva alternativa de') &&
             MODAL_SOURCE.includes('EscanerCodigo') &&
             MODAL_SOURCE.includes('origen="creacion"') &&
             MODAL_SOURCE.includes('Escanear nueva referencia alternativa') &&

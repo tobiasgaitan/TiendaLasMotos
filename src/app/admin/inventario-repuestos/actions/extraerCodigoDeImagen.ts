@@ -48,7 +48,12 @@ const PROMPT_EXTRAER_CODIGO =
 const extraerCodigoSchema = z
     .object({
         foto_url: z.string().trim().min(1).max(2048),
-        origen: z.enum(['filtro', 'creacion', 'edicion']),
+        origen: z.enum([
+            'filtro',
+            'filtro-referencia',
+            'creacion',
+            'edicion',
+        ]),
     })
     .strict();
 
@@ -92,12 +97,14 @@ export async function extraerCodigoDeImagen(
     try {
         const me = await requireActorInventario(a.idToken);
 
-        const accion =
-            data.origen === 'filtro'
-                ? 'read'
-                : data.origen === 'creacion'
-                  ? 'create'
-                  : 'update';
+        const esFiltro =
+            data.origen === 'filtro' || data.origen === 'filtro-referencia';
+
+        const accion = esFiltro
+            ? 'read'
+            : data.origen === 'creacion'
+              ? 'create'
+              : 'update';
 
         const permiso = await requirePermiso(
             me,
@@ -105,10 +112,9 @@ export async function extraerCodigoDeImagen(
             accion
         );
 
-        const rolesPermitidos =
-            data.origen === 'filtro'
-                ? ['admin', 'superadmin', 'asesor']
-                : ['admin', 'superadmin'];
+        const rolesPermitidos = esFiltro
+            ? ['admin', 'superadmin', 'asesor']
+            : ['admin', 'superadmin'];
 
         if (!rolesPermitidos.includes(permiso.rol)) {
             return fallo('no_autorizado', 'No autorizado.');
