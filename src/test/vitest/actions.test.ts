@@ -2670,7 +2670,7 @@ describe('WEB-INV-ESCANEADOR-002 extraerCodigoDeImagen', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('extrae un código exacto, usa el prompt literal y no escribe', async () => {
+    it('extrae un código exacto, conserva el prompt original + extensión OCR y no escribe', async () => {
         const fetchMock = vi
             .fn()
             .mockResolvedValueOnce(respuestaFoto())
@@ -2705,7 +2705,80 @@ describe('WEB-INV-ESCANEADOR-002 extraerCodigoDeImagen', () => {
         expect(payload.model).toBe('z-ai/glm-5.3-flash');
         expect(payload.temperature).toBe(0);
         expect(payload.provider.data_collection).toBe('deny');
-        expect(payload.messages[0]?.content[0]?.text).toBe(PROMPT_EXACTO);
+
+        const promptRuntime = payload.messages[0]?.content[0]?.text ?? '';
+        expect(promptRuntime).toContain(PROMPT_EXACTO);
+        expect(promptRuntime).toContain('SIN_CODIGO');
+        expect(promptRuntime).toContain('OCR');
+        expect(promptRuntime).toContain('código de producto impreso');
+        expect(promptRuntime).toContain('código QR o de barras');
+        expect(promptRuntime).toContain('N\\d{7}');
+        expect(promptRuntime).toContain('\\d{6,8}');
+        expect(promptRuntime).toContain('auteco/SAP');
+        expect(promptRuntime).toContain('alfanumérico');
+        expect(promptRuntime).toContain('URLs');
+        expect(promptRuntime).toContain('URLs de verificación de autenticidad');
+        expect(promptRuntime).toContain('precios manuscritos');
+        expect(promptRuntime).toContain('iRcode');
+        expect(promptRuntime).toContain('N9030250');
+        expect(promptRuntime).toContain('Si no hay código de barras legible');
+    });
+
+    it('extrae por OCR el código impreso TVS N\\d{7}: N9030250 solo, no URL ni iRcode ni precio', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValueOnce(respuestaFoto())
+                .mockResolvedValueOnce(respuestaVision('n9030250'))
+        );
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: IMAGEN_REF_1, origen: 'filtro' },
+            ACTOR
+        );
+
+        expect(resultado).toEqual({
+            success: true,
+            codigo: 'N9030250',
+            confianza: 0.99,
+        });
+        const serializado = JSON.stringify(resultado);
+        expect(serializado).not.toContain('https://');
+        expect(serializado).not.toContain('iRcode');
+        expect(serializado).not.toContain('240330727975');
+        expect(serializado).not.toContain('$343.000');
+        expect(serializado).not.toContain('GASKET CLUTCH COVER');
+    });
+
+    it('URL verificación TVS devuelta por OCR/QR no se valida ni contamina referencia; muestra hint', async () => {
+        const qrTvs =
+            'https://www.advantagetvs.com/Client/SP/frmValidtPart.aspx?iRcode=240330727975';
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValueOnce(respuestaFoto())
+            .mockResolvedValueOnce(respuestaVision(qrTvs));
+        vi.stubGlobal('fetch', fetchMock);
+
+        const resultado = await extraerCodigoDeImagen(
+            { foto_url: IMAGEN_REF_1, origen: 'filtro' },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        if (!resultado.success) {
+            expect(resultado.motivo).toBe('baja_confianza');
+            expect(resultado.message).toContain('un solo uso');
+            expect(resultado.message).toContain('N9030250');
+            expect(resultado.message).not.toContain('240330727975');
+        }
+        expect(JSON.stringify(resultado)).not.toContain('240330727975');
+        expect(JSON.stringify(resultado)).not.toContain('FRMVALIDTPART');
+
+        for (const llamada of fetchMock.mock.calls) {
+            expect(String(llamada[0])).not.toContain('advantagetvs.com');
+            expect(String(llamada[0])).not.toContain('iRcode');
+        }
     });
 
     it('rechaza SIN_CODIGO con alerta de negocio', async () => {
