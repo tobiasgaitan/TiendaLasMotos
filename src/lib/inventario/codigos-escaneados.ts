@@ -12,6 +12,16 @@ import { referenciaSchema } from '@/lib/actions/inventario-schemas';
 export const CONFIANZA_MINIMA_CODIGO = 0.65;
 export const MAX_ALTERNATIVAS = 50;
 
+export const MENSAJE_QR_URL_UN_SOLO_USO =
+    'Este QR es un enlace de verificación de autenticidad de TVS (de un solo uso), no un código de repuesto. Apuntá la cámara al código de barras o usá el código impreso (ej. N9030250).';
+
+export const CODIGO_TVS_REGEX = /^N\d{7}$/i;
+
+const HTTP_URL_REGEX = /^https?:\/\//i;
+const CODIGO_NUMERICO_AUTECO_SAP_REGEX = /^\d{6,8}$/;
+const CODIGO_ALFANUMERICO_REGEX =
+    /^(?=.*[A-Z])(?=.*\d)[A-Z0-9][A-Z0-9._-]{0,63}$/i;
+
 export type OrigenEscaneoCodigo =
     | 'filtro'
     | 'filtro-referencia'
@@ -88,6 +98,25 @@ export function normalizarCodigoEscaneado(valor: unknown): string {
 }
 
 export function validarCodigoEscaneado(valor: unknown): CodigoValidado {
+    const original = typeof valor === 'string' ? valor.trim() : '';
+
+    if (esUrlDeVerificacion(original)) {
+        const codigoUrl = extraerCodigoDeUrl(original);
+        if (codigoUrl) {
+            return {
+                ok: true,
+                codigo: codigoUrl,
+                mensaje: null,
+            };
+        }
+
+        return {
+            ok: false,
+            codigo: '',
+            mensaje: MENSAJE_QR_URL_UN_SOLO_USO,
+        };
+    }
+
     const codigo = normalizarCodigoEscaneado(valor);
 
     if (!codigo) {
@@ -112,6 +141,43 @@ export function validarCodigoEscaneado(valor: unknown): CodigoValidado {
         codigo: parsed.data,
         mensaje: null,
     };
+}
+
+export function esUrlDeVerificacion(valor: unknown): boolean {
+    return typeof valor === 'string' && HTTP_URL_REGEX.test(valor.trim());
+}
+
+export function extraerCodigoDeUrl(valor: string): string | null {
+    const original = valor.trim();
+    if (!esUrlDeVerificacion(original)) return null;
+
+    let url: URL;
+    try {
+        url = new URL(original);
+    } catch {
+        return null;
+    }
+
+    for (const valorParam of url.searchParams.values()) {
+        const candidato = normalizarCodigoEscaneado(valorParam);
+        if (!candidato) continue;
+
+        const parsed = referenciaSchema.safeParse(candidato);
+        if (!parsed.success) continue;
+        if (!esPatronCodigoProducto(parsed.data)) continue;
+
+        return parsed.data;
+    }
+
+    return null;
+}
+
+function esPatronCodigoProducto(codigo: string): boolean {
+    return (
+        CODIGO_TVS_REGEX.test(codigo) ||
+        CODIGO_NUMERICO_AUTECO_SAP_REGEX.test(codigo) ||
+        CODIGO_ALFANUMERICO_REGEX.test(codigo)
+    );
 }
 
 export function agregarCodigoEscaneado(
@@ -200,7 +266,29 @@ export function interpretarCodigoIA(texto: unknown): ResultadoCodigoIA {
     let contenido = (fence ? fence[1] : bruto).trim();
     contenido = contenido.replace(COMILLAS_REGEX, '').trim();
 
-    if (!contenido || SIN_CODIGO_REGEX.test(contenido)) {
+    if (!contenido) {
+        return { tipo: 'sin_codigo', confianza: 0 };
+    }
+
+    if (esUrlDeVerificacion(contenido)) {
+        const codigoUrl = extraerCodigoDeUrl(contenido);
+        if (codigoUrl) {
+            return {
+                tipo: 'codigo',
+                codigo: codigoUrl,
+                confianza: 0.99,
+            };
+        }
+
+        return {
+            tipo: 'baja_confianza',
+            codigo: null,
+            confianza: 0.0,
+            candidatos: [],
+        };
+    }
+
+    if (SIN_CODIGO_REGEX.test(contenido)) {
         return { tipo: 'sin_codigo', confianza: 0 };
     }
 

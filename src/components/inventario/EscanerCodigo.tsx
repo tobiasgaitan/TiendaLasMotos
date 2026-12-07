@@ -29,6 +29,18 @@ const MAX_BYTES_FOTO = 5 * 1024 * 1024;
 const TIEMPO_MAX_ESCANEO_MS = 20_000;
 const MAX_DIMENSION_FOTO = 2_000;
 
+export const RESTRICCIONES_CAMARA_ALTA_RESOLUCION = {
+    video: {
+        facingMode: 'environment',
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+    },
+} satisfies MediaStreamConstraints;
+
+export const RESTRICCIONES_CAMARA_POR_DEFECTO = {
+    video: true,
+} satisfies MediaStreamConstraints;
+
 const EXTENSION_POR_MIME: Record<string, string> = {
     'image/jpeg': 'jpg',
     'image/png': 'png',
@@ -79,6 +91,18 @@ function mensajeCamara(error: unknown): string {
         }
     }
     return 'No se pudo iniciar la cámara. Usa una foto o reintenta.';
+}
+
+function esFalloDeRestricciones(error: unknown): boolean {
+    const nombre =
+        typeof error === 'object' && error !== null && 'name' in error
+            ? String(error.name)
+            : '';
+
+    return (
+        nombre === 'OverconstrainedError' ||
+        nombre === 'ConstraintNotSatisfiedError'
+    );
 }
 
 async function convertirAJpeg(file: File): Promise<Blob> {
@@ -198,44 +222,70 @@ export default function EscanerCodigo({
                 const { BrowserMultiFormatReader } = await import(
                     '@zxing/browser'
                 );
+                const { BarcodeFormat, DecodeHintType } = await import(
+                    '@zxing/library'
+                );
                 if (cancelado) return;
 
-                const lector = new BrowserMultiFormatReader();
+                const hints = new Map();
+                hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+                    BarcodeFormat.QR_CODE,
+                    BarcodeFormat.EAN_13,
+                    BarcodeFormat.CODE_128,
+                    BarcodeFormat.EAN_8,
+                    BarcodeFormat.CODE_39,
+                    BarcodeFormat.DATA_MATRIX,
+                ]);
+
+                const lector = new BrowserMultiFormatReader(hints);
                 const video = videoRef.current;
                 if (!video) {
                     throw new Error('No se pudo preparar la vista de cámara.');
                 }
 
-                const controls = await lector.decodeFromConstraints(
-                    {
-                        video: {
-                            facingMode: { ideal: 'environment' },
-                        },
-                    },
-                    video,
-                    (resultado) => {
-                        if (
-                            cancelado ||
-                            procesandoRef.current ||
-                            !resultado
-                        ) {
-                            return;
-                        }
-
-                        const validado = validarCodigoEscaneado(
-                            resultado.getText()
-                        );
-                        if (!validado.ok) {
-                            setMensaje(validado.mensaje);
-                            return;
-                        }
-
-                        procesandoRef.current = true;
-                        detenerCamara();
-                        onDetectedRef.current(validado.codigo);
-                        onCloseRef.current();
+                const alDetectar: Parameters<
+                    typeof lector.decodeFromConstraints
+                >[2] = (resultado) => {
+                    if (
+                        cancelado ||
+                        procesandoRef.current ||
+                        !resultado
+                    ) {
+                        return;
                     }
-                );
+
+                    const validado = validarCodigoEscaneado(
+                        resultado.getText()
+                    );
+                    if (!validado.ok) {
+                        setMensaje(validado.mensaje);
+                        return;
+                    }
+
+                    procesandoRef.current = true;
+                    detenerCamara();
+                    onDetectedRef.current(validado.codigo);
+                    onCloseRef.current();
+                };
+
+                let controls: Awaited<
+                    ReturnType<typeof lector.decodeFromConstraints>
+                >;
+                try {
+                    controls = await lector.decodeFromConstraints(
+                        RESTRICCIONES_CAMARA_ALTA_RESOLUCION,
+                        video,
+                        alDetectar
+                    );
+                } catch (error) {
+                    if (!esFalloDeRestricciones(error)) throw error;
+
+                    controls = await lector.decodeFromConstraints(
+                        RESTRICCIONES_CAMARA_POR_DEFECTO,
+                        video,
+                        alDetectar
+                    );
+                }
 
                 if (cancelado) {
                     controls.stop();
@@ -435,6 +485,11 @@ export default function EscanerCodigo({
 
     const mostrarVideo = fase === 'iniciando' || fase === 'escaneando';
 
+    const textoDestinoCodigo =
+        origen === 'filtro-referencia'
+            ? 'antes de aplicarse al filtro de referencia.'
+            : 'antes de agregarse a las referencias alternativas.';
+
     return (
         <ModalWrapper
             isOpen={isOpen}
@@ -445,8 +500,7 @@ export default function EscanerCodigo({
             <div className="space-y-4 p-6">
                 <p className="text-xs leading-relaxed text-gray-400">
                     Apunta la cámara al código QR o de barras. El código se
-                    normaliza y valida antes de agregarse a las referencias
-                    alternativas.
+                    normaliza y valida {textoDestinoCodigo}
                 </p>
 
                 {mostrarVideo ? (

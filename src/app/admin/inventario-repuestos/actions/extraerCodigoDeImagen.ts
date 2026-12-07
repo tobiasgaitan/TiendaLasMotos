@@ -18,7 +18,9 @@ import {
     extraerTextoVisionMultimodal,
 } from '@/lib/vision-client';
 import {
+    MENSAJE_QR_URL_UN_SOLO_USO,
     esConfianzaSuficiente,
+    esUrlDeVerificacion,
     interpretarCodigoIA,
     validarCodigoEscaneado,
     type MotivoExtraccionCodigo,
@@ -43,7 +45,8 @@ const MAX_BYTES_FOTO = 5 * 1024 * 1024;
 const MODELO_POR_DEFECTO = 'z-ai/glm-5.3-flash';
 
 const PROMPT_EXTRAER_CODIGO =
-    'Extrae el código QR o de barras visible en esta imagen. Devuelve ÚNICAMENTE el string del código, sin explicaciones, sin comillas. Si no ves ningún código, responde EXACTAMENTE: SIN_CODIGO';
+    'Extrae el código QR o de barras visible en esta imagen. Devuelve ÚNICAMENTE el string del código, sin explicaciones, sin comillas. Si no ves ningún código, responde EXACTAMENTE: SIN_CODIGO' +
+    ' Si no hay código de barras legible, haz OCR del código de producto impreso. Patrón TVS: N\\d{7}. Patrón auteco/SAP: \\d{6,8} o alfanumérico. Devuelve ÚNICAMENTE el string del código de producto, o SIN_CODIGO. No devuelvas URLs, URLs de verificación de autenticidad, precios manuscritos, iRcode, nombres ni descripciones. Si un QR contiene una URL de verificación de autenticidad, ignórala y usa el código de producto impreso si es legible; en particular, para TVS lee el código impreso por ejemplo N9030250. Antes de responder SIN_CODIGO, verifica que no haya código de barras, QR con código plano ni código de producto impreso legible.';
 
 const extraerCodigoSchema = z
     .object({
@@ -325,7 +328,9 @@ export async function extraerCodigoDeImagen(
         ) {
             return fallo(
                 'baja_confianza',
-                'No se pudo leer el código con suficiente confianza. Intenta de nuevo o escríbelo manualmente.'
+                esUrlDeVerificacion(textoModelo)
+                    ? MENSAJE_QR_URL_UN_SOLO_USO
+                    : 'No se pudo leer el código con suficiente confianza. Intenta de nuevo o escríbelo manualmente.'
             );
         }
 
