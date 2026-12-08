@@ -324,6 +324,18 @@
 - [x] **Fecha de cierre:** 2026-12-08.
 
 
+## Quick-049 — UX-ESCANEADOR-COPY-001 (CERRADO END-TO-END, 2026-12-08)
+
+- [x] **Copy:** `EscanerCodigo.tsx` reemplaza `textoDestinoCodigo` por `textoPorOrigen: Record<OrigenEscaneoCodigo, string>`; cuatro copy exactos contextuales; solo cambio copy.
+- [x] **Orígenes:** `filtro`, `filtro-referencia`, `creacion`, `edicion`; destinos Referencia Alternativa, Referencia principal, agregar referencias alternativas, agregar o reemplazar referencias alternativas.
+- [x] **Tests:** `EscanerCodigo.render.test.tsx` 17→21; `it.each` por origen verifica string exacto; `escaneo-codigo.test.ts` 28/28; `actions.test.ts` 100/100; no test removed.
+- [x] **Gates:** `npm run test:ci` 384 unit + 86 render (baseline 384+82; +4 render); `npx tsc --noEmit`; `npm run lint`; `npm run build`; `git diff --check`; EXIT 0.
+- [x] **PSD:** v8.9.21 sin bump; `Documento_Maestro_Pagina.md` L4 + §34.36; §1–§34.35 intactas; `.planning/STATE.md` sincronizado.
+- [x] **Promoción quick-049:** PR #75 `beta→main`; merge normal `--merge`, NO squash; código `3a6eaf0`, docs `fac81ee`, corrección `03d61ce`; merge `2341422`; CI beta run #279, main run #118 success.
+- [x] **UAT:** pendiente ejecución física del Director en beta para este addendum documental; UAT runtime quick-049 registrado en §34.36 sin inventar output.
+- [x] **Fecha de cierre:** 2026-12-08.
+
+
 ## Fase 052.2 — WEB-INV-052-HOTFIX-003: variante única mayúscula + ventana 120 (IMPLEMENTADO LOCAL, 2026-11-29)
 - [x] **Recall:** `variantesCaja` retorna solo `[stem.toUpperCase()]`; ventana por término 40→120.
 - [x] **Presupuesto:** 4×1×120=480 lecturas; +360 fallback=840 máximo, sin aumento.
