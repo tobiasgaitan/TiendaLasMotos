@@ -2,7 +2,7 @@
 **Versión Actual:** v8.9.21
 **Fecha:** 2026-12-08
 **Rama Activa:** main
-**Última actividad:** 2026-12-08 — quick-048 `WEB-INV-ESCANEADOR-003` CERRADO end-to-end; PSD v8.9.21 + §34.35; PR #72 `beta→main` merge normal `32abd191cb2afc0fa78fde55ba3ae6df7467b6eb`, no squash; quick-048 source `2a9b4a4`, docs `0d34546`, correction `62cd6b7`; CI beta `47928308558` + CI main `47929326625` success; `test:ci` 384 unit + 82 render + smoke + utils, `build`, `tsc`, `lint`, `git diff --check` EXIT 0; targeted 28 + 17 + 100 + inventory; Coherence 0.98; `OBS-INV-ESCANEADOR-QR-URL-UNSOLOUSO-001`, `OBS-INV-ESCANEADOR-WEBCAM-BAJA-RESOLUCION-001`, `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`, `OBS-INV-ESCANEADOR-BLOB-ORFANO-001`, `OBS-INV-ESCANEADOR-ASESOR-FILTRO-001`; physical UAT runtime certified per promotion instruction; Lighthouse `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`; `npm run agent-eval` E401 Unauthorized not hidden.
+**Última actividad:** 2026-12-08 — quick-049 `UX-ESCANEADOR-COPY-001` CERRADO local; copy dinámico por `origen` para `filtro`, `filtro-referencia`, `creacion`, `edicion`; +4 render; scanner 21 + pure 28 + actions 100 + inventory; test:ci 384 + 86 + smoke + utils; build/tsc/lint/diff EXIT 0; fix `3a6eaf0` + docs `fac81ee`; local commits; no push PR; no schema/logic; preexisting `read-financieras.mjs` untracked.
 
 _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promovido a producción y cerrado end-to-end: PR #11 `5947d69` + CI beta `44674219295`; PR #12 `a07dc36` (bypass admin); CI prod `44676885590` (#77) success; `PARITY=PASS`; UAT producción 7/7._
 
@@ -28,6 +28,15 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 6. OBS `OBS-INV-ESCANEADOR-QR-URL-UNSOLOUSO-001`, `OBS-INV-ESCANEADOR-WEBCAM-BAJA-RESOLUCION-001`; still `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`, `OBS-INV-ESCANEADOR-BLOB-ORFANO-001`, `OBS-INV-ESCANEADOR-ASESOR-FILTRO-001`.
 7. PSD v8.9.21 + §34.35; quick-048 PR #72 `--merge`, no squash; commits `2a9b4a4`, `62cd6b7`, `0d34546`, merge `32abd19`; CI beta `47928308558`, main `47929326625`; `2a9b4a4` ancestor of main; prohibited diff check clean. Preexisting local `read-financieras.mjs` remains untracked, accidental tracking removed in corrective commit without history rewrite.
 
+### Decisiones clave quick-049
+
+1. Copy `EscanerCodigo.tsx` era hardcodeado + `textoDestinoCodigo`; no componente separado/i18n. Reemplazado por `textoPorOrigen: Record<OrigenEscaneoCodigo,string>`.
+2. `filtro` → filtro Referencia Alternativa; `filtro-referencia` → filtro Referencia; `creacion` → agregar referencias alternativas; `edicion` → agregar o reemplazar. No scanner logic.
+3. Copy exacto por origen del ticket; `title`, `className`, `origen`, `referencia`, `referencia_alternativa`, `referencias_alternativas`, enum inmutables.
+4. Tests `it.each` 4 orígenes; 17→21 render; no test removed; test count full render 82→86.
+5. §34.34.E.2 levantada sólo para `UX-ESCANEADOR-COPY-001`, copy-only `EscanerCodigo.tsx`; no schema/Firestore/package/Server Action/offline/bot.
+6. Fix commit `3a6eaf0373bbc4784ad91ecbab598733e689f5c4`; GSD quick-049; local only.
+
 ### Quick Tasks Completed
 
 | # | Description | Date | Commit | Directory |
@@ -48,6 +57,7 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 | 046 | WEB-048: reload de AuthContext eliminado; navegación post-login tras rol y flag | 2026-11-10 | `2e4e20b` | `.planning/quick/046-web048-auth-reload/` |
 | 047 | WEB-INV-ESCANEADOR-002: captura dual QR/barras con ZXing dinámico + fallback IA stateless en referencias alternativas | 2026-12-03 | `43442e5` + `feb81f2` + `9cae466` | `.planning/quick/047-web-inv-escaneador-002/` |
 | 048 | WEB-INV-ESCANEADOR-003 CERRADO end-to-end: QR verification TVS rechazo URL + resolución 1920x1080 + hints + retry + OCR printed N\d{7}; PSD v8.9.21 §34.35; PR #72 merge normal no squash; CI beta+main success; OBS QR URL + webcam baja resolución; Lighthouse `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`; agent-eval E401 not hidden | 2026-12-08 | `2a9b4a4` + `62cd6b7` + `0d34546` + merge `32abd19` | `.planning/quick/048-web-inv-escaneador-003/` |
+| 049 | UX-ESCANEADOR-COPY-001 CERRADO local: copy dinámico `textoPorOrigen` por `origen` (`filtro`, `filtro-referencia`, `creacion`, `edicion`); 4 tests render; 21 render + 28 scanner + 100 actions + inventory; test:ci 384 + 86; build/tsc/lint/diff EXIT 0; sólo copy + test; no schema/logic; §34.34.E.2 levantada sólo copy | 2026-12-08 | fix `3a6eaf0373bbc4784ad91ecbab598733e689f5c4` + docs | `.planning/quick/049-ux-escaner-copy-001/` |
 
 - **WEB-LEGACY-CONFIG-001 (Migración params mailer):** COMPLETADO. Resolver .value() en runtime dentro de sendErrorEmail, cero functions.config(), deploy beta exitoso (commits 25388fc, dedbabf).
 - **WEB-044-P1 Tier A (CERTIFICADO):** O-38 forward-only certificado en runtime beta (`revisado_por` UID; ledger UID+email; sin backfill). MT-02 cerrado como `NO_GHOST_OBSERVADO`; MT-03 sin trigger; O-37 reconvertido a `OBS-O37-NO-REPRODUCIBLE-PERFIL-NORMAL`. MT-04.C estático OK; runtime no curable en Tier A por `sw.js` byte-idéntico y prohibición de bump/unregister; derivado a Tier B. MT-06 ALL PASSED. Commits `c02e5e3`/`1cf14b6`/`1dc538e`/`5707b9e`; CI #183 success.

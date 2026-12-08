@@ -458,4 +458,41 @@ describe('EscanerCodigo', () => {
         });
         expect(onClose).toHaveBeenCalledTimes(1);
     });
+
+    it.each([
+        [
+            'filtro',
+            'Apunta la cámara al código QR o de barras. El código se aplicará al filtro de Referencia Alternativa.',
+        ],
+        [
+            'filtro-referencia',
+            'Apunta la cámara al código QR o de barras. El código se aplicará al filtro de Referencia.',
+        ],
+        [
+            'creacion',
+            'Apunta la cámara al código QR o de barras. El código se normaliza y valida antes de agregarse a las referencias alternativas.',
+        ],
+        [
+            'edicion',
+            'Apunta la cámara al código QR o de barras. El código se normaliza y valida antes de agregarse o reemplazarse en las referencias alternativas.',
+        ],
+    ] as const)(
+        'muestra copy correcto para origen=%s',
+        async (origen, copy) => {
+            zxing.decodeFromConstraints.mockResolvedValue({
+                stop: zxing.stop,
+            });
+
+            render(
+                <EscanerCodigo
+                    isOpen
+                    origen={origen}
+                    onClose={vi.fn()}
+                    onDetected={vi.fn()}
+                />
+            );
+
+            expect(await screen.findByText(copy)).toBeInTheDocument();
+        }
+    );
 });
