@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
 **Versión Actual:** v8.9.21
 **Fecha:** 2026-12-08
-**Rama Activa:** main
-**Última actividad:** 2026-12-08 — quick-049 `UX-ESCANEADOR-COPY-001` CERRADO local; copy dinámico por `origen` para `filtro`, `filtro-referencia`, `creacion`, `edicion`; +4 render; scanner 21 + pure 28 + actions 100 + inventory; test:ci 384 + 86 + smoke + utils; build/tsc/lint/diff EXIT 0; fix `3a6eaf0` + docs `fac81ee`; local commits; no push PR; no schema/logic; preexisting `read-financieras.mjs` untracked.
+**Rama Activa:** beta
+**Última actividad:** 2026-12-08 — quick-049 `UX-ESCANEADOR-COPY-001` CERRADO end-to-end; copy dinámico por `origen` para `filtro`, `filtro-referencia`, `creacion`, `edicion`; +4 render; scanner 21 + pure 28 + actions 100 + inventory; test:ci 384 + 86 + smoke + utils; build/tsc/lint/diff EXIT 0; fix `3a6eaf0` + docs `fac81ee` + `03d61ce`; PR #75 merge `2341422`, no squash; CI beta run #279 + main run #118; PSD v8.9.21 §34.36 + ROADMAP sin bump; no schema/logic; preexisting `read-financieras.mjs` untracked.
 
 _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promovido a producción y cerrado end-to-end: PR #11 `5947d69` + CI beta `44674219295`; PR #12 `a07dc36` (bypass admin); CI prod `44676885590` (#77) success; `PARITY=PASS`; UAT producción 7/7._
 
@@ -35,7 +35,7 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 3. Copy exacto por origen del ticket; `title`, `className`, `origen`, `referencia`, `referencia_alternativa`, `referencias_alternativas`, enum inmutables.
 4. Tests `it.each` 4 orígenes; 17→21 render; no test removed; test count full render 82→86.
 5. §34.34.E.2 levantada sólo para `UX-ESCANEADOR-COPY-001`, copy-only `EscanerCodigo.tsx`; no schema/Firestore/package/Server Action/offline/bot.
-6. Fix commit `3a6eaf0373bbc4784ad91ecbab598733e689f5c4`; GSD quick-049; local only.
+6. Fix commit `3a6eaf0373bbc4784ad91ecbab598733e689f5c4`; docs `fac81ee`, `03d61ce`; GSD quick-049; PR #75 merge `2341422`, no squash; v8.9.21 sin bump; PSD §34.36 + ROADMAP.
 
 ### Quick Tasks Completed
 
@@ -57,7 +57,7 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 | 046 | WEB-048: reload de AuthContext eliminado; navegación post-login tras rol y flag | 2026-11-10 | `2e4e20b` | `.planning/quick/046-web048-auth-reload/` |
 | 047 | WEB-INV-ESCANEADOR-002: captura dual QR/barras con ZXing dinámico + fallback IA stateless en referencias alternativas | 2026-12-03 | `43442e5` + `feb81f2` + `9cae466` | `.planning/quick/047-web-inv-escaneador-002/` |
 | 048 | WEB-INV-ESCANEADOR-003 CERRADO end-to-end: QR verification TVS rechazo URL + resolución 1920x1080 + hints + retry + OCR printed N\d{7}; PSD v8.9.21 §34.35; PR #72 merge normal no squash; CI beta+main success; OBS QR URL + webcam baja resolución; Lighthouse `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`; agent-eval E401 not hidden | 2026-12-08 | `2a9b4a4` + `62cd6b7` + `0d34546` + merge `32abd19` | `.planning/quick/048-web-inv-escaneador-003/` |
-| 049 | UX-ESCANEADOR-COPY-001 CERRADO local: copy dinámico `textoPorOrigen` por `origen` (`filtro`, `filtro-referencia`, `creacion`, `edicion`); 4 tests render; 21 render + 28 scanner + 100 actions + inventory; test:ci 384 + 86; build/tsc/lint/diff EXIT 0; sólo copy + test; no schema/logic; §34.34.E.2 levantada sólo copy | 2026-12-08 | fix `3a6eaf0373bbc4784ad91ecbab598733e689f5c4` + docs | `.planning/quick/049-ux-escaner-copy-001/` |
+| 049 | UX-ESCANEADOR-COPY-001 CERRADO end-to-end: copy dinámico `textoPorOrigen` por `origen` (`filtro`, `filtro-referencia`, `creacion`, `edicion`); 4 tests render; 21 render + 28 scanner + 100 actions + inventory; test:ci 384 + 86; build/tsc/lint/diff EXIT 0; sólo copy + test; no schema/logic; §34.34.E.2 levantada sólo copy; PSD §34.36; v8.9.21 sin bump; PR #75 `--merge`, no squash; CI beta/main success | 2026-12-08 | fix `3a6eaf0373bbc4784ad91ecbab598733e689f5c4` + docs `fac81ee`, `03d61ce`; merge `2341422` | `.planning/quick/049-ux-escaner-copy-001/` |
 
 - **WEB-LEGACY-CONFIG-001 (Migración params mailer):** COMPLETADO. Resolver .value() en runtime dentro de sendErrorEmail, cero functions.config(), deploy beta exitoso (commits 25388fc, dedbabf).
 - **WEB-044-P1 Tier A (CERTIFICADO):** O-38 forward-only certificado en runtime beta (`revisado_por` UID; ledger UID+email; sin backfill). MT-02 cerrado como `NO_GHOST_OBSERVADO`; MT-03 sin trigger; O-37 reconvertido a `OBS-O37-NO-REPRODUCIBLE-PERFIL-NORMAL`. MT-04.C estático OK; runtime no curable en Tier A por `sw.js` byte-idéntico y prohibición de bump/unregister; derivado a Tier B. MT-06 ALL PASSED. Commits `c02e5e3`/`1cf14b6`/`1dc538e`/`5707b9e`; CI #183 success.
