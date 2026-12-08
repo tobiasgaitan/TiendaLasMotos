@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.18
+**Versión Canónica Vigente:** v8.9.21
 
 ## Fase 1: Migración de Calculadoras y Verificación Final [COMPLETADO]
 - **Objetivo**: Eliminar la persistencia descentralizada en `QuoteGenerator.tsx` y centralizar todo el tráfico en la Server Action `submitLead`.
@@ -307,6 +307,22 @@
 - [x] **Gates:** `test:ci` EXIT 0 (345 unit, 62 render), `tsc`/`lint`/`build`/`git diff --check` EXIT 0; AST freeze y offline-isolation PASS.
 - [ ] **Deploy beta y UAT:** foto H11/H8, recall@10 ≥70%, cambio ACCESORIOS→REPUESTOS, latencia ≤5 s, 0 autocompletados.
 - [ ] **Ajuste post-UAT:** evaluar `SUGERENCIA_MAX_TERMINOS_BUSQUEDA` y `SUGERENCIA_VENTANA_POR_TERMINO` si recall <70% (C-1).
+
+## Quick-048 — WEB-INV-ESCANEADOR-003 (CERRADO END-TO-END, 2026-12-08)
+
+- [x] **Bug fix + UX clarification:** QR TVS verificación http/https no se trata como referencia; `MENSAJE_QR_URL_UN_SOLO_USO`; `esUrlDeVerificacion()`.
+- [x] **URL semantics:** real `iRcode=240330727975` no es producto; `iRcode` no es `N\d{7}` ni `\d{6,8}`; producto printed `N9030250`; `CODIGO_TVS_REGEX`.
+- [x] **Query params:** `extraerCodigoDeUrl()` con `referenciaSchema` + `N\d{7}` / `\d{6,8}` / alfanumérico; rechazo `?code=240330727975`; no `CANDIDATO_REGEX`; confianza `0.0`.
+- [x] **Fase 1 resolution + formats:** `facingMode='environment'`, `width/height { ideal }`, 1920×1080; no exact/min; `video:true`; `OverconstrainedError`, `ConstraintNotSatisfiedError`; no retry NotAllowed / NotFound / NotReadable / NotSupported.
+- [x] **Formats:** QR_CODE, EAN_13, CODE_128, EAN_8, CODE_39, DATA_MATRIX. EAN-13 `11029238`; EAN-13/CODE_128 / printed.
+- [x] **Fase 2 OCR:** original prompt + printed `N\d{7}`; `\d{6,8}`; auteco/SAP alfanumérico; only code or `SIN_CODIGO`; no URLs / iRcode / price / names; printed N9030250.
+- [x] **Invariants:** `referencia_alternativa`, `referencias_alternativas`, `referenciaSchema`, `textoCatalogoSchema`; no schema/Firestore/package; no server filtering; Faraday Cage; `filtro-referencia`, `filtro`, `creacion`, `edicion`; max50; duplicate + master; `filtro-referencia` reused; no bot/offline.
+- [x] **OBS:** `OBS-INV-ESCANEADOR-QR-URL-UNSOLOUSO-001`, `OBS-INV-ESCANEADOR-WEBCAM-BAJA-RESOLUCION-001`; keep `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`, `OBS-INV-ESCANEADOR-BLOB-ORFANO-001`, `OBS-INV-ESCANEADOR-ASESOR-FILTRO-001`.
+- [x] **Docs:** PSD v8.9.21; §34.35; `Documento_Maestro_Pagina.md`; `.planning/STATE.md`; `.planning/ROADMAP.md`; `.planning/quick/048-web-inv-escaneador-003/`.
+- [x] **Verification:** local `test:ci` 384+82 + smoke + utils; targeted 28+17+100; `build`; `tsc`; `lint`; `git diff --check`; `28+17+100`.
+- [x] **Promotion:** PR #72 `beta→main`; `gh pr merge 72 --merge`; admin only for pending required review after checks; **no squash**; `2a9b4a4`, `62cd6b7`, `0d34546`, merge `32abd19`; CI beta `47928308558`, CI main `47929326625`.
+- [x] **Fecha de cierre:** 2026-12-08.
+
 
 ## Fase 052.2 — WEB-INV-052-HOTFIX-003: variante única mayúscula + ventana 120 (IMPLEMENTADO LOCAL, 2026-11-29)
 - [x] **Recall:** `variantesCaja` retorna solo `[stem.toUpperCase()]`; ventana por término 40→120.
