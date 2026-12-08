@@ -485,10 +485,16 @@ export default function EscanerCodigo({
 
     const mostrarVideo = fase === 'iniciando' || fase === 'escaneando';
 
-    const textoDestinoCodigo =
-        origen === 'filtro-referencia'
-            ? 'antes de aplicarse al filtro de referencia.'
-            : 'antes de agregarse a las referencias alternativas.';
+    const textoPorOrigen: Record<OrigenEscaneoCodigo, string> = {
+        filtro:
+            'Apunta la cámara al código QR o de barras. El código se aplicará al filtro de Referencia Alternativa.',
+        'filtro-referencia':
+            'Apunta la cámara al código QR o de barras. El código se aplicará al filtro de Referencia.',
+        creacion:
+            'Apunta la cámara al código QR o de barras. El código se normaliza y valida antes de agregarse a las referencias alternativas.',
+        edicion:
+            'Apunta la cámara al código QR o de barras. El código se normaliza y valida antes de agregarse o reemplazarse en las referencias alternativas.',
+    };
 
     return (
         <ModalWrapper
@@ -499,8 +505,7 @@ export default function EscanerCodigo({
         >
             <div className="space-y-4 p-6">
                 <p className="text-xs leading-relaxed text-gray-400">
-                    Apunta la cámara al código QR o de barras. El código se
-                    normaliza y valida {textoDestinoCodigo}
+                    {textoPorOrigen[origen]}
                 </p>
 
                 {mostrarVideo ? (
