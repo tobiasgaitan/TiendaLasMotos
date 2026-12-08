@@ -4,7 +4,7 @@
 **Fix commit:** `3a6eaf0373bbc4784ad91ecbab598733e689f5c4` (`3a6eaf0`)
 **Scope:** `src/components/inventario/EscanerCodigo.tsx` copy + `src/test/vitest/render/EscanerCodigo.render.test.tsx` + GSD docs.
 **Baseline:** quick-048 `d66a020`, current `main`.
-**No push / PR in this task** unless separately requested; local atomic commits on `feature/ux-escaner-copy-001`.
+**Local atomic commits** on `feature/ux-escaner-copy-001`; no push / PR in this task unless separately requested. Fix + docs commits recorded.
 
 ## What was done
 
