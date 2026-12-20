@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "descripcion": "Whitelist cerrada del oráculo del informe cobro-mora-periodo. Casos de frontera COT, domingo excluido, sin fecha, no renting, tipos de pago, corte 23:59/00:00 y cruce de 2 dimensiones. Valores esperados calculados a mano.",
+  "pagos_huerfanos": [
+    {
+      "id": "huerfano-1",
+      "id_credito": "NO-EXISTE",
+      "fechaRegistro": "2026-05-05T12:00:00-05:00",
+      "valorPagado": 777,
+      "comision": 77,
+      "neto": 700,
+      "nota": "Pago sin crédito existente: el motor lo excluye por construcción (join por id_credito de créditos del alcance). No se resucita."
+    }
+  ],
+  "casos": [
+    {
+      "id": "frontera-mes-2359-vs-0000",
+      "consulta": {
+        "fecha_corte": "2026-02-10",
+        "dimensiones": ["periodo"],
+        "medidas": ["contratos"]
+      },
+      "creditos": [
+        {
+          "id": "c1",
+          "fechaInicioCobro": "2026-01-31T23:59:59-05:00",
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 1000, "excluir_domingos": true, "modalidad_credito": "renting" }
+        },
+        {
+          "id": "c2",
+          "fechaInicioCobro": "2026-02-01T00:00:00-05:00",
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 1000, "excluir_domingos": true, "modalidad_credito": "renting" }
+        }
+      ],
+      "esperado": {
+        "grupos": [
+          { "valores": { "periodo": "2026-01" }, "medidas": { "contratos": 1 } },
+          { "valores": { "periodo": "2026-02" }, "medidas": { "contratos": 1 } }
+        ],
+        "totales": { "contratos": 2 }
+      }
+    },
+    {
+      "id": "domingo-excluido-viernes-a-lunes",
+      "consulta": {
+        "fecha_corte": "2026-01-05",
+        "dimensiones": ["periodo"],
+        "medidas": ["dias_cobrables", "exigible", "saldo_mora", "contratos_en_mora"]
+      },
+      "creditos": [
+        {
+          "id": "dom1",
+          "fechaInicioCobro": "2026-01-02T08:00:00-05:00",
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 10000, "excluir_domingos": true, "modalidad_credito": "renting" }
+        }
+      ],
+      "esperado": {
+        "grupos": [
+          {
+            "valores": { "periodo": "2026-01" },
+            "medidas": { "dias_cobrables": 2, "exigible": 20000, "saldo_mora": 20000, "contratos_en_mora": 1 }
+          }
+        ],
+        "totales": { "dias_cobrables": 2, "exigible": 20000, "saldo_mora": 20000, "contratos_en_mora": 1 }
+      }
+    },
+    {
+      "id": "sin-fecha-inicio-cobro",
+      "consulta": {
+        "fecha_corte": "2026-02-10",
+        "dimensiones": ["periodo", "estado_mora"],
+        "medidas": ["contratos", "exigible", "dias_cobrables"]
+      },
+      "creditos": [
+        {
+          "id": "sf1",
+          "fechaInicioCobro": null,
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 5000, "excluir_domingos": true, "modalidad_credito": "renting" }
+        }
+      ],
+      "esperado": {
+        "grupos": [
+          {
+            "valores": { "periodo": "SIN_FECHA", "estado_mora": "sin_fecha" },
+            "medidas": { "contratos": 1, "exigible": 0, "dias_cobrables": 0 }
+          }
+        ],
+        "totales": { "contratos": 1, "exigible": 0, "dias_cobrables": 0 }
+      }
+    },
+    {
+      "id": "no-renting-no-aplica",
+      "consulta": {
+        "fecha_corte": "2026-03-10",
+        "dimensiones": ["modalidad_credito", "estado_mora"],
+        "medidas": ["exigible", "saldo_mora"]
+      },
+      "creditos": [
+        {
+          "id": "nr1",
+          "fechaInicioCobro": "2026-03-02T09:00:00-05:00",
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 5000, "excluir_domingos": true, "modalidad_credito": "credito" }
+        }
+      ],
+      "esperado": {
+        "grupos": [
+          {
+            "valores": { "modalidad_credito": "credito", "estado_mora": "no_aplica" },
+            "medidas": { "exigible": 0, "saldo_mora": 0 }
+          }
+        ],
+        "totales": { "exigible": 0, "saldo_mora": 0 }
+      }
+    },
+    {
+      "id": "tipos-de-pago-y-pago-inactivo",
+      "consulta": {
+        "fecha_corte": "2026-04-30",
+        "dimensiones": ["periodo"],
+        "medidas": ["recaudo", "comision", "neto_empresa"]
+      },
+      "creditos": [
+        {
+          "id": "tp1",
+          "fechaInicioCobro": "2026-04-01T09:00:00-05:00",
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 50000, "excluir_domingos": true, "modalidad_credito": "renting" },
+          "pagos": [
+            { "id": "p1", "fechaRegistro": "2026-04-02T10:00:00-05:00", "valorPagado": 1000, "comision": 100, "neto": 900, "activo": true },
+            { "id": "p2", "fechaRegistro": "2026-04-03T10:00:00-05:00", "valorPagado": 2000, "comision": 0, "neto": 2000, "activo": true },
+            { "id": "p3", "fechaRegistro": "2026-04-04T10:00:00-05:00", "valorPagado": -500, "comision": 0, "neto": -500, "activo": true },
+            { "id": "p4", "fechaRegistro": "2026-04-05T10:00:00-05:00", "valorPagado": 9999, "comision": 9999, "neto": 0, "activo": false }
+          ]
+        }
+      ],
+      "esperado": {
+        "grupos": [
+          { "valores": { "periodo": "2026-04" }, "medidas": { "recaudo": 2500, "comision": 100, "neto_empresa": 2400 } }
+        ],
+        "totales": { "recaudo": 2500, "comision": 100, "neto_empresa": 2400 }
+      }
+    },
+    {
+      "id": "pago-huerfano-excluido",
+      "consulta": {
+        "fecha_corte": "2026-05-31",
+        "dimensiones": ["periodo"],
+        "medidas": ["recaudo", "comision"]
+      },
+      "creditos": [
+        {
+          "id": "ph1",
+          "fechaInicioCobro": "2026-05-01T09:00:00-05:00",
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 1000, "excluir_domingos": true, "modalidad_credito": "renting" },
+          "pagos": [
+            { "id": "ph1-p1", "fechaRegistro": "2026-05-02T10:00:00-05:00", "valorPagado": 1000, "comision": 100, "neto": 900, "activo": true }
+          ]
+        }
+      ],
+      "esperado": {
+        "grupos": [
+          { "valores": { "periodo": "2026-05" }, "medidas": { "recaudo": 1000, "comision": 100 } }
+        ],
+        "totales": { "recaudo": 1000, "comision": 100 }
+      }
+    },
+    {
+      "id": "corte-2359-vs-0000",
+      "consulta": {
+        "fecha_corte": "2026-05-05",
+        "dimensiones": ["periodo"],
+        "medidas": ["recaudo"]
+      },
+      "creditos": [
+        {
+          "id": "ct1",
+          "fechaInicioCobro": "2026-05-01T09:00:00-05:00",
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 1000, "excluir_domingos": true, "modalidad_credito": "renting" },
+          "pagos": [
+            { "id": "ct-p1", "fechaRegistro": "2026-05-05T23:59:59-05:00", "valorPagado": 2000, "comision": 0, "neto": 2000, "activo": true },
+            { "id": "ct-p2", "fechaRegistro": "2026-05-06T00:00:00-05:00", "valorPagado": 4000, "comision": 0, "neto": 4000, "activo": true }
+          ]
+        }
+      ],
+      "esperado": {
+        "grupos": [{ "valores": { "periodo": "2026-05" }, "medidas": { "recaudo": 2000 } }],
+        "totales": { "recaudo": 2000 }
+      }
+    },
+    {
+      "id": "cruce-periodo-modalidad",
+      "consulta": {
+        "fecha_corte": "2026-06-30",
+        "dimensiones": ["periodo", "modalidad_credito"],
+        "medidas": ["contratos"]
+      },
+      "creditos": [
+        {
+          "id": "cr1",
+          "fechaInicioCobro": "2026-06-15T09:00:00-05:00",
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 1000, "excluir_domingos": true, "modalidad_credito": "renting" }
+        },
+        {
+          "id": "cr2",
+          "fechaInicioCobro": "2026-06-16T09:00:00-05:00",
+          "condiciones": { "porcentaje_comision": 0.1, "valor_cuota": 1000, "excluir_domingos": true, "modalidad_credito": "credito" }
+        }
+      ],
+      "esperado": {
+        "grupos": [
+          { "valores": { "periodo": "2026-06", "modalidad_credito": "credito" }, "medidas": { "contratos": 1 } },
+          { "valores": { "periodo": "2026-06", "modalidad_credito": "renting" }, "medidas": { "contratos": 1 } }
+        ],
+        "totales": { "contratos": 2 }
+      }
+    }
+  ]
+}

@@ -346,3 +346,14 @@
 - [ ] **Deploy beta y UAT:** foto H11/H8 con `11039126` entre los 10 evaluados; 0 autocompletados.
 
 - [x] QWEN-WEB-20261220-001: Campos aditivos en formulario Nuevo contrato (2026-12-20)
+
+## QWEN-TKT-052 — WEB-CREDITOS-INFORMES-DASHBOARD-001 (IMPLEMENTADO LOCAL, 2026-12-20)
+- [x] **Catálogo D7:** 12 dimensiones, 10 medidas, 8 columnas de detalle y 6 filtros sobre las 6 colecciones del módulo; doble eje periodo_cobro/periodo_transaccion; C3 (dimensión de transacción bloquea medidas de contrato).
+- [x] **Rango obligatorio (D5-A):** fecha_registro desde/hasta, default mes corriente acotado a hoy, máx. 92 días inclusivos, corte = fin del día hasta; mora conserva lectura histórica.
+- [x] **Detalle agrupado:** subtotales por sección y total general (máx. 500 filas), PII enmascarada en servidor.
+- [x] **Export:** XLSX estilizado con exceljs server-only (import dinámico en la Server Action) + CSV resumen/detalle con BOM y `;`.
+- [x] **C4/scope:** medidas visibles por permiso de fuente; remisiones acotadas por `email_cobrador`; fail-closed sin mapeo.
+- [x] **Gates:** `tsc`/`lint`/`test:ci` (444 unit + 86 render)/`build`/`git diff --check` EXIT 0; oráculo 001 DELTA=0; exceljs 0 coincidencias en `.next/static`.
+- [x] **Índices:** `pagos_inversores[email_inversor,fecha_registro]` y `remisiones_dinero[email_cobrador,fecha_registro]` READY; drift repo/GCP 35/35 = 0.
+- [ ] **D6 purga UAT:** export write-once + SHA-256 generado; aprobación del hash y borrado pendientes del Director.
+- [ ] **UAT beta:** seed por UI, sesiones admin/cobrador/inversor, XLSX en Excel/Sheets, Lighthouse/Chrome Issues; push/PR/CI pendientes.

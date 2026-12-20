@@ -34,6 +34,7 @@ export type NodoSidebar =
     | 'creditos-pagos'
     | 'creditos-remisiones'
     | 'creditos-inversores'
+    | 'creditos-informes'
     | 'creditos-auditoria';
 
 type RequisitoNodo =
@@ -53,6 +54,7 @@ export const MAPA_NODOS: Record<NodoSidebar, RequisitoNodo> = {
     'creditos-pagos': { coleccion: 'pagos_y_multas', accion: 'create' },
     'creditos-remisiones': { coleccion: 'remisiones_dinero', accion: 'read' },
     'creditos-inversores': { coleccion: 'pagos_inversores', accion: 'read' },
+    'creditos-informes': { coleccion: 'creditos_informes', accion: 'read' },
     'creditos-auditoria': { coleccion: 'historial_auditoria', accion: 'read' },
     // WEB-038-UI: pantallas dedicadas de repuestos.
     'inventario-repuestos': {
@@ -109,6 +111,7 @@ export function verGrupoCreditos(rol: string | null | undefined, matriz: MatrizR
         'creditos-pagos',
         'creditos-remisiones',
         'creditos-inversores',
+        'creditos-informes',
         'creditos-auditoria',
     ];
     return hijos.some((h) => puedeVerNodo(rol, matriz, h));

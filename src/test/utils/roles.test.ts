@@ -92,6 +92,15 @@ check('scope asesor fotos', scopeDe(M.asesor, 'fotos_inventario') === 'asesor_em
 check('scope asesor inventario sin restricción', scopeDe(M.asesor, 'inventario_repuestos') === null);
 check('scopeDe undefined → null', scopeDe(undefined, 'creditos') === null);
 
+// --- creditos_informes (WEB-CREDITOS-INFORMES-001) ---
+for (const rol of ['superadmin', 'admin', 'cobrador', 'inversor', 'auditor', 'admin_creditos'] as const) {
+    check(`${rol} lee informes`, puede(M[rol], 'creditos_informes', 'read'));
+}
+check('asesor NO lee informes', !puede(M.asesor, 'creditos_informes', 'read'));
+check('informes es solo lectura', !puede(M.superadmin, 'creditos_informes', 'create') &&
+    !puede(M.superadmin, 'creditos_informes', 'update') &&
+    !puede(M.superadmin, 'creditos_informes', 'delete'));
+
 if (failures > 0) {
     console.error(`\n${failures} test(s) FAILED`);
     process.exit(1);

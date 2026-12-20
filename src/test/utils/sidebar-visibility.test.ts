@@ -104,6 +104,13 @@ check('guest no ve nada',
     !puedeVerNodo('guest', M, 'simuladores') && !puedeVerNodo('guest', M, 'config') &&
     !puedeVerNodo('guest', M, 'creditos-contratos') && !verGrupoCreditos('guest', M));
 
+// --- creditos-informes (WEB-CREDITOS-INFORMES-001) ---
+for (const rol of ['superadmin', 'admin', 'cobrador', 'inversor', 'auditor', 'admin_creditos'] as const) {
+    check(`${rol} ve informes`, puedeVerNodo(rol, M, 'creditos-informes'));
+}
+check('asesor NO ve informes', !puedeVerNodo('asesor', M, 'creditos-informes'));
+check('guest NO ve informes', !puedeVerNodo('guest', M, 'creditos-informes'));
+
 // --- fail-closed: nodo futuro sin mapeo ---
 check('fail-closed: admin ve nodo futuro', puedeVerNodo('admin', M, 'nodo-futuro-x'));
 check('fail-closed: cobrador NO ve nodo futuro', !puedeVerNodo('cobrador', M, 'nodo-futuro-x'));

@@ -20,6 +20,7 @@ export const COLECCIONES = [
     'pagos_inversores',
     'remisiones_dinero',
     'historial_auditoria',
+    'creditos_informes',
     'anomalias',
     'sys_admin_users',
     // Inventario de repuestos (WEB-038)
@@ -92,6 +93,7 @@ export const DEFAULT_MATRIZ: MatrizRol = {
         pagos_inversores: { acciones: ['create', 'read', 'update'] },
         remisiones_dinero: { acciones: ['create', 'read', 'update'] },
         historial_auditoria: { acciones: ['read'] },
+        creditos_informes: { acciones: ['read'] },
         anomalias: { acciones: ['create', 'read', 'update', 'delete'] },
         sys_admin_users: { acciones: ['create', 'read', 'update', 'delete'] },
         inventario_repuestos: {
@@ -108,6 +110,7 @@ export const DEFAULT_MATRIZ: MatrizRol = {
         pagos_inversores: { acciones: ['create', 'read', 'update'] },
         remisiones_dinero: { acciones: ['create', 'read', 'update'] },
         historial_auditoria: { acciones: ['read'] },
+        creditos_informes: { acciones: ['read'] },
         anomalias: { acciones: ['create', 'read', 'update', 'delete'] },
         sys_admin_users: { acciones: ['read'] },
         inventario_repuestos: {
@@ -128,12 +131,14 @@ export const DEFAULT_MATRIZ: MatrizRol = {
         pagos_y_multas: { acciones: ['create', 'read'], scope: 'email_usuario' },
         remisiones_dinero: { acciones: ['create', 'read'], scope: 'email_usuario' },
         historial_auditoria: { acciones: ['read'] },
+        creditos_informes: { acciones: ['read'] },
         anomalias: { acciones: ['create'] },
     },
     inversor: {
         creditos: { acciones: ['read'], scope: 'email_inversor' },
         pagos_y_multas: { acciones: ['read'], scope: 'email_inversor' },
         pagos_inversores: { acciones: ['read'], scope: 'email_inversor' },
+        creditos_informes: { acciones: ['read'] },
         anomalias: { acciones: ['create'] },
     },
     auditor: {
@@ -143,6 +148,7 @@ export const DEFAULT_MATRIZ: MatrizRol = {
         pagos_inversores: { acciones: ['read'] },
         remisiones_dinero: { acciones: ['read'] },
         historial_auditoria: { acciones: ['read'] },
+        creditos_informes: { acciones: ['read'] },
         anomalias: { acciones: ['create', 'read', 'update', 'delete'] },
         sys_admin_users: { acciones: ['read'] },
         inventario_repuestos: { acciones: ['read'] },
@@ -157,6 +163,7 @@ export const DEFAULT_MATRIZ: MatrizRol = {
         pagos_inversores: { acciones: ['create', 'read', 'update'] },
         remisiones_dinero: { acciones: ['create', 'read', 'update'] },
         historial_auditoria: { acciones: ['read'] },
+        creditos_informes: { acciones: ['read'] },
         anomalias: { acciones: ['create', 'read', 'update', 'delete'] },
     },
 };

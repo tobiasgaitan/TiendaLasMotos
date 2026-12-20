@@ -172,6 +172,30 @@
       ]
     },
     {
+      "collectionGroup": "pagos_y_multas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "id_credito", "order": "ASCENDING" },
+        { "fieldPath": "fecha_registro", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "pagos_inversores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "email_inversor", "order": "ASCENDING" },
+        { "fieldPath": "fecha_registro", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "remisiones_dinero",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "email_cobrador", "order": "ASCENDING" },
+        { "fieldPath": "fecha_registro", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "creditos",
       "queryScope": "COLLECTION",
       "fields": [
