@@ -2019,3 +2019,49 @@ E. Invariantes
 1. NAMING LOCK intacto; ledger append-only intacto; firestore.rules/indexes sin cambios.
 2. §1–§34.36 byte-idénticas; §34.37 aditiva conforme al precedente §25.A.
 3. Sin bump de versión en código (solo documental).
+
+34.38 Cierre QWEN-TKT-052 / WEB-CREDITOS-INFORMES-DASHBOARD-001 (2026-12-20)
+Estado: IMPLEMENTADO LOCALMENTE; purga D6 y UAT en beta pendientes de aprobación/ejecución del Director.
+Versión: se mantiene v8.9.22 sin bump (precedente §34.13/§34.18/§34.19).
+Inserción: aditiva al final del documento; §1–§34.37 permanecen byte-idénticas.
+Rama: feature/web-creditos-informes-dashboard-001 (commits c18098e baseline 001 + 291227f dashboard). Sin push/PR aún.
+
+A. Objeto y decisión
+1. Convertir /admin/creditos/informes en dashboard self-service sobre las 6 colecciones del módulo de créditos, extendiendo el motor certificado 001 (QWEN-TKT-050) sin reescribirlo ni duplicar Regla A/B.
+2. Decisiones ratificadas por el Director: D4-A exceljs server-only; D5-A rango de fecha_registro obligatorio (default mes corriente, máx. 92 días inclusivos, corte = fin del día hasta); D6-A purga previa al seed UAT con export write-once + SHA-256; D7 catálogo de 12 dimensiones, 10 medidas, 8 columnas de detalle y 6 filtros.
+
+B. Cambios físicos
+1. motor.ts: catálogo D7, validación acotada (1–3 dimensiones, rango <=92 días, C3: dimensiones tipo_transaccion/metodo_pago bloquean medidas de grano contrato), hechos multi-grano (contrato, pago, giro, remisión), doble eje periodo_cobro/periodo_transaccion, detalle agrupado con subtotales y total general. restante_semana = max(0, valor_cuota − pagos de la semana COT del corte) solo renting.
+2. fechas.ts: semanaCOT y mesCorrienteCOT (default acotado a hoy para no proyectar mora futura).
+3. alcance.ts: FUENTE_MEDIDA (C4), medidasPermitidas/NoPermitidas y campoScopeDe fail-closed; remisiones_dinero se acota por email_cobrador (no email_usuario).
+4. actions.ts: generarDashboard y exportarXlsx; lectores de las 6 colecciones del perímetro (pagos por lotes in de 30, clientes por lotes de 100, giros/remisiones por rango); presupuesto de lecturas en la respuesta; cero escrituras. Presupuesto (500 contratos, 92 días): consultas = 2 auth + 1 créditos + ceil(500/30)=17 pagos + 1 giros + 1 remisiones + ceil(500/100)=5 clientes = 27; documentos = 500 créditos + P pagos históricos anteriores al corte + G giros + R remisiones + 500 clientes.
+5. xlsx.ts (nuevo): exceljs importado dinámicamente dentro de la Server Action; hojas Resumen y Detalle con encabezados, subtotales de sección y total general estilizados (negrita/fondo/bordes), formatos es-CO, anchos y panel congelado; sin macros ni fórmulas de usuario.
+6. csv.ts: CSV agregado generalizado (lista de medidas monetarias) y CSV de detalle agrupado con subtotales + total general; enmascararCliente (solo últimos 4 de cédula/celular).
+7. page.tsx: dashboard con rango obligatorio, filtros cerrados, bloqueo de email para scopes propios, visibilidad de medidas por permiso de fuente, tabla resumen con total, detalle agrupado con subtotales, descargas XLSX/CSV; cero Firestore cliente.
+8. firestore.indexes.json + deploy aditivo: pagos_inversores[email_inversor,fecha_registro] y remisiones_dinero[email_cobrador,fecha_registro]; ambos READY y consultas compuestas validadas contra Firestore.
+9. package.json/package-lock.json: exceljs 4.4.0 (única dependencia nueva, server-only).
+
+C. Gates ejecutados
+1. npx tsc --noEmit EXIT 0; npm run lint EXIT 0; npm run test:ci EXIT 0 (444 unit + 86 render); npm run build EXIT 0 (35 páginas, ○ /admin/creditos/informes); git diff --check EXIT 0.
+2. Oráculo 001: DELTA=0 EXPECT=0 · RECONCILIACIÓN ±0 OK (8/8 casos).
+3. exceljs: el comando del ticket imprime "exceljs OK undefined" (el módulo CJS no exporta version); versión real require('exceljs/package.json').version = 4.4.0.
+4. Bundle: 0 coincidencias de "exceljs" en .next/static; presente solo en chunks de servidor de la ruta.
+5. Índices: repo 35 / GCP 35, faltan 0, sobran 0; 5 fieldOverrides preexistentes intactos.
+6. Superficie: solo archivos permitidos; ningún archivo prohibido modificado.
+7. Coherence Score: 0.98 (autoevaluado por autopsia de diff).
+
+D. Pendiente del Director
+1. D6: export write-once en /private/var/folders/.../opencode/purga-uat-052/export-2026-12-20T17-57-46-825Z.json (chmod 0444), SHA-256 899b205f8c1b59de1376f46add953fe5e08a25df88eee26245c45a0ac869e649. Dry-run: 3 contratos y 1 cliente existentes, 0 pagos ligados, 0 pagos huérfanos en la colección, 5 referencias de ledger que NO se borran. Falta aprobación del hash y ejecución del borrado.
+2. UAT en beta: seed por UI, sesiones admin/cobrador/inversor, apertura del XLSX en Excel/Sheets, Lighthouse/Chrome Issues. No ejecutable sin navegador autenticado.
+3. Push, PR único a beta, CI/Hosting y promoción posterior.
+
+E. Observaciones
+1. OBS-INFORMES-D6-LISTA-001: el cliente QSapcKL57WljakPH2JZ de la lista D6 no existe en Firestore; no se inventa ni se crea.
+2. OBS-INFORMES-RESTANTE-SEMANA-001: definición implementada de restante_semana (cuota semanal pendiente) y de la columna saldo (= saldo en mora de Regla B, al no existir saldo total almacenado); sujetas a validación del Director en UAT.
+3. OBS-CREDITOS-MORA-FECHA-REGISTRO-001 y OBS-CREDITOS-DATE-ONLY-UTC-001 siguen vigentes (heredadas de 001; fuera de alcance).
+4. OBS-BETA-NO-ES-PROYECTO-SEPARADO-001: los índices se desplegaron en tiendalasmotos porque beta es un hosting site del mismo proyecto.
+
+F. Invariantes
+1. creditos-calc.ts, src/types/creditos.ts, acciones y page de contratos, [id]/**, auditoría/**, bot-tiendalasmotos/** y firestore.rules intactos.
+2. Cero escrituras, cero lecturas Firestore en cliente, sin fieldOverrides, Faraday Cage intacto.
+3. §1–§34.37 byte-idénticas; §34.38 aditiva conforme al precedente §25.A.

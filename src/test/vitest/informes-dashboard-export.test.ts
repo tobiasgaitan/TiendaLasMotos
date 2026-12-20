@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { Workbook } from 'exceljs';
 import {
     BOM_CSV,
+    construirCsvAgregado,
     construirCsvDetalleDashboard,
 } from '@/app/admin/creditos/informes/csv';
+import { MEDIDAS_MONETARIAS_DASHBOARD } from '@/app/admin/creditos/informes/motor';
 import { construirXlsxDashboard } from '@/app/admin/creditos/informes/xlsx';
 import type {
     DashboardXlsxInput,
@@ -57,6 +59,24 @@ describe('informes · exportaciones del dashboard', () => {
         );
         expect(csv).toContain('subtotal;2026-01;;;;;1.000,00;;;500,00');
         expect(csv).toContain('total;TOTAL GENERAL;;;;;1.000,00;;;500,00');
+    });
+
+    it('CSV resumen del dashboard: moneda es-CO y fila TOTAL', () => {
+        const csv = construirCsvAgregado(
+            ['periodo_cobro'],
+            ['contratos', 'recaudo'],
+            [
+                {
+                    valores: { periodo_cobro: '2026-01' },
+                    medidas: { contratos: 2, recaudo: 1500 },
+                },
+            ],
+            { contratos: 2, recaudo: 1500 },
+            MEDIDAS_MONETARIAS_DASHBOARD
+        );
+        expect(csv).toContain('periodo_cobro;contratos;recaudo');
+        expect(csv).toContain('2026-01;2;1.500,00');
+        expect(csv).toContain('TOTAL;2;1.500,00');
     });
 
     it('XLSX: abre, tiene hojas Resumen/Detalle y estilos en subtotal y total', async () => {
