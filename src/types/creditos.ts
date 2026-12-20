@@ -63,6 +63,10 @@ export interface CreditoVehiculo {
     modelo?: string;
     anio?: number;
     color?: string;
+    // Extensiones SOLO aditivas/opcionales (NAMING LOCK): datos de la moto.
+    chasis?: string;
+    numeracion_motor?: string;
+    fecha_entrega?: Timestamp;
 }
 
 export interface CreditoCondiciones {
@@ -70,6 +74,9 @@ export interface CreditoCondiciones {
     valor_cuota: number;
     excluir_domingos: boolean;
     modalidad_credito: ModalidadCredito;
+    // Extensiones SOLO aditivas/opcionales (NAMING LOCK): ventana de cobro.
+    fecha_inicio_cobro?: Timestamp;
+    fecha_fin_cobro?: Timestamp;
 }
 
 export interface CreditoAsignaciones {
