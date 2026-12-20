@@ -4,6 +4,8 @@ import {
     resolverAlcance,
 } from '@/app/admin/creditos/informes/alcance';
 import { DEFAULT_MATRIZ, type PermisoColeccion, type ColeccionPermiso } from '@/types/roles';
+import { MEDIDAS_DASHBOARD } from '@/app/admin/creditos/informes/motor';
+import { campoScopeDe, medidasNoPermitidas, medidasPermitidas } from '@/app/admin/creditos/informes/alcance';
 
 type Permisos = Partial<Record<ColeccionPermiso, PermisoColeccion>>;
 
@@ -79,5 +81,43 @@ describe('informes · alcance por rol', () => {
         expect(creditoEnAlcance(alcance, { email_usuario: 'otro@x.co' })).toBe(false);
         expect(creditoEnAlcance(alcance, undefined)).toBe(false);
         expect(creditoEnAlcance({ tipo: 'global' }, undefined)).toBe(true);
+    });
+});
+
+describe('informes · dashboard · C4 y mapeo de scope', () => {
+    it('medidas visibles según permiso de la colección fuente', () => {
+        const todas = medidasPermitidas(DEFAULT_MATRIZ.admin);
+        expect(todas).toEqual([...MEDIDAS_DASHBOARD]);
+
+        const cobrador = medidasPermitidas(DEFAULT_MATRIZ.cobrador);
+        expect(cobrador).not.toContain('giros_inversor');
+        expect(cobrador).toContain('remisiones');
+        expect(cobrador).toContain('recaudo');
+
+        const inversor = medidasPermitidas(DEFAULT_MATRIZ.inversor);
+        expect(inversor).toContain('giros_inversor');
+        expect(inversor).not.toContain('remisiones');
+
+        expect(medidasPermitidas(DEFAULT_MATRIZ.asesor)).toEqual([]);
+    });
+
+    it('rechaza medidas sin permiso de fuente', () => {
+        expect(medidasNoPermitidas(DEFAULT_MATRIZ.cobrador, ['giros_inversor'])).toEqual([
+            'giros_inversor',
+        ]);
+        expect(medidasNoPermitidas(DEFAULT_MATRIZ.admin, ['giros_inversor', 'remisiones'])).toEqual(
+            []
+        );
+    });
+
+    it('mapea el campo real de cada colección (D7) y falla cerrado', () => {
+        const cobrador = { tipo: 'propio', campo: 'email_usuario', email: 'c@x.co' } as const;
+        const inversor = { tipo: 'propio', campo: 'email_inversor', email: 'i@x.co' } as const;
+        expect(campoScopeDe('remisiones_dinero', cobrador)).toBe('email_cobrador');
+        expect(campoScopeDe('pagos_inversores', inversor)).toBe('email_inversor');
+        expect(campoScopeDe('clientes_credito', cobrador)).toBe('id_cliente');
+        expect(campoScopeDe('creditos', { tipo: 'global' })).toBeNull();
+        expect(() => campoScopeDe('remisiones_dinero', inversor)).toThrow(/fail-closed/);
+        expect(() => campoScopeDe('pagos_inversores', cobrador)).toThrow(/fail-closed/);
     });
 });

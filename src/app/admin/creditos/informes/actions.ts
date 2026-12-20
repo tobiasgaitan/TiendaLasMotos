@@ -21,25 +21,46 @@ import { requireActor, validarActor } from '@/lib/actions/actor';
 import { cargarPermisosRol, resolverRolActor } from '@/lib/auth/require-permiso';
 import type { CreditoCondiciones, CreditoVehiculo } from '@/types/creditos';
 import {
+    DIMENSIONES_DASHBOARD,
     DIMENSIONES_INFORME,
+    MAX_DIMENSIONES_DASHBOARD,
+    MEDIDAS_DASHBOARD,
     MEDIDAS_INFORME,
     ErrorInforme,
+    construirDashboard,
     construirDetalle,
     construirInforme,
+    validarConsultaDashboard,
+    type ConsultaDashboard,
     type ConsultaInforme,
     type CreditoInforme,
+    type GiroInforme,
+    type GrupoDashboard,
+    type MedidaDashboard,
     type PagoInforme,
+    type RemisionInforme,
 } from './motor';
-import { creditoEnAlcance, resolverAlcance, type AlcanceInforme } from './alcance';
-import { finExclusivoDiaCOT } from './fechas';
+import {
+    campoScopeDe,
+    creditoEnAlcance,
+    medidasNoPermitidas,
+    resolverAlcance,
+    type AlcanceInforme,
+} from './alcance';
+import { finExclusivoDiaCOT, inicioDiaCOT } from './fechas';
 import {
     construirCsvDetalle,
+    enmascararCliente,
+    formatearFechaCO,
     type ClientePiiInforme,
 } from './csv';
 import type {
+    DashboardActionResult,
     DetalleCsvResult,
     InformeActionResult,
     PresupuestoLecturas,
+    SeccionDetalleSalida,
+    XlsxResult,
 } from './contrato';
 
 // ==========================================
@@ -242,6 +263,10 @@ async function leerCreditosConPagos(
             const lista = pagosPorCredito.get(idCredito) ?? [];
             lista.push({
                 id: doc.id,
+                id_credito: idCredito,
+                tipo_transaccion:
+                    typeof p.tipo_transaccion === 'string' ? p.tipo_transaccion : undefined,
+                metodo_pago: typeof p.metodo_pago === 'string' ? p.metodo_pago : undefined,
                 valor_pagado_cliente: valor,
                 valor_comision: comision,
                 valor_neto_empresa: neto,
@@ -383,6 +408,343 @@ export async function exportarDetalleCreditosCsv(
         };
     } catch (error) {
         console.error('[informes] exportarDetalleCreditosCsv falló:', error);
+        return { success: false, message: mensajeError(error) };
+    }
+}
+
+// ==========================================
+// 5. Dashboard self-service (052)
+// ==========================================
+
+/**
+ * Presupuesto del dashboard:
+ *   consultas = 2 (auth) + 1 (créditos) + ceil(C/30) (pagos)
+ *               + 1 si giros_inversor + 1 si remisiones
+ *               + ceil(K/100) si hay detalle (clientes).
+ *   documentos = C (créditos del alcance) + P (pagos < corte, P_hist para mora)
+ *               + G (pagos_inversores en rango) + R (remisiones en rango)
+ *               + K (clientes del detalle, máx. 500).
+ * El rango obligatorio (<= 92 días) acota G, R y el recaudo visible; la mora
+ * conserva el histórico de pagos anterior al corte (D5-A).
+ */
+
+const emailOpcional = z
+    .string()
+    .max(200)
+    .optional()
+    .transform((v) => {
+        const t = (v ?? '').trim().toLowerCase();
+        return t ? t : undefined;
+    });
+
+const dashboardSchema = z.object({
+    fecha_registro_desde: diaSchema,
+    fecha_registro_hasta: diaSchema,
+    fecha_inicio_desde: diaOpcional,
+    fecha_inicio_hasta: diaOpcional,
+    modalidad: z.enum(['renting', 'credito', 'contado']).optional(),
+    tipo_transaccion: z.enum(['pago_cuota', 'multa', 'nota_credito']).optional(),
+    email_usuario: emailOpcional,
+    email_inversor: emailOpcional,
+    dimensiones: z
+        .array(z.enum(DIMENSIONES_DASHBOARD))
+        .min(1)
+        .max(MAX_DIMENSIONES_DASHBOARD),
+    medidas: z.array(z.enum(MEDIDAS_DASHBOARD)).min(1),
+});
+
+type Permisos = Parameters<typeof resolverAlcance>[1];
+
+interface AutorizacionDashboard {
+    alcance: AlcanceInforme;
+    rol: string;
+    permisos: Permisos;
+}
+
+async function autorizarDashboard(actor: unknown): Promise<AutorizacionDashboard> {
+    const actorValido = validarActor(actor);
+    if (!actorValido) throw new ErrorInforme('No autorizado. Sesión inválida.');
+    const me = await requireActor(actorValido.idToken);
+    const email = (me.email ?? '').toLowerCase().trim();
+    const { rol } = await resolverRolActor(email);
+    const { permisos } = await cargarPermisosRol(rol);
+    const resultado = resolverAlcance(rol, permisos, email);
+    if (!resultado.ok) throw new ErrorInforme(resultado.motivo);
+    return { alcance: resultado.alcance, rol: resultado.rol, permisos };
+}
+
+/** Un scope propio solo puede consultar su propio email (fail-closed). */
+function aplicarScopeEmail(
+    consulta: ConsultaDashboard,
+    alcance: AlcanceInforme
+): ConsultaDashboard {
+    if (alcance.tipo === 'global') return consulta;
+    const solicitado = consulta[alcance.campo];
+    if (solicitado && solicitado !== alcance.email) {
+        throw new ErrorInforme('No puedes consultar informes de otro usuario.');
+    }
+    return { ...consulta, [alcance.campo]: alcance.email };
+}
+
+function validarMedidasPermitidas(
+    permisos: Permisos,
+    medidas: readonly MedidaDashboard[]
+): void {
+    const noPermitidas = medidasNoPermitidas(permisos, medidas);
+    if (noPermitidas.length > 0) {
+        throw new ErrorInforme(
+            `Tu rol no tiene acceso a las medidas: ${noPermitidas.join(', ')}.`
+        );
+    }
+}
+
+interface LecturaFuente<T> {
+    documentos: T[];
+    leidos: number;
+}
+
+async function leerGirosDashboard(
+    alcance: AlcanceInforme,
+    consulta: ConsultaDashboard
+): Promise<LecturaFuente<GiroInforme>> {
+    try {
+        campoScopeDe('pagos_inversores', alcance);
+    } catch {
+        throw new ErrorInforme('Tu rol no puede consultar giros de inversores.');
+    }
+    const db = getDb();
+    let query = db
+        .collection('pagos_inversores')
+        .where('fecha_registro', '>=', inicioDiaCOT(consulta.fecha_registro_desde))
+        .where('fecha_registro', '<', finExclusivoDiaCOT(consulta.fecha_registro_hasta));
+    if (consulta.email_inversor) {
+        query = query.where('email_inversor', '==', consulta.email_inversor);
+    }
+    const snap = await query.get();
+    const documentos: GiroInforme[] = [];
+    for (const doc of snap.docs) {
+        const d = doc.data() as Record<string, unknown>;
+        const fecha = aFecha(d.fecha_registro);
+        if (!fecha) throw new ErrorInforme(`El giro ${doc.id} no tiene fecha_registro válida.`);
+        const monto = d.monto;
+        if (typeof monto !== 'number' || !Number.isFinite(monto)) {
+            throw new ErrorInforme(`El giro ${doc.id} tiene monto inválido.`);
+        }
+        documentos.push({
+            id: doc.id,
+            id_credito: texto(d.id_credito),
+            email_inversor: texto(d.email_inversor),
+            metodo_pago: texto(d.metodo_pago),
+            monto,
+            fecha_registro: fecha,
+            activo: d.activo !== false,
+        });
+    }
+    return { documentos, leidos: snap.size };
+}
+
+async function leerRemisionesDashboard(
+    alcance: AlcanceInforme,
+    consulta: ConsultaDashboard
+): Promise<LecturaFuente<RemisionInforme>> {
+    try {
+        campoScopeDe('remisiones_dinero', alcance);
+    } catch {
+        throw new ErrorInforme('Tu rol no puede consultar remisiones de dinero.');
+    }
+    const db = getDb();
+    let query = db
+        .collection('remisiones_dinero')
+        .where('fecha_registro', '>=', inicioDiaCOT(consulta.fecha_registro_desde))
+        .where('fecha_registro', '<', finExclusivoDiaCOT(consulta.fecha_registro_hasta));
+    if (consulta.email_usuario) {
+        query = query.where('email_cobrador', '==', consulta.email_usuario);
+    }
+    const snap = await query.get();
+    const documentos: RemisionInforme[] = [];
+    for (const doc of snap.docs) {
+        const d = doc.data() as Record<string, unknown>;
+        const fecha = aFecha(d.fecha_registro);
+        if (!fecha) {
+            throw new ErrorInforme(`La remisión ${doc.id} no tiene fecha_registro válida.`);
+        }
+        const monto = d.monto;
+        if (typeof monto !== 'number' || !Number.isFinite(monto)) {
+            throw new ErrorInforme(`La remisión ${doc.id} tiene monto inválido.`);
+        }
+        documentos.push({
+            id: doc.id,
+            email_cobrador: texto(d.email_cobrador),
+            monto,
+            fecha_registro: fecha,
+            estado: texto(d.estado),
+            activo: d.activo !== false,
+        });
+    }
+    return { documentos, leidos: snap.size };
+}
+
+interface DashboardPreparado {
+    consulta: ConsultaDashboard;
+    grupos: GrupoDashboard[];
+    totales: Record<string, number>;
+    meta: Extract<DashboardActionResult, { success: true }>['meta'];
+    detalle: SeccionDetalleSalida[];
+    totalGeneralDetalle: { valor_cuota: number; saldo: number; filas: number };
+    presupuesto: PresupuestoLecturas;
+}
+
+async function ejecutarDashboard(
+    input: unknown,
+    actor: unknown
+): Promise<DashboardPreparado> {
+    const parsed = dashboardSchema.safeParse(input);
+    if (!parsed.success) throw new ErrorInforme('Parámetros del dashboard inválidos.');
+    const { alcance, permisos } = await autorizarDashboard(actor);
+    const acotada = aplicarScopeEmail(parsed.data as ConsultaDashboard, alcance);
+    validarMedidasPermitidas(permisos, acotada.medidas);
+    validarConsultaDashboard(acotada);
+
+    const { creditos, presupuesto } = await leerCreditosConPagos(
+        alcance,
+        acotada.fecha_registro_hasta
+    );
+    let consultas = presupuesto.consultas;
+
+    let giros: GiroInforme[] = [];
+    let remisiones: RemisionInforme[] = [];
+    let leidosGiros = 0;
+    let leidosRemisiones = 0;
+
+    if (acotada.medidas.includes('giros_inversor')) {
+        const lectura = await leerGirosDashboard(alcance, acotada);
+        giros = lectura.documentos;
+        leidosGiros = lectura.leidos;
+        consultas += 1;
+    }
+    if (acotada.medidas.includes('remisiones')) {
+        const lectura = await leerRemisionesDashboard(alcance, acotada);
+        remisiones = lectura.documentos;
+        leidosRemisiones = lectura.leidos;
+        consultas += 1;
+    }
+
+    const resultado = construirDashboard({ creditos, giros, remisiones }, acotada);
+
+    const idsClientes = [
+        ...new Set(resultado.detalle.flatMap((s) => s.filas.map((f) => f.idCliente))),
+    ].filter(Boolean);
+    const { clientes, leidos } = await leerClientes(idsClientes);
+    if (idsClientes.length > 0) consultas += Math.ceil(idsClientes.length / 100);
+
+    const detalle: SeccionDetalleSalida[] = resultado.detalle.map((seccion) => ({
+        valores: seccion.valores,
+        filas: seccion.filas.map((fila) => ({
+            creditoId: fila.creditoId,
+            numeroCredito: fila.numeroCredito,
+            placa: fila.placa,
+            clienteEnmascarado: enmascararCliente(clientes.get(fila.idCliente)),
+            modalidad: fila.modalidad,
+            valorCuota: fila.valorCuota,
+            fechaEntrega: formatearFechaCO(fila.fechaEntrega),
+            ultimaTransaccion: formatearFechaCO(fila.ultimaTransaccion),
+            saldo: fila.saldo,
+        })),
+        subtotales: seccion.subtotales,
+    }));
+
+    return {
+        consulta: acotada,
+        grupos: resultado.grupos,
+        totales: resultado.totales,
+        meta: resultado.meta,
+        detalle,
+        totalGeneralDetalle: resultado.totalGeneralDetalle,
+        presupuesto: {
+            consultas,
+            creditos: presupuesto.creditos,
+            pagos: presupuesto.pagos,
+            clientes: leidos,
+            giros: leidosGiros,
+            remisiones: leidosRemisiones,
+        },
+    };
+}
+
+function describirFiltros(consulta: ConsultaDashboard): string[] {
+    const filtros = [
+        `Rango de pagos: ${consulta.fecha_registro_desde} → ${consulta.fecha_registro_hasta}`,
+    ];
+    if (consulta.fecha_inicio_desde || consulta.fecha_inicio_hasta) {
+        filtros.push(
+            `Inicio de cobro: ${consulta.fecha_inicio_desde ?? '—'} → ${consulta.fecha_inicio_hasta ?? '—'}`
+        );
+    }
+    if (consulta.modalidad) filtros.push(`Modalidad: ${consulta.modalidad}`);
+    if (consulta.tipo_transaccion) filtros.push(`Tipo transacción: ${consulta.tipo_transaccion}`);
+    if (consulta.email_usuario) filtros.push(`Usuario: ${consulta.email_usuario}`);
+    if (consulta.email_inversor) filtros.push(`Inversor: ${consulta.email_inversor}`);
+    return filtros;
+}
+
+export async function generarDashboard(
+    input: unknown,
+    actor: unknown
+): Promise<DashboardActionResult> {
+    try {
+        const p = await ejecutarDashboard(input, actor);
+        return {
+            success: true,
+            dimensiones: p.consulta.dimensiones,
+            medidas: p.consulta.medidas,
+            grupos: p.grupos,
+            totales: p.totales,
+            meta: p.meta,
+            presupuesto: p.presupuesto,
+            detalle: p.detalle,
+            totalGeneralDetalle: p.totalGeneralDetalle,
+        };
+    } catch (error) {
+        console.error('[informes] generarDashboard falló:', error);
+        return { success: false, message: mensajeError(error) };
+    }
+}
+
+export async function exportarXlsx(
+    input: unknown,
+    actor: unknown
+): Promise<XlsxResult> {
+    try {
+        const p = await ejecutarDashboard(input, actor);
+        // exceljs se importa dinámicamente dentro de la Server Action: nunca
+        // llega al bundle cliente.
+        const { construirXlsxDashboard } = await import('./xlsx');
+        const contenido = await construirXlsxDashboard({
+            rango: {
+                desde: p.consulta.fecha_registro_desde,
+                hasta: p.consulta.fecha_registro_hasta,
+            },
+            filtros: describirFiltros(p.consulta),
+            dimensiones: p.consulta.dimensiones,
+            medidas: p.consulta.medidas,
+            grupos: p.grupos,
+            totales: p.totales,
+            detalle: p.detalle,
+            totalGeneralDetalle: p.totalGeneralDetalle,
+            generadoEn: new Intl.DateTimeFormat('es-CO', {
+                timeZone: 'America/Bogota',
+                dateStyle: 'short',
+                timeStyle: 'short',
+            }).format(new Date()),
+        });
+        return {
+            success: true,
+            nombreArchivo: `informe-creditos-${p.consulta.fecha_registro_desde}_${p.consulta.fecha_registro_hasta}.xlsx`,
+            contenidoBase64: contenido.toString('base64'),
+            presupuesto: p.presupuesto,
+        };
+    } catch (error) {
+        console.error('[informes] exportarXlsx falló:', error);
         return { success: false, message: mensajeError(error) };
     }
 }

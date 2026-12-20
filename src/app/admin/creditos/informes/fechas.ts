@@ -126,3 +126,32 @@ export function aFechaLocalCalendario(fecha: Date): Date {
     const p = partesFechaCOT(fecha);
     return new Date(p.year, p.month - 1, p.day, 12, 0, 0, 0);
 }
+
+/**
+ * Semana calendario COT (lunes 00:00 COT → lunes siguiente 00:00 COT)
+ * que contiene el día indicado. Para la medida `restante_semana`.
+ */
+export function semanaCOT(dia: string): { inicio: Date; finExclusivo: Date } {
+    const p = parseDiaCOT(dia);
+    const calendario = Date.UTC(p.year, p.month - 1, p.day);
+    const diaSemana = new Date(calendario).getUTCDay(); // 0 = domingo
+    const desdeLunes = (diaSemana + 6) % 7;
+    const lunes = new Date(calendario - desdeLunes * 86_400_000);
+    const diaLunes = `${lunes.getUTCFullYear()}-${dosDigitos(lunes.getUTCMonth() + 1)}-${dosDigitos(
+        lunes.getUTCDate()
+    )}`;
+    const inicio = inicioDiaCOT(diaLunes);
+    return { inicio, finExclusivo: new Date(inicio.getTime() + 7 * 86_400_000) };
+}
+
+/**
+ * Mes corriente COT acotado a hoy: primer día del mes → hoy (inclusive).
+ * Evita que el corte por defecto proyecte mora a días futuros.
+ */
+export function mesCorrienteCOT(ahora: Date = new Date()): { desde: string; hasta: string } {
+    const p = partesFechaCOT(ahora);
+    return {
+        desde: `${p.year}-${dosDigitos(p.month)}-01`,
+        hasta: `${p.year}-${dosDigitos(p.month)}-${dosDigitos(p.day)}`,
+    };
+}

@@ -10,8 +10,9 @@
  * Módulo puro: sin SDK, sin I/O.
  */
 
-import type { FilaDetalleInforme, GrupoInforme, DimensionInforme, MedidaInforme } from './motor';
+import type { FilaDetalleInforme } from './motor';
 import { MEDIDAS_MONETARIAS } from './motor';
+import type { SeccionDetalleSalida, TotalesDetalle } from './contrato';
 import { partesFechaCOT } from './fechas';
 
 export const DELIMITADOR_CSV = ';';
@@ -119,16 +120,30 @@ export interface ClientePiiInforme {
     direccion?: string;
 }
 
+/** Identificador de cliente para tabla/XLSX/CSV: nunca expone el documento crudo. */
+export function enmascararCliente(cliente?: ClientePiiInforme): string {
+    if (cliente?.cedula) return `CC ${enmascararDocumento(cliente.cedula)}`;
+    if (cliente?.celular) return `TEL ${enmascararDocumento(cliente.celular)}`;
+    return '';
+}
+
 // ==========================================
 // CSV agregado (dimensiones × medidas)
 // ==========================================
 
+export interface GrupoCsv {
+    valores: Record<string, string>;
+    medidas: Record<string, number>;
+}
+
 export function construirCsvAgregado(
-    dimensiones: readonly DimensionInforme[],
-    medidas: readonly MedidaInforme[],
-    grupos: readonly GrupoInforme[],
-    totales: Record<string, number>
+    dimensiones: readonly string[],
+    medidas: readonly string[],
+    grupos: readonly GrupoCsv[],
+    totales: Record<string, number>,
+    medidasMonetarias: readonly string[] = MEDIDAS_MONETARIAS
 ): string {
+    const esMonetaria = (medida: string) => medidasMonetarias.some((m) => m === medida);
     const encabezado: CeldaCsv[] = [...dimensiones, ...medidas];
     const filas: CeldaCsv[][] = [encabezado];
 
@@ -137,7 +152,7 @@ export function construirCsvAgregado(
         for (const dimension of dimensiones) fila.push(grupo.valores[dimension]);
         for (const medida of medidas) {
             fila.push(
-                MEDIDAS_MONETARIAS.includes(medida)
+                esMonetaria(medida)
                     ? formatearMonedaCO(grupo.medidas[medida])
                     : grupo.medidas[medida]
             );
@@ -150,9 +165,7 @@ export function construirCsvAgregado(
     );
     for (const medida of medidas) {
         filaTotales.push(
-            MEDIDAS_MONETARIAS.includes(medida)
-                ? formatearMonedaCO(totales[medida])
-                : totales[medida]
+            esMonetaria(medida) ? formatearMonedaCO(totales[medida]) : totales[medida]
         );
     }
     filas.push(filaTotales);
@@ -206,5 +219,75 @@ export function construirCsvDetalle(
             cliente?.direccion ? DIRECCION_ENMASCARADA : '',
         ]);
     }
+    return construirCsv(filas);
+}
+
+// ==========================================
+// CSV detalle agrupado del dashboard (subtotales + total)
+// ==========================================
+
+export const ENCABEZADO_DETALLE_DASHBOARD: readonly string[] = [
+    'tipo_fila',
+    'grupo',
+    'numero_credito',
+    'placa',
+    'cliente_enmascarado',
+    'modalidad',
+    'valor_cuota',
+    'fecha_entrega',
+    'ultima_transaccion',
+    'saldo',
+];
+
+/**
+ * Detalle agrupado: una fila por crédito, más `SUBTOTAL` por sección y
+ * `TOTAL GENERAL`. Recibe filas ya enmascaradas en el servidor.
+ */
+export function construirCsvDetalleDashboard(
+    secciones: readonly SeccionDetalleSalida[],
+    totalGeneral: TotalesDetalle
+): string {
+    const filas: CeldaCsv[][] = [[...ENCABEZADO_DETALLE_DASHBOARD]];
+    for (const seccion of secciones) {
+        const grupo = Object.values(seccion.valores).join(' · ');
+        for (const fila of seccion.filas) {
+            filas.push([
+                'detalle',
+                grupo,
+                fila.numeroCredito,
+                fila.placa,
+                fila.clienteEnmascarado,
+                fila.modalidad,
+                formatearMonedaCO(fila.valorCuota),
+                fila.fechaEntrega,
+                fila.ultimaTransaccion,
+                formatearMonedaCO(fila.saldo),
+            ]);
+        }
+        filas.push([
+            'subtotal',
+            grupo,
+            '',
+            '',
+            '',
+            '',
+            formatearMonedaCO(seccion.subtotales.valor_cuota),
+            '',
+            '',
+            formatearMonedaCO(seccion.subtotales.saldo),
+        ]);
+    }
+    filas.push([
+        'total',
+        'TOTAL GENERAL',
+        '',
+        '',
+        '',
+        '',
+        formatearMonedaCO(totalGeneral.valor_cuota),
+        '',
+        '',
+        formatearMonedaCO(totalGeneral.saldo),
+    ]);
     return construirCsv(filas);
 }

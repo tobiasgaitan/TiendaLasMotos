@@ -18,6 +18,7 @@ import {
     type PermisoColeccion,
     type Rol,
 } from '@/types/roles';
+import { MEDIDAS_DASHBOARD, type MedidaDashboard } from './motor';
 
 export type CampoAlcance = 'email_usuario' | 'email_inversor';
 
@@ -90,4 +91,73 @@ export function creditoEnAlcance(
 ): boolean {
     if (alcance.tipo === 'global') return true;
     return canonizarEmail(asignaciones?.[alcance.campo]) === alcance.email;
+}
+
+// ==========================================
+// Fuente de cada medida (C4) y campo de scope por colección (D7)
+// ==========================================
+
+type Permisos = Partial<Record<ColeccionPermiso, PermisoColeccion>>;
+
+/** Colección de origen de cada medida: sin `read` no se ofrece ni se acepta. */
+export const FUENTE_MEDIDA: Record<MedidaDashboard, ColeccionPermiso> = {
+    contratos: 'creditos',
+    exigible: 'creditos',
+    saldo_mora: 'creditos',
+    dias_cobrables: 'creditos',
+    restante_semana: 'creditos',
+    recaudo: 'pagos_y_multas',
+    comision: 'pagos_y_multas',
+    neto_empresa: 'pagos_y_multas',
+    giros_inversor: 'pagos_inversores',
+    remisiones: 'remisiones_dinero',
+};
+
+export function medidasPermitidas(permisos: Permisos | null | undefined): MedidaDashboard[] {
+    return MEDIDAS_DASHBOARD.filter((medida) => puede(permisos, FUENTE_MEDIDA[medida], 'read'));
+}
+
+export function medidasNoPermitidas(
+    permisos: Permisos | null | undefined,
+    medidas: readonly MedidaDashboard[]
+): MedidaDashboard[] {
+    return medidas.filter((medida) => !puede(permisos, FUENTE_MEDIDA[medida], 'read'));
+}
+
+export type CampoScopeColeccion =
+    | 'email_usuario'
+    | 'email_inversor'
+    | 'email_cobrador'
+    | 'id_cliente';
+
+/**
+ * Campo de propiedad que acota una colección para el alcance propio.
+ * `null` = sin restricción (alcance global).
+ * Lanza si no hay mapeo seguro (fail-closed).
+ */
+export function campoScopeDe(
+    coleccion: ColeccionPermiso,
+    alcance: AlcanceInforme
+): CampoScopeColeccion | null {
+    if (alcance.tipo === 'global') return null;
+    switch (coleccion) {
+        case 'creditos':
+        case 'pagos_y_multas':
+            return alcance.campo;
+        case 'pagos_inversores':
+            if (alcance.campo === 'email_inversor') return 'email_inversor';
+            break;
+        case 'remisiones_dinero':
+            // El documento usa email_cobrador, no email_usuario (D7).
+            if (alcance.campo === 'email_usuario') return 'email_cobrador';
+            break;
+        case 'clientes_credito':
+            // Solo por IDs de detalle ya acotados por créditos.
+            return 'id_cliente';
+        default:
+            break;
+    }
+    throw new Error(
+        `Sin mapeo de alcance para ${coleccion} con scope ${alcance.campo} (fail-closed).`
+    );
 }
