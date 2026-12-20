@@ -172,6 +172,14 @@
       ]
     },
     {
+      "collectionGroup": "pagos_y_multas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "id_credito", "order": "ASCENDING" },
+        { "fieldPath": "fecha_registro", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "creditos",
       "queryScope": "COLLECTION",
       "fields": [

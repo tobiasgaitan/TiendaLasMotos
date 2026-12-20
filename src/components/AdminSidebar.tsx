@@ -19,6 +19,7 @@ import {
     MapPin,
     Building2,
     CreditCard,
+    BarChart3,
     Globe,
     Bell,
     Camera,
@@ -167,7 +168,7 @@ export default function AdminSidebar() {
                         {openGroups['creditos'] ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                     </button>
 
-                    <div className={`space-y-1 pl-4 overflow-hidden transition-all duration-300 ease-in-out ${openGroups['creditos'] ? 'max-h-[22rem] opacity-100' : 'max-h-0 opacity-0'}`}>
+                    <div className={`space-y-1 pl-4 overflow-hidden transition-all duration-300 ease-in-out ${openGroups['creditos'] ? 'max-h-[26rem] opacity-100' : 'max-h-0 opacity-0'}`}>
                         {puedeVerNodo('creditos-contratos') && (
                         <Link
                             href="/admin/creditos"
@@ -202,6 +203,15 @@ export default function AdminSidebar() {
                         >
                             <span className="w-1.5 h-1.5 rounded-full bg-current opacity-50" />
                             Inversores
+                        </Link>
+                        )}
+                        {puedeVerNodo('creditos-informes') && (
+                        <Link
+                            href="/admin/creditos/informes"
+                            className={`flex items-center gap-3 p-2 text-sm rounded-lg transition-colors ${isActive('/admin/creditos/informes') ? 'bg-amber-600/10 text-amber-400 border border-amber-600/20' : 'hover:bg-slate-800 text-slate-400 hover:text-white'}`}
+                        >
+                            <span className="w-1.5 h-1.5 rounded-full bg-current opacity-50" />
+                            Informes
                         </Link>
                         )}
                         {puedeVerNodo('creditos-auditoria') && (
