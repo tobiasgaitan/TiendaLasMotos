@@ -1,5 +1,5 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.21
+**Versión Actual:** v8.9.22
 **Fecha:** 2026-12-08
 **Rama Activa:** beta
 **Última actividad:** 2026-12-08 — quick-049 `UX-ESCANEADOR-COPY-001` CERRADO end-to-end; copy dinámico por `origen` para `filtro`, `filtro-referencia`, `creacion`, `edicion`; +4 render; scanner 21 + pure 28 + actions 100 + inventory; test:ci 384 + 86 + smoke + utils; build/tsc/lint/diff EXIT 0; fix `3a6eaf0` + docs `fac81ee` + `03d61ce`; PR #75 merge `2341422`, no squash; CI beta run #279 + main run #118; PSD v8.9.21 §34.36 + ROADMAP sin bump; no schema/logic; preexisting `read-financieras.mjs` untracked.
@@ -366,3 +366,5 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 - **Coherence:** 0.98 por autopsia de diff canónico; `npm run agent-eval` no disponible (401 Unauthorized en `npm.pkg.github.com/@tobiasgaitan/agent-cli`).
 - **OBS:** `OBS-INV-ESCANEADOR-BLOB-ORFANO-001` (storage.rules sin delete), `OBS-INV-ESCANEADOR-ASESOR-FILTRO-001` (action permite asesor en filtro pero la página sigue admin-only), `OBS-INV-ESCANEADOR-LIGHTHOUSE-001` (Lighthouse autenticado pendiente).
 - **Invariantes:** `firestore.rules`, `firestore.indexes.json`, `inventario-repuestos-schemas.ts`, `crearRepuesto.ts`, `editarRepuesto.ts`, `bot-tiendalasmotos/**` y `src/lib/offline/**` intactos; NAMING LOCK y `referenciaSchema` sin cambios.
+
+- QWEN-WEB-20261220-001: Campos aditivos en formulario Nuevo contrato (chasis, motor, fechas entrega/cobro). CERTIFICADO EN BETA 2026-12-20. PR #77 mergeado a beta (18c50ce). Promoción beta→main pendiente.

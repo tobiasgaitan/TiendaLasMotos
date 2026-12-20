@@ -344,3 +344,5 @@
 - [x] **Gates:** `test:ci` EXIT 0 (345 unit, 62 render), `tsc`/`lint`/`build`/`git diff --check` EXIT 0; AST freeze y offline-isolation PASS.
 - [x] **OBS:** `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001` mitigada; `OBS-WEB-INV-052-DESCRIPCION-CASE-001` registrada.
 - [ ] **Deploy beta y UAT:** foto H11/H8 con `11039126` entre los 10 evaluados; 0 autocompletados.
+
+- [x] QWEN-WEB-20261220-001: Campos aditivos en formulario Nuevo contrato (2026-12-20)
