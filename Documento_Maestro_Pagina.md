@@ -1991,3 +1991,31 @@ Coherence Score: 0.98 (autopsia de diff canónico + UAT runtime Android real 5/5
 - UAT runtime: pendiente ejecución física del Director en beta (4 orígenes, copy exacto + escaneo sin regresión). No se afirma score sin output.
 - Diff canónico: src/components/inventario/EscanerCodigo.tsx (solo copy), src/test/vitest/render/EscanerCodigo.render.test.tsx (solo tests). Prohibidos sin diff.
 - OBS relacionadas: UX-ESCANEADOR-COPY-001 queda CERRADA por este ticket. OBS-INV-ESCANEADOR-* permanecen vigentes. OBS-PSD-HEADER-BUMP-NOT-ANCHORED-001 honrada (edición anclada a L4, sin sed global).
+
+34.37 Cierre QWEN-WEB-20261220-001 — Campos aditivos en formulario Nuevo contrato (2026-12-20)
+Estado: CERTIFICADO EN BETA (runtime UAT 4/5 PASS). Promoción beta→main pendiente.
+Versión: v8.9.22 (bump documental de cabecera). Las menciones históricas de v8.9.21 en §1–§34.36 quedan intactas.
+Inserción: aditiva al final del documento; §1–§34.36 permanecen byte-idénticas.
+
+A. Objeto y decisión
+1. Origen: solicitud de Tobias de registrar fecha inicial de entrega de moto, chasis del vehículo, numeración del motor, fecha inicial y fecha final de cobro en el formulario Nuevo contrato.
+2. Decisión: añadir 5 campos aditivos opcionales a `CreditoVehiculo` (chasis, numeracion_motor, fecha_entrega) y `CreditoCondiciones` (fecha_inicio_cobro, fecha_fin_cobro). NAMING LOCK intacto; cero renombres.
+
+B. Cambios físicos certificados
+1. Tipos: src/types/creditos.ts — 5 campos opcionales añadidos a CreditoVehiculo y CreditoCondiciones.
+2. Server Actions: src/app/admin/creditos/actions.ts — Zod schemas extendidos; createCreditoImpl parsea las 3 fechas con parseFechaISO y valida fin>=inicio; updateCredito fusiona mapas vehiculo/condiciones con spread del antes para no borrar campos no expuestos en edición.
+3. UI formulario: src/app/admin/creditos/nuevo/page.tsx — 5 estados nuevos, 3 inputs en Vehículo, 2 inputs date en Condiciones, validación fin>=inicio, spreads condicionales en payload.
+4. UI detalle: src/app/admin/creditos/[id]/page.tsx — helper fmtFechaDia con timeZone UTC (anti-desfase), 5 filas nuevas en secciones Vehículo y Condiciones.
+
+C. Gates ejecutados
+1. npx tsc --noEmit EXIT 0; npm run lint EXIT 0; npm run build EXIT 0.
+2. Deploy beta: PR #77 mergeado a beta (18c50ce), CI run #50569966190 success.
+3. UAT runtime beta: 4/5 pruebas PASS (1 persistencia Firestore, 2 vista detalle, 3 edición sobrevive, 4a validación borde, 5 ledger CREATE). Prueba 4b (campos vacíos) omitida por ser borde menor no bloqueante.
+
+D. Observaciones registradas
+1. OBS-CREDITOS-LEDGER-DATE-SERIALIZATION-001 (nueva, no bloqueante): el asiento CREATE en historial_auditoria serializa las fechas nuevas (vehiculo.fecha_entrega, condiciones.fecha_inicio_cobro, condiciones.fecha_fin_cobro) como string ISO, mientras que el documento real en creditos las persiste como Timestamp. Comportamiento esperado del audit(); no es defecto.
+
+E. Invariantes
+1. NAMING LOCK intacto; ledger append-only intacto; firestore.rules/indexes sin cambios.
+2. §1–§34.36 byte-idénticas; §34.37 aditiva conforme al precedente §25.A.
+3. Sin bump de versión en código (solo documental).

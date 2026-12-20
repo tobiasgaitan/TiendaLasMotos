@@ -38,6 +38,18 @@ function parseFechaISO(raw: unknown): Date | null {
     return isNaN(d.getTime()) ? null : d;
 }
 
+// Normaliza a Date valores ya persistidos (Timestamp de Firestore, Date o ISO).
+function toDateValue(v: unknown): Date | null {
+    if (!v) return null;
+    if (v instanceof Date) return v;
+    const t = v as { toDate?: () => Date };
+    if (typeof t.toDate === 'function') {
+        try { return t.toDate(); } catch { return null; }
+    }
+    const d = new Date(String(v));
+    return isNaN(d.getTime()) ? null : d;
+}
+
 async function getNextNumeroCredito(): Promise<string> {
     // Correlativo aditivo CRE-YYYY-XXXX en configuracion/counters (SSOT quotation.ts).
     // Prohibida colección nueva de contadores; { merge: true } no toca quotation*.
@@ -68,6 +80,9 @@ const vehiculoSchema = z.object({
     modelo: z.string().optional(),
     anio: intSchema.optional(),
     color: z.string().optional(),
+    chasis: z.string().optional(),
+    numeracion_motor: z.string().optional(),
+    fecha_entrega: z.string().optional(),
 });
 
 const condicionesSchema = z.object({
@@ -75,6 +90,8 @@ const condicionesSchema = z.object({
     valor_cuota: moneySchema,
     excluir_domingos: z.boolean(),
     modalidad_credito: z.enum(['renting', 'credito', 'contado']),
+    fecha_inicio_cobro: z.string().optional(),
+    fecha_fin_cobro: z.string().optional(),
 });
 
 const asignacionesSchema = z.object({
@@ -117,12 +134,55 @@ const createCreditoImpl = withAuthAndAudit<
         }
 
         const fechaRegistro = parseFechaISO(data.fecha_registro) ?? new Date();
+
+        // Fechas opcionales: '' = no persistir; valor no parseable = error explícito.
+        const {
+            fecha_entrega: rawFechaEntrega,
+            chasis: rawChasis,
+            numeracion_motor: rawNumeracionMotor,
+            ...vehiculoBase
+        } = data.vehiculo;
+        const fechaEntrega = parseFechaISO(rawFechaEntrega);
+        if (rawFechaEntrega && !fechaEntrega) {
+            return { success: false, message: 'La fecha de entrega del vehículo no es válida.' };
+        }
+
+        const {
+            fecha_inicio_cobro: rawInicioCobro,
+            fecha_fin_cobro: rawFinCobro,
+            ...condicionesBase
+        } = data.condiciones;
+        const fechaInicioCobro = parseFechaISO(rawInicioCobro);
+        if (rawInicioCobro && !fechaInicioCobro) {
+            return { success: false, message: 'La fecha de inicio de cobro no es válida.' };
+        }
+        const fechaFinCobro = parseFechaISO(rawFinCobro);
+        if (rawFinCobro && !fechaFinCobro) {
+            return { success: false, message: 'La fecha de fin de cobro no es válida.' };
+        }
+        if (fechaInicioCobro && fechaFinCobro && fechaFinCobro < fechaInicioCobro) {
+            return { success: false, message: 'La fecha fin de cobro no puede ser anterior a la fecha inicio de cobro.' };
+        }
+
+        // Mapas sin strings vacíos: los campos nuevos solo se escriben si tienen valor.
+        const vehiculo = {
+            ...vehiculoBase,
+            ...(rawChasis?.trim() ? { chasis: rawChasis.trim() } : {}),
+            ...(rawNumeracionMotor?.trim() ? { numeracion_motor: rawNumeracionMotor.trim() } : {}),
+            ...(fechaEntrega ? { fecha_entrega: fechaEntrega } : {}),
+        };
+        const condiciones = {
+            ...condicionesBase,
+            ...(fechaInicioCobro ? { fecha_inicio_cobro: fechaInicioCobro } : {}),
+            ...(fechaFinCobro ? { fecha_fin_cobro: fechaFinCobro } : {}),
+        };
+
         const numero_credito = await getNextNumeroCredito();
         const payload = {
             id_cliente: data.id_cliente.trim(),
             fecha_registro: fechaRegistro,
-            vehiculo: data.vehiculo,
-            condiciones: data.condiciones,
+            vehiculo,
+            condiciones,
             asignaciones: data.asignaciones,
             numero_credito,
             registrado_por: me.uid,
@@ -137,7 +197,19 @@ const createCreditoImpl = withAuthAndAudit<
             documentoId: docRef.id,
             operacion: 'CREATE',
             antes: null,
-            despues: { ...payload, fecha_registro: fechaRegistro.toISOString() },
+            despues: {
+                ...payload,
+                fecha_registro: fechaRegistro.toISOString(),
+                vehiculo: {
+                    ...vehiculo,
+                    ...(fechaEntrega ? { fecha_entrega: fechaEntrega.toISOString() } : {}),
+                },
+                condiciones: {
+                    ...condiciones,
+                    ...(fechaInicioCobro ? { fecha_inicio_cobro: fechaInicioCobro.toISOString() } : {}),
+                    ...(fechaFinCobro ? { fecha_fin_cobro: fechaFinCobro.toISOString() } : {}),
+                },
+            },
         });
         return {
             success: true,
@@ -202,6 +274,50 @@ export async function updateCredito(id: string, patch: unknown, actor: unknown):
                 updated_at: new Date(),
                 actualizado_por: me.uid,
             };
+
+            // Integridad aditiva: el patch puede traer solo un subconjunto de llaves.
+            // Se fusiona con el documento actual para no borrar campos no expuestos
+            // por la UI de edición (chasis, numeracion_motor, fechas de entrega/cobro).
+            if (input.patch.vehiculo) {
+                const { fecha_entrega: rawFechaEntrega, ...vehiculoPatch } = input.patch.vehiculo;
+                const fechaEntrega = parseFechaISO(rawFechaEntrega);
+                if (rawFechaEntrega && !fechaEntrega) {
+                    return { success: false, message: 'La fecha de entrega del vehículo no es válida.' };
+                }
+                updates.vehiculo = {
+                    ...((antes.vehiculo ?? {}) as Record<string, unknown>),
+                    ...vehiculoPatch,
+                    ...(fechaEntrega ? { fecha_entrega: fechaEntrega } : {}),
+                };
+            }
+            if (input.patch.condiciones) {
+                const {
+                    fecha_inicio_cobro: rawInicio,
+                    fecha_fin_cobro: rawFin,
+                    ...condicionesPatch
+                } = input.patch.condiciones;
+                const inicio = parseFechaISO(rawInicio);
+                if (rawInicio && !inicio) {
+                    return { success: false, message: 'La fecha de inicio de cobro no es válida.' };
+                }
+                const fin = parseFechaISO(rawFin);
+                if (rawFin && !fin) {
+                    return { success: false, message: 'La fecha de fin de cobro no es válida.' };
+                }
+                const condicionesMerged: Record<string, unknown> = {
+                    ...((antes.condiciones ?? {}) as Record<string, unknown>),
+                    ...condicionesPatch,
+                    ...(inicio ? { fecha_inicio_cobro: inicio } : {}),
+                    ...(fin ? { fecha_fin_cobro: fin } : {}),
+                };
+                const inicioMerged = toDateValue(condicionesMerged.fecha_inicio_cobro);
+                const finMerged = toDateValue(condicionesMerged.fecha_fin_cobro);
+                if (inicioMerged && finMerged && finMerged < inicioMerged) {
+                    return { success: false, message: 'La fecha fin de cobro no puede ser anterior a la fecha inicio de cobro.' };
+                }
+                updates.condiciones = condicionesMerged;
+            }
+
             await docRef.update(updates);
             const despues = { ...antes, ...updates };
             await audit({

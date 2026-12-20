@@ -51,11 +51,16 @@ export default function NuevoCreditoPage() {
     const [modelo, setModelo] = useState('');
     const [anio, setAnio] = useState('');
     const [color, setColor] = useState('');
+    const [chasis, setChasis] = useState('');
+    const [numeracionMotor, setNumeracionMotor] = useState('');
+    const [fechaEntrega, setFechaEntrega] = useState('');
     // Condiciones
     const [porcentaje, setPorcentaje] = useState('');
     const [valorCuota, setValorCuota] = useState('');
     const [excluirDomingos, setExcluirDomingos] = useState(true);
     const [modalidad, setModalidad] = useState<ModalidadCredito>('renting');
+    const [fechaInicioCobro, setFechaInicioCobro] = useState('');
+    const [fechaFinCobro, setFechaFinCobro] = useState('');
     // Asignaciones (emails canónicos — Ruta A')
     const [emailAdmin, setEmailAdmin] = useState('');
     const [emailUsuario, setEmailUsuario] = useState('');
@@ -181,6 +186,10 @@ export default function NuevoCreditoPage() {
             toast.error("El año debe ser un entero ≥ 0 (Int64).");
             return;
         }
+        if (fechaInicioCobro && fechaFinCobro && fechaFinCobro < fechaInicioCobro) {
+            toast.error("La fecha fin de cobro no puede ser anterior a la fecha inicio de cobro.");
+            return;
+        }
         setSaving(true);
         try {
             const res = await createCredito({
@@ -191,12 +200,17 @@ export default function NuevoCreditoPage() {
                     ...(modelo.trim() ? { modelo: modelo.trim() } : {}),
                     ...(anioNum !== undefined ? { anio: anioNum } : {}),
                     ...(color.trim() ? { color: color.trim() } : {}),
+                    ...(chasis.trim() ? { chasis: chasis.trim() } : {}),
+                    ...(numeracionMotor.trim() ? { numeracion_motor: numeracionMotor.trim() } : {}),
+                    ...(fechaEntrega ? { fecha_entrega: fechaEntrega } : {}),
                 },
                 condiciones: {
                     porcentaje_comision: pct,
                     valor_cuota: cuota,
                     excluir_domingos: excluirDomingos,
                     modalidad_credito: modalidad,
+                    ...(fechaInicioCobro ? { fecha_inicio_cobro: fechaInicioCobro } : {}),
+                    ...(fechaFinCobro ? { fecha_fin_cobro: fechaFinCobro } : {}),
                 },
                 asignaciones: {
                     email_admin: emailAdmin,
@@ -305,6 +319,12 @@ export default function NuevoCreditoPage() {
                             <input id="vehiculo-anio" name="vehiculo-anio" value={anio} onChange={(e) => setAnio(e.target.value)} className={inputCls} inputMode="numeric" placeholder="2024" /></div>
                         <div><label className={labelCls} htmlFor="vehiculo-color">Color</label>
                             <input id="vehiculo-color" name="vehiculo-color" value={color} onChange={(e) => setColor(e.target.value)} className={inputCls} /></div>
+                        <div><label className={labelCls} htmlFor="vehiculo-chasis">Chasis</label>
+                            <input id="vehiculo-chasis" name="vehiculo-chasis" value={chasis} onChange={(e) => setChasis(e.target.value)} className={inputCls} /></div>
+                        <div><label className={labelCls} htmlFor="vehiculo-numeracion-motor">Numeración motor</label>
+                            <input id="vehiculo-numeracion-motor" name="vehiculo-numeracion-motor" value={numeracionMotor} onChange={(e) => setNumeracionMotor(e.target.value)} className={inputCls} /></div>
+                        <div><label className={labelCls} htmlFor="vehiculo-fecha-entrega">Fecha entrega</label>
+                            <input id="vehiculo-fecha-entrega" name="vehiculo-fecha-entrega" type="date" inputMode="numeric" value={fechaEntrega} onChange={(e) => setFechaEntrega(e.target.value)} className={inputCls} /></div>
                     </div>
                 </section>
 
@@ -329,6 +349,10 @@ export default function NuevoCreditoPage() {
                                 Excluir domingos (renting)
                             </label>
                         </div>
+                        <div><label className={labelCls} htmlFor="cond-fecha-inicio-cobro">Fecha inicio cobro</label>
+                            <input id="cond-fecha-inicio-cobro" name="cond-fecha-inicio-cobro" type="date" inputMode="numeric" value={fechaInicioCobro} onChange={(e) => setFechaInicioCobro(e.target.value)} className={inputCls} /></div>
+                        <div><label className={labelCls} htmlFor="cond-fecha-fin-cobro">Fecha fin cobro</label>
+                            <input id="cond-fecha-fin-cobro" name="cond-fecha-fin-cobro" type="date" inputMode="numeric" value={fechaFinCobro} onChange={(e) => setFechaFinCobro(e.target.value)} className={inputCls} /></div>
                     </div>
                 </section>
 
