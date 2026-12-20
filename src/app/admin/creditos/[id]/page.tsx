@@ -22,6 +22,12 @@ function fmtDate(v: unknown): string {
     const d = toDate(v);
     return d ? d.toLocaleString('es-CO') : '—';
 }
+// Fechas de negocio sin hora: se guardan a medianoche UTC; se formatean en UTC
+// para evitar el desfase de un día que produce la zona horaria local.
+function fmtFechaDia(v: unknown): string {
+    const d = toDate(v);
+    return d ? d.toLocaleDateString('es-CO', { timeZone: 'UTC' }) : '—';
+}
 function fmtCOP(n: unknown): string {
     if (typeof n !== 'number' || !Number.isFinite(n)) return '—';
     return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
@@ -131,6 +137,9 @@ export default function CreditoDetailPage({ params }: { params: Promise<{ id: st
                 <Row k="Modelo" v={credito.vehiculo?.modelo || '—'} />
                 <Row k="Año" v={credito.vehiculo?.anio ?? '—'} />
                 <Row k="Color" v={credito.vehiculo?.color || '—'} />
+                <Row k="Chasis" v={credito.vehiculo?.chasis || '—'} />
+                <Row k="Numeración motor" v={credito.vehiculo?.numeracion_motor || '—'} />
+                <Row k="Fecha entrega" v={fmtFechaDia(credito.vehiculo?.fecha_entrega)} />
             </section>
 
             <section className="bg-gray-900 border border-gray-800 rounded-xl p-5">
@@ -139,6 +148,8 @@ export default function CreditoDetailPage({ params }: { params: Promise<{ id: st
                 <Row k="Valor cuota" v={fmtCOP(credito.condiciones?.valor_cuota)} />
                 <Row k="Porcentaje comisión" v={String(credito.condiciones?.porcentaje_comision ?? '—')} />
                 <Row k="Excluir domingos" v={credito.condiciones?.excluir_domingos ? 'sí' : 'no'} />
+                <Row k="Fecha inicio cobro" v={fmtFechaDia(credito.condiciones?.fecha_inicio_cobro)} />
+                <Row k="Fecha fin cobro" v={fmtFechaDia(credito.condiciones?.fecha_fin_cobro)} />
             </section>
 
             <section className="bg-gray-900 border border-gray-800 rounded-xl p-5">
