@@ -10,9 +10,19 @@
  * bordes), formatos es-CO, anchos y panel congelado. Sin macros ni fórmulas.
  */
 
-import { Workbook, type Worksheet } from 'exceljs';
 import type { DashboardXlsxInput } from './contrato';
 import type { DimensionDashboard, MedidaDashboard } from './motor';
+
+// 🛡️ BLINDAJE DE EMPAQUETADO (QWEN-TKT-052-HOTFIX-XLSX-002, precedente §9.E.3 /
+// WEB-QUICK-025): el require dinámico es estructuralmente necesario bajo
+// firebase-frameworks + Turbopack. Los imports ES6 estáticos de exceljs generan
+// externals hasheados (exceljs más hash) inexistentes en el runtime de Cloud Run.
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore - Dynamic require for ESM compatibility
+const ExcelJS = eval("require('exceljs')") as typeof import('exceljs');
+const Workbook = ExcelJS.Workbook;
+type Workbook = import('exceljs').Workbook;
+type Worksheet = import('exceljs').Worksheet;
 
 const FORMATO_MONEDA = '"$"#,##0.00';
 const FORMATO_ENTERO = '#,##0';
