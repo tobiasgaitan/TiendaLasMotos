@@ -372,3 +372,10 @@
 - [x] Promoción beta→main certificada: PR #84 merge 503f0d9; CI beta #287 success; CI prod run 50715816155 (#121) success.
 - [x] Sin squash; commits propios de main preservados (cb72ca9, 10a9fc4).
 - [x] Registro documental vía `append-milestone` (dogfooding); sin bump (v8.9.22).
+
+## QWEN-WEB-20261222-001 — Purga de conteos aprobados/rechazados pre-2026-12-04 (2026-12-21)
+
+- [x] P1 export XLSX de aprobados (17 columnas D1, UAT runtime PASS).
+- [x] P2 censo read-only con manifiesto write-once (`8c72e8ce…`).
+- [x] P3 apply con ratificación §34.14.G y post-paridad 49/49/21257/21289.
+- [x] Pin de snapshot actualizado (`.planning/web-doc-sync.pin.json`).
