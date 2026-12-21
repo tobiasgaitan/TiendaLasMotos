@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.21
+**Versión Canónica Vigente:** v8.9.22
 
 ## Fase 1: Migración de Calculadoras y Verificación Final [COMPLETADO]
 - **Objetivo**: Eliminar la persistencia descentralizada en `QuoteGenerator.tsx` y centralizar todo el tráfico en la Server Action `submitLead`.
@@ -345,9 +345,9 @@
 - [x] **OBS:** `OBS-WEB-INV-052-VENTANA-ALFABETICA-RECALL-001` mitigada; `OBS-WEB-INV-052-DESCRIPCION-CASE-001` registrada.
 - [ ] **Deploy beta y UAT:** foto H11/H8 con `11039126` entre los 10 evaluados; 0 autocompletados.
 
-- [x] QWEN-WEB-20261220-001: Campos aditivos en formulario Nuevo contrato (2026-12-20)
+- [x] QWEN-WEB-20261220-001: Campos aditivos en formulario Nuevo contrato (CERTIFICADO EN BETA 2026-12-20, PR #77 merge 18c50ce)
 
-## QWEN-TKT-052 — WEB-CREDITOS-INFORMES-DASHBOARD-001 (IMPLEMENTADO LOCAL, 2026-12-20)
+## QWEN-TKT-052 — WEB-CREDITOS-INFORMES-DASHBOARD-001 (CERTIFICADO EN BETA 2026-12-20, PR #80 merge f90e8bf + hotfix PR #81 merge 537c72a)
 - [x] **Catálogo D7:** 12 dimensiones, 10 medidas, 8 columnas de detalle y 6 filtros sobre las 6 colecciones del módulo; doble eje periodo_cobro/periodo_transaccion; C3 (dimensión de transacción bloquea medidas de contrato).
 - [x] **Rango obligatorio (D5-A):** fecha_registro desde/hasta, default mes corriente acotado a hoy, máx. 92 días inclusivos, corte = fin del día hasta; mora conserva lectura histórica.
 - [x] **Detalle agrupado:** subtotales por sección y total general (máx. 500 filas), PII enmascarada en servidor.

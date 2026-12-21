@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
 **Versión Actual:** v8.9.22
-**Fecha:** 2026-12-08
+**Fecha:** 2026-12-20
 **Rama Activa:** beta
-**Última actividad:** 2026-12-08 — quick-049 `UX-ESCANEADOR-COPY-001` CERRADO end-to-end; copy dinámico por `origen` para `filtro`, `filtro-referencia`, `creacion`, `edicion`; +4 render; scanner 21 + pure 28 + actions 100 + inventory; test:ci 384 + 86 + smoke + utils; build/tsc/lint/diff EXIT 0; fix `3a6eaf0` + docs `fac81ee` + `03d61ce`; PR #75 merge `2341422`, no squash; CI beta run #279 + main run #118; PSD v8.9.21 §34.36 + ROADMAP sin bump; no schema/logic; preexisting `read-financieras.mjs` untracked.
+**Última actividad:** 2026-12-20 — QWEN-WEB-20261220-001 CERTIFICADO EN BETA (campos aditivos, PR #77 merge 18c50ce); QWEN-TKT-052 CERTIFICADO EN BETA (dashboard self-service + XLSX estilizado, PR #80 merge f90e8bf + hotfix PR #81 merge 537c72a, eval require precedent §9.E.3); quick-049 `UX-ESCANEADOR-COPY-001` CERRADO end-to-end; copy dinámico por `origen` para `filtro`, `filtro-referencia`, `creacion`, `edicion`; +4 render; scanner 21 + pure 28 + actions 100 + inventory; test:ci 384 + 86 + smoke + utils; build/tsc/lint/diff EXIT 0; fix `3a6eaf0` + docs `fac81ee` + `03d61ce`; PR #75 merge `2341422`, no squash; CI beta run #279 + main run #118; PSD v8.9.21 §34.36 + ROADMAP sin bump; no schema/logic; preexisting `read-financieras.mjs` untracked.
 
 _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promovido a producción y cerrado end-to-end: PR #11 `5947d69` + CI beta `44674219295`; PR #12 `a07dc36` (bypass admin); CI prod `44676885590` (#77) success; `PARITY=PASS`; UAT producción 7/7._
 
