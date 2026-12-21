@@ -1,7 +1,7 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.21
-**Última Actualización:** 2026-12-08
-**Estado:**  v8.9.21 vigente; quick-048 `WEB-INV-ESCANEADOR-003` CERRADO end-to-end; quick-049 `UX-ESCANEADOR-COPY-001` CERRADO end-to-end; addendum §34.35, §34.36; `OBS-INV-ESCANEADOR-QR-URL-UNSOLOUSO-001`; `OBS-INV-ESCANEADOR-WEBCAM-BAJA-RESOLUCION-001`; `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`, `OBS-INV-ESCANEADOR-BLOB-ORFANO-001`, `OBS-INV-ESCANEADOR-ASESOR-FILTRO-001` vigentes; promoción v8.9.18 certificada vía PR #11/#12/§34.10 (WEB-INV-CASE-NORMALIZATION-001); T-01 certificado vía PR #14 (cfe7af1, deploy #79); T-02 certificado vía PR #15 (beta) + PR #16 (main, deploy #80); T-04 certificado vía PR #18 (beta, deploy #223) + PR #19 (main, deploy #84); addendum §34.11 (0c32acb), §34.12 (8ac55a5), §34.13, §34.14, §34.15, §34.16, §34.17, §34.18 y §34.19 registrados; WEB-INV-SEARCH-PARTIAL-001 CERRADO SIN CÓDIGO; WEB-AUTH-SCHEMA-HOMOGENIZATION-001 CERRADO SIN CÓDIGO (datos auditados); WEB-TEST-CI-COVERAGE-001 CERRADO SIN CÓDIGO (CI/Config); WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); WEB-USERS-TIMESTAMP-DUAL-WRITE-001 CERRADO SIN CÓDIGO (normalización); OBS-AUDIT-LEDGERS-UNIFICATION-001 CERRADA (no proceder); OBS-TEST-UTILS-INVENTARIO-SCHEMAS-STALE-001 CERRADA (2026-11-23; 47dea28 + 7549833; 12/12 CI run #235);
+**Versión del Stack & Hitos:** v8.9.22
+**Última Actualización:** 2026-12-20
+**Estado:**  v8.9.22 vigente; QWEN-WEB-20261220-001 CERTIFICADO EN BETA (2026-12-20, PR #77 merge 18c50ce); QWEN-TKT-052 CERTIFICADO EN BETA (2026-12-20, PR #80 merge f90e8bf + hotfix PR #81 merge 537c72a); quick-048 `WEB-INV-ESCANEADOR-003` CERRADO end-to-end; quick-049 `UX-ESCANEADOR-COPY-001` CERRADO end-to-end; addendum §34.35, §34.36; `OBS-INV-ESCANEADOR-QR-URL-UNSOLOUSO-001`; `OBS-INV-ESCANEADOR-WEBCAM-BAJA-RESOLUCION-001`; `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`, `OBS-INV-ESCANEADOR-BLOB-ORFANO-001`, `OBS-INV-ESCANEADOR-ASESOR-FILTRO-001` vigentes; promoción v8.9.18 certificada vía PR #11/#12/§34.10 (WEB-INV-CASE-NORMALIZATION-001); T-01 certificado vía PR #14 (cfe7af1, deploy #79); T-02 certificado vía PR #15 (beta) + PR #16 (main, deploy #80); T-04 certificado vía PR #18 (beta, deploy #223) + PR #19 (main, deploy #84); addendum §34.11 (0c32acb), §34.12 (8ac55a5), §34.13, §34.14, §34.15, §34.16, §34.17, §34.18 y §34.19 registrados; WEB-INV-SEARCH-PARTIAL-001 CERRADO SIN CÓDIGO; WEB-AUTH-SCHEMA-HOMOGENIZATION-001 CERRADO SIN CÓDIGO (datos auditados); WEB-TEST-CI-COVERAGE-001 CERRADO SIN CÓDIGO (CI/Config); WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); WEB-USERS-TIMESTAMP-DUAL-WRITE-001 CERRADO SIN CÓDIGO (normalización); OBS-AUDIT-LEDGERS-UNIFICATION-001 CERRADA (no proceder); OBS-TEST-UTILS-INVENTARIO-SCHEMAS-STALE-001 CERRADA (2026-11-23; 47dea28 + 7549833; 12/12 CI run #235);
 WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); OBS-INVENTORY-NAMESPACE-LEGACY CERRADA; OBS-PROD-UAT-T03-RESIDUALES CERRADA (2026-11-24; ver §34.14.G); OBS-INV-FILTRO-ADMIN-SIN-ALTERNATIVAS-001 CERRADA (2026-11-23; T-01 cfe7af1; PR #14); OBS-INV-FILTRO-ALTERNATIVA-UX-001 CERRADA; OBS-INV-ADMIN-EMPTY-COPY-MISLEADING CERRADA; OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA; OBS-PROMOTE-PR14-SKIP-BETA-001 registrada (no re-manifestada); OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO aceptada (diseño); OBS-PROMOTE-PR37-38-ORPHAN-CLOSED-001 CERRADA; OBS-INV-APROBACION-FALLBACK-SIN-ALTERNATIVAS-001 abierta (baja prioridad); OBS-PSD-HEADER-A11Y-DUPLICADO-001 abierta (cosmética); OBS-ASESOR-EMPTY-CATALOG-MISATTRIBUTION CERRADA (2026-11-23; 1407b9b; PR #54; run #100); OBS-DOCTRINA-NO-VERSIONADA CERRADA (2026-11-23; DOCTRINA_QWEN_WEB.md; SHA-256 bf3520d…); OBS-OFFLINE-MIGRATION-LOG-DUPLICADO CERRADA (2026-11-23; 9c87392; sin cambio de código); OBS-WEB046-REDIRECT-ASESOR-SIMULADOR CERRADA (2026-11-23; 2e4e20b; sin cambio de código); pipeline canónico feature→beta→main restaurado; WEB-INV-049 CERRADO END-TO-END (2026-11-27); OBS-INFRA-PROD-SETSECRETS-CLOBBER-001 y OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 registradas. WEB-INV-049 CERRADO CON CÓDIGO (2026-11-27); OBS-WEB-INV-049-BLOBS-HUERFANOS-001 y OBS-WEB-INV-049-CAMPO-LEGIBLE-ASESOR-001 registradas; OBS-INFRA-PROD-SETSECRETS-CLOBBER-001, OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 y OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 registradas. WEB-INV-053 IMPLEMENTADO (2026-11-27), seed/UAT/deploy beta pendientes de autorización del Director (§34.31). WEB-INV-052 IMPLEMENTADO LOCALMENTE (2026-11-28), UAT/deploy beta bloqueados por gobernanza y certificación QWEN pendiente (§34.32). WEB-INV-052-HOTFIX-002 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.1). WEB-INV-052-HOTFIX-003 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.2).
 
 ---
@@ -2019,3 +2019,71 @@ E. Invariantes
 1. NAMING LOCK intacto; ledger append-only intacto; firestore.rules/indexes sin cambios.
 2. §1–§34.36 byte-idénticas; §34.37 aditiva conforme al precedente §25.A.
 3. Sin bump de versión en código (solo documental).
+
+34.38 Cierre QWEN-TKT-052 / WEB-CREDITOS-INFORMES-DASHBOARD-001 (2026-12-20)
+Estado: CERTIFICADO EN BETA (runtime UAT 2026-12-20). XLSX estilizado funcional tras hotfix QWEN-TKT-052-HOTFIX-XLSX-002 (eval require, precedente §9.E.3). Purga D6 aplazada a entrada de datos reales (decisión Director).
+Versión: se mantiene v8.9.22 sin bump (precedente §34.13/§34.18/§34.19).
+Inserción: aditiva al final del documento; §1–§34.37 permanecen byte-idénticas.
+Rama: feature/web-creditos-informes-dashboard-001 (commits c18098e + 291227f + 0983033 PSD + 4212658 serverExternalPackages + 537c72a eval require). PR #80 merge f90e8bf + PR #81 merge 537c72a. Deploy beta success.
+
+A. Objeto y decisión
+1. Convertir /admin/creditos/informes en dashboard self-service sobre las 6 colecciones del módulo de créditos, extendiendo el motor certificado 001 (QWEN-TKT-050) sin reescribirlo ni duplicar Regla A/B.
+2. Decisiones ratificadas por el Director: D4-A exceljs server-only; D5-A rango de fecha_registro obligatorio (default mes corriente, máx. 92 días inclusivos, corte = fin del día hasta); D6-A purga previa al seed UAT con export write-once + SHA-256; D7 catálogo de 12 dimensiones, 10 medidas, 8 columnas de detalle y 6 filtros.
+
+B. Cambios físicos
+1. motor.ts: catálogo D7, validación acotada (1–3 dimensiones, rango <=92 días, C3: dimensiones tipo_transaccion/metodo_pago bloquean medidas de grano contrato), hechos multi-grano (contrato, pago, giro, remisión), doble eje periodo_cobro/periodo_transaccion, detalle agrupado con subtotales y total general. restante_semana = max(0, valor_cuota − pagos de la semana COT del corte) solo renting.
+2. fechas.ts: semanaCOT y mesCorrienteCOT (default acotado a hoy para no proyectar mora futura).
+3. alcance.ts: FUENTE_MEDIDA (C4), medidasPermitidas/NoPermitidas y campoScopeDe fail-closed; remisiones_dinero se acota por email_cobrador (no email_usuario).
+4. actions.ts: generarDashboard y exportarXlsx; lectores de las 6 colecciones del perímetro (pagos por lotes in de 30, clientes por lotes de 100, giros/remisiones por rango); presupuesto de lecturas en la respuesta; cero escrituras. Presupuesto (500 contratos, 92 días): consultas = 2 auth + 1 créditos + ceil(500/30)=17 pagos + 1 giros + 1 remisiones + ceil(500/100)=5 clientes = 27; documentos = 500 créditos + P pagos históricos anteriores al corte + G giros + R remisiones + 500 clientes.
+5. xlsx.ts (nuevo): exceljs importado dinámicamente dentro de la Server Action; hojas Resumen y Detalle con encabezados, subtotales de sección y total general estilizados (negrita/fondo/bordes), formatos es-CO, anchos y panel congelado; sin macros ni fórmulas de usuario.
+6. csv.ts: CSV agregado generalizado (lista de medidas monetarias) y CSV de detalle agrupado con subtotales + total general; enmascararCliente (solo últimos 4 de cédula/celular).
+7. page.tsx: dashboard con rango obligatorio, filtros cerrados, bloqueo de email para scopes propios, visibilidad de medidas por permiso de fuente, tabla resumen con total, detalle agrupado con subtotales, descargas XLSX/CSV; cero Firestore cliente.
+8. firestore.indexes.json + deploy aditivo: pagos_inversores[email_inversor,fecha_registro] y remisiones_dinero[email_cobrador,fecha_registro]; ambos READY y consultas compuestas validadas contra Firestore.
+9. package.json/package-lock.json: exceljs 4.4.0 (única dependencia nueva, server-only).
+
+C. Gates ejecutados
+1. npx tsc --noEmit EXIT 0; npm run lint EXIT 0; npm run test:ci EXIT 0 (444 unit + 86 render); npm run build EXIT 0 (35 páginas, ○ /admin/creditos/informes); git diff --check EXIT 0.
+2. Oráculo 001: DELTA=0 EXPECT=0 · RECONCILIACIÓN ±0 OK (8/8 casos).
+3. exceljs: el comando del ticket imprime "exceljs OK undefined" (el módulo CJS no exporta version); versión real require('exceljs/package.json').version = 4.4.0.
+4. Bundle: 0 coincidencias de "exceljs" en .next/static; presente solo en chunks de servidor de la ruta.
+5. Índices: repo 35 / GCP 35, faltan 0, sobran 0; 5 fieldOverrides preexistentes intactos.
+6. Superficie: solo archivos permitidos; ningún archivo prohibido modificado.
+7. Coherence Score: 0.98 (autoevaluado por autopsia de diff).
+
+D. Pendiente del Director
+1. D6: export write-once en /private/var/folders/.../opencode/purga-uat-052/export-2026-12-20T17-57-46-825Z.json (chmod 0444), SHA-256 899b205f8c1b59de1376f46add953fe5e08a25df88eee26245c45a0ac869e649. Dry-run: 3 contratos y 1 cliente existentes, 0 pagos ligados, 0 pagos huérfanos en la colección, 5 referencias de ledger que NO se borran. Falta aprobación del hash y ejecución del borrado.
+2. UAT en beta: seed por UI, sesiones admin/cobrador/inversor, apertura del XLSX en Excel/Sheets, Lighthouse/Chrome Issues. No ejecutable sin navegador autenticado.
+3. Push, PR único a beta, CI/Hosting y promoción posterior.
+
+E. Observaciones
+1. OBS-INFORMES-D6-LISTA-001: el cliente QSapcKL57WljakPH2JZ de la lista D6 no existe en Firestore; no se inventa ni se crea.
+2. OBS-INFORMES-RESTANTE-SEMANA-001: definición implementada de restante_semana (cuota semanal pendiente) y de la columna saldo (= saldo en mora de Regla B, al no existir saldo total almacenado); sujetas a validación del Director en UAT.
+
+3. OBS-CREDITOS-MORA-FECHA-REGISTRO-001 y OBS-CREDITOS-DATE-ONLY-UTC-001 siguen vigentes (heredadas de 001; fuera de alcance).
+4. OBS-BETA-NO-ES-PROYECTO-SEPARADO-001: los índices se desplegaron en tiendalasmotos porque beta es un hosting site del mismo proyecto.
+5. OBS-XLSX-HEADER-DUP-001: filas 2 y 3 del XLSX repiten "Rango de pagos" (redundancia de copy).
+6. OBS-XLSX-COPY-DRIFT-001: encabezado XLSX "Saldo mora" vs UI "SALDO EN MORA" (diferencia menor).
+7. OBS-INFORMES-ERROR-COPY-GENERIC-001: mensajeError traduce fallo de infraestructura (Cannot find module) a "Verifica tu sesión e inténtalo de nuevo" (deuda de UX).
+
+F. Invariantes
+1. creditos-calc.ts, src/types/creditos.ts, acciones y page de contratos, [id]/**, auditoría/**, bot-tiendalasmotos/** y firestore.rules intactos.
+2. Cero escrituras, cero lecturas Firestore en cliente, sin fieldOverrides, Faraday Cage intacto.
+3. §1–§34.37 byte-idénticas; §34.38 aditiva conforme al precedente §25.A.
+
+## §34.39 — WEB-DOC-SYNC-001 — Doble control documental del frontend
+
+- Estado: INTEGRADO SOBRE origin/beta (829470e) Y CERTIFICADO LOCALMENTE (2026-12-20); promoción y UAT pendientes de autorización del Director.
+- Versión: v8.9.22 sin bump. El tri-header de origin/beta ya estaba alineado en v8.9.22; este hito no lo altera.
+- Objeto: adaptar al frontend el doble control documental del backend (7 capas) respetando el NAMING LOCK del SSOT en raíz, el stack TypeScript/tsx y el denominador de test propio.
+- Integración C1: WEB-DOC-SYNC-001 se registró originalmente como §34.38 sobre otra base; origin/beta ya usaba §34.38 (QWEN-TKT-052), por lo que este addendum se renumera a §34.39 sin tocar ningún addendum de origin/beta.
+- Script canónico único: scripts/web_doc_sync.ts con check, certify, append-milestone, reconcile-hito, backfill y reconcile; lógica pura en scripts/lib/web-doc-sync/core.ts y hitos.ts.
+- Atomicidad (C5-214 en Node): journal .web_transaction.json, temporales .webtmp, backups .webbak, swap con fs.rename, recovery al inicio de cada comando y lock O_EXCL con detección de stale. El rename es atómico por archivo; el journal cubre el crash multi-archivo.
+- Gate D1 (tri-header): SSOT=STATE=ROADMAP=v8.9.22 -> check EXIT 0.
+- Gate D2 (NAMING LOCK): registry_sha256 pinneado en .planning/web-doc-sync.pin.json; el set de 17 colecciones canónicas debe ser idéntico; un renombre silencioso falla (reconcile --rekey exige razón).
+- Gate D3 (aritmética): N_previo + altas_gobernadas - exclusiones = N_actual por colección; historial_auditoria e historial_auditoria_inventario son append-only y nunca decrecen; un delta sin evidencia -> EXIT 1.
+- Pin de snapshot (solo lectura, ADC): 17 colecciones; conteos y aritmética en .planning/web-doc-sync.pin.json. Verificado --live sin drift en la base origin/beta.
+- Test canónico: src/test/vitest/web-ledger-pin.test.ts (un solo it). Hermético por defecto para CI sin credenciales; con WEB_LEDGER_PIN_LIVE=1 compara el conteo físico real contra el pin.
+- Denominador medido sobre origin/beta: npm run test:ci EXIT 0 = 165 smoke + 417 utils + 445 unit + 86 render = 1113; el unit incluye el pin nuevo (+1).
+- Gates: npx tsc --noEmit EXIT 0; npm run lint EXIT 0; npm run build EXIT 0; git diff --check limpio.
+- OBS: OBS-PSD-HEADING-34.37-LEGACY-001 (§34.37 sin ## ni guion; el parser tolera ambos formatos); OBS-DOC-TEST-BASELINE-384-STALE-001; OBS-PIN-CI-NO-CREDENTIALS-001 (el pin live no corre en CI; modo hermético documentado); OBS-WEB-DOC-SYNC-ATOMICITY-CROSS-FS-001.
+- Coherence: 1.00 por autopsia de diff canónico; tabla hunk->tarea en .planning/phases/050-web-doc-sync-001/VERIFICATION.md.

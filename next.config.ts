@@ -12,7 +12,9 @@ const nextConfig: NextConfig = {
   },
 
   // 🛡️ EXTERNAL PACKAGES: Prevents bundler from obfuscating firebase-admin (REDUNDANT BASE DEEP)
-  serverExternalPackages: ['firebase-admin', 'firebase-admin/app', 'firebase-admin/firestore'],
+  // exceljs: Turbopack genera externals hasheados para sus transitivas CJS (rimraf) y el
+  // resolver de Cloud Run no los mapea a /workspace/node_modules; se deja require() nativo.
+  serverExternalPackages: ['firebase-admin', 'firebase-admin/app', 'firebase-admin/firestore', 'exceljs'],
 
   images: {
     remotePatterns: [

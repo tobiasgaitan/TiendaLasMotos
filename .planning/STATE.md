@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
 **Versión Actual:** v8.9.22
-**Fecha:** 2026-12-08
+**Fecha:** 2026-12-20
 **Rama Activa:** beta
-**Última actividad:** 2026-12-08 — quick-049 `UX-ESCANEADOR-COPY-001` CERRADO end-to-end; copy dinámico por `origen` para `filtro`, `filtro-referencia`, `creacion`, `edicion`; +4 render; scanner 21 + pure 28 + actions 100 + inventory; test:ci 384 + 86 + smoke + utils; build/tsc/lint/diff EXIT 0; fix `3a6eaf0` + docs `fac81ee` + `03d61ce`; PR #75 merge `2341422`, no squash; CI beta run #279 + main run #118; PSD v8.9.21 §34.36 + ROADMAP sin bump; no schema/logic; preexisting `read-financieras.mjs` untracked.
+**Última actividad:** 2026-12-20 — WEB-DOC-SYNC-001 integrado sobre origin/beta (C1, §34.39): doble control documental (D1/D2/D3 + pin de 17 colecciones, solo lectura); test:ci 1113 (165+417+445+86); tsc/lint/build/diff EXIT 0; WIP ajeno preservado.
 
 _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promovido a producción y cerrado end-to-end: PR #11 `5947d69` + CI beta `44674219295`; PR #12 `a07dc36` (bypass admin); CI prod `44676885590` (#77) success; `PARITY=PASS`; UAT producción 7/7._
 
@@ -368,3 +368,18 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 - **Invariantes:** `firestore.rules`, `firestore.indexes.json`, `inventario-repuestos-schemas.ts`, `crearRepuesto.ts`, `editarRepuesto.ts`, `bot-tiendalasmotos/**` y `src/lib/offline/**` intactos; NAMING LOCK y `referenciaSchema` sin cambios.
 
 - QWEN-WEB-20261220-001: Campos aditivos en formulario Nuevo contrato (chasis, motor, fechas entrega/cobro). CERTIFICADO EN BETA 2026-12-20. PR #77 mergeado a beta (18c50ce). Promoción beta→main pendiente.
+
+## Implementación WEB-CREDITOS-INFORMES-DASHBOARD-001 — Dashboard self-service (2026-12-20)
+- **Estado:** IMPLEMENTADO LOCALMENTE en `feature/web-creditos-informes-dashboard-001` (c18098e baseline 001 + 291227f dashboard); sin push. D6 y UAT pendientes del Director.
+- **Catálogo D7:** 12 dimensiones, 10 medidas, 8 columnas de detalle, 6 filtros; rango de pagos obligatorio <=92 días; detalle agrupado con subtotales y total general.
+- **Reglas intactas:** Regla A se lee; Regla B se deriva de `creditos-calc.ts`; `restante_semana` = cuota − pagos de la semana COT (solo renting, interpretación a validar).
+- **Permisos:** C4 por colección fuente; scope de remisiones por `email_cobrador`; fail-closed.
+- **Export:** XLSX con exceljs (server-only, import dinámico) + CSV; 0 coincidencias de exceljs en `.next/static`.
+- **Gates:** `tsc`/`lint`/`test:ci` (444 unit + 86 render)/`build` EXIT 0; oráculo 001 DELTA=0; índices 35/35 sin drift.
+- **D6:** export write-once `export-2026-12-20T17-57-46-825Z.json` SHA-256 `899b205f…`; 3 contratos + 1 cliente existentes (el segundo cliente no existe), 0 pagos huérfanos, ledger conservado. Borrado NO ejecutado.
+- **Pendiente:** aprobación del hash D6, seed UAT por UI, sesiones reales, Lighthouse/Chrome Issues, push/PR/CI.
+
+## Implementación WEB-DOC-SYNC-001 — Doble control documental del frontend (2026-12-20)
+- **Estado:** INTEGRADO SOBRE origin/beta (829470e) Y CERTIFICADO LOCALMENTE (C1); verificación en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
+- **Registro:** SSOT §34.39 · ROADMAP WEB-DOC-SYNC-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
+- **Resumen:** WEB-DOC-SYNC-001 certificado localmente: doble control documental (D1/D2/D3 + pin de 17 colecciones, solo lectura); test:ci 1113 (165+417+445+86); tsc/lint/build/diff EXIT 0; fase 050; WIP ajeno intacto.

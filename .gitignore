@@ -60,3 +60,9 @@ __pycache__/
 scripts/fixtures/vision-multimodal/fotos/
 scripts/fixtures/vision-multimodal/reporte.md
 scripts/fixtures/vision-multimodal/reporte*.md
+
+# web doc sync (journal y artefactos transitorios)
+.web_transaction.json
+.web_transaction.lock
+*.webtmp
+*.webbak
