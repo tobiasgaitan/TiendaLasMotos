@@ -379,3 +379,5 @@
 - [x] P2 censo read-only con manifiesto write-once (`8c72e8ce…`).
 - [x] P3 apply con ratificación §34.14.G y post-paridad 49/49/21257/21289.
 - [x] Pin de snapshot actualizado (`.planning/web-doc-sync.pin.json`).
+- [x] OBS de gobernanza §34.41.1: OBS-AUDITOR-COMMAND-PLACEHOLDER-001 y OBS-PROMOTE-TLS-HANDSHAKE-001 CERRADAS.
+- [ ] OBS-CI-NODE-20-DEPRECATION-001 abierta (no bloqueante; ticket propio futuro).
