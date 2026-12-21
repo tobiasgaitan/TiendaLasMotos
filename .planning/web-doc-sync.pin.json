@@ -3,14 +3,14 @@
   "ticket": "WEB-DOC-SYNC-001",
   "canonical_version": "v8.9.22",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-21T02:26:42.104Z",
+  "live_verified_at": "2026-12-21T02:51:57.961Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 233618,
-    "sha256": "ba5624ca434528ae94380c142217f0a44f77d9049b8e6631e03c640f5a018c06"
+    "bytes": 234588,
+    "sha256": "4c3d8aab9469dd639d78a3a5e9b332794b365fccea4d53c364f1de7ba0b62add"
   },
-  "last_addendum": "§34.39",
+  "last_addendum": "§34.40",
   "genesis": false,
   "collections": [
     {
@@ -172,6 +172,16 @@
       "ticket": "WEB-DOC-SYNC-001",
       "addendum": "§34.38",
       "title": "Doble control documental del frontend",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-DOC-SYNC-001-P2",
+      "addendum": "§34.40",
+      "title": "Promoción a producción WEB-DOC-SYNC-001",
       "docs": [
         "SSOT",
         "STATE",
