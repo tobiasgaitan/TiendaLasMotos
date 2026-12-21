@@ -62,7 +62,7 @@ describe('informes · invariantes', () => {
     });
 
     it('el XLSX vive solo en el servidor (exceljs fuera del cliente)', () => {
-        expect(xlsx).toContain("from 'exceljs'");
+        expect(xlsx).toContain("require('exceljs')");
         expect(xlsx).not.toContain("'use client'");
         expect(xlsx).not.toContain('@/lib/firebase');
         expect(xlsx).toContain('construirXlsxDashboard');
