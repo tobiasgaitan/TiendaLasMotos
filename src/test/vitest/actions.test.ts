@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { Workbook } from 'exceljs';
 
 const mockState = vi.hoisted(() => {
     const docs = new Map<string, Record<string, unknown>>();
@@ -379,6 +380,11 @@ import { listarSedes } from '@/app/admin/inventario-repuestos/actions/listarSede
 import { verificarMatchingVisual } from '@/app/admin/inventario-asesor/actions/verificarMatchingVisual';
 import { extraerCodigoDeImagen } from '@/app/admin/inventario-repuestos/actions/extraerCodigoDeImagen';
 import { listarPendientes } from '@/app/admin/inventario-aprobaciones/actions/listarPendientes';
+import { exportarAprobadosXlsx } from '@/app/admin/inventario-aprobaciones/actions/exportarAprobadosXlsx';
+import {
+    COLUMNAS_D1_APROBADOS,
+    formatearFechaBogota,
+} from '@/lib/inventario/export-aprobados-xlsx';
 import { obtenerRepuestoPorReferencia } from '@/app/admin/inventario-repuestos/actions/obtenerRepuestoPorReferencia';
 import { requireActorInventario } from '@/lib/actions/inventario-actor';
 import { requirePermiso } from '@/lib/auth/require-permiso';
@@ -2907,5 +2913,134 @@ describe('WEB-INV-ESCANEADOR-002 extraerCodigoDeImagen', () => {
         if (!resultado.success) {
             expect(resultado.motivo).toBe('timeout');
         }
+    });
+});
+
+describe('QWEN-WEB-20261222-001 P1 exportarAprobadosXlsx', () => {
+    function seedAprobados() {
+        mockState.docs.set('conteos_pendientes_repuestos/APROB-1', {
+            estado: 'aprobado',
+            sede_id: 'sede-1',
+            asesor_email: 'asesor@test.com',
+            asesor_uid: 'uid-asesor',
+            referencia_sugerida: 'SUG-1',
+            referencia_confirmada: 'BRK-001',
+            descripcion: 'Disco de freno',
+            cantidad_contada: 4,
+            precio_etiqueta_fisica: 12000,
+            ubicacion: 'A-01-05',
+            anotaciones: 'Sin novedad',
+            foto_url: FOTO_URL,
+            inventario_documento_id: 'BRK-001',
+            revisado_por: 'uid-admin',
+            revisado_en: new Date('2026-11-21T15:30:00.000Z'),
+            creado_en: new Date('2026-11-21T05:00:00.000Z'),
+        });
+        mockState.docs.set('conteos_pendientes_repuestos/APROB-2', {
+            estado: 'aprobado',
+            sede_id: 'sede-inactiva',
+            asesor_email: 'asesor2@test.com',
+            asesor_uid: 'uid-asesor-2',
+            referencia_sugerida: '',
+            referencia_confirmada: 'FIL-002',
+            descripcion: 'Filtro',
+            cantidad_contada: 1,
+            precio_etiqueta_fisica: null,
+            ubicacion: 'B-02',
+            anotaciones: '',
+            foto_url: '',
+            inventario_documento_id: 'FIL-002',
+            revisado_por: '',
+            revisado_en: null,
+            creado_en: new Date('2026-11-20T05:00:00.000Z'),
+        });
+        mockState.docs.set('conteos_pendientes_repuestos/PEND-1', {
+            estado: 'pendiente_revision',
+            sede_id: 'sede-1',
+            creado_en: new Date('2026-11-22T05:00:00.000Z'),
+        });
+    }
+
+    it('exporta solo aprobados con 17 columnas D1, orden desc y sin limit', async () => {
+        seedAprobados();
+        const resultado = await exportarAprobadosXlsx({}, ACTOR);
+
+        expect(resultado.success).toBe(true);
+        expect(resultado.total).toBe(2);
+        expect(resultado.nombreArchivo).toMatch(
+            /^conteos-aprobados-\d{8}-\d{6}\.xlsx$/
+        );
+        expect(resultado.contenidoBase64).toBeTruthy();
+
+        const buffer = Buffer.from(
+            resultado.contenidoBase64 ?? '',
+            'base64'
+        );
+        const wb = new Workbook();
+        await wb.xlsx.load(buffer as unknown as Parameters<typeof wb.xlsx.load>[0]);
+        const hoja = wb.getWorksheet('Aprobados');
+        if (!hoja) throw new Error('sin hoja Aprobados');
+
+        expect(COLUMNAS_D1_APROBADOS).toHaveLength(17);
+        expect(
+            COLUMNAS_D1_APROBADOS.map((_, indice) =>
+                hoja.getCell(1, indice + 1).value
+            )
+        ).toEqual([...COLUMNAS_D1_APROBADOS]);
+
+        expect(hoja.getCell(2, 1).value).toBe('APROB-1');
+        expect(hoja.getCell(2, 2).value).toBe('2026-11-21 00:00:00');
+        expect(hoja.getCell(2, 4).value).toBe('Sede Principal');
+        expect(hoja.getCell(2, 10).value).toBe(4);
+        expect(hoja.getCell(2, 11).value).toBe(12000);
+        expect(hoja.getCell(2, 17).value).toBe('2026-11-21 10:30:00');
+
+        expect(hoja.getCell(3, 1).value).toBe('APROB-2');
+        expect(hoja.getCell(3, 4).value).toBe('Sede Inactiva');
+        expect(hoja.getCell(3, 11).value).toBeNull();
+        expect(hoja.getCell(3, 17).value).toBeNull();
+        expect(hoja.getCell(4, 1).value).toBeNull();
+
+        expect(mockState.writes).toHaveLength(0);
+    });
+
+    it('rechaza actor inválido y rol no administrador', async () => {
+        const invalido = await exportarAprobadosXlsx({}, { uid: 'x' });
+        expect(invalido.success).toBe(false);
+
+        vi.mocked(requirePermiso).mockResolvedValueOnce({
+            rol: 'asesor',
+            email: 'asesor@test.com',
+        });
+        const asesor = await exportarAprobadosXlsx({}, ACTOR);
+        expect(asesor.success).toBe(false);
+        expect(asesor.message).toContain('administrador');
+        expect(mockState.writes).toHaveLength(0);
+    });
+
+    it('usa Sede no disponible si falla la lectura de sedes', async () => {
+        seedAprobados();
+        mockState.setFallaSedes(true);
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        const resultado = await exportarAprobadosXlsx({}, ACTOR);
+        expect(resultado.success).toBe(true);
+        expect(warn).toHaveBeenCalledWith(
+            '[inventario] No se pudieron cargar las sedes para export XLSX; se usará fallback:',
+            expect.any(Error)
+        );
+    });
+
+    it('formatea fechas Bogotá y convierte Timestamp-like', () => {
+        expect(formatearFechaBogota('2026-11-21T05:00:00.000Z')).toBe(
+            '2026-11-21 00:00:00'
+        );
+        expect(
+            formatearFechaBogota({
+                toDate: () => new Date('2026-12-04T04:59:59.000Z'),
+            })
+        ).toBe('2026-12-03 23:59:59');
+        expect(formatearFechaBogota(null)).toBe('');
+        expect(formatearFechaBogota('no-es-fecha')).toBe('');
     });
 });

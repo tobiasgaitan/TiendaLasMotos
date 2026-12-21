@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {
     AlertCircle,
     CheckCircle2,
+    Download,
     ImageOff,
     Loader2,
     RefreshCw,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { listarPendientes } from '@/app/admin/inventario-aprobaciones/actions/listarPendientes';
+import { exportarAprobadosXlsx } from '@/app/admin/inventario-aprobaciones/actions/exportarAprobadosXlsx';
 import { formatearFecha } from '@/lib/inventario/ui-helpers';
 import type { PendienteDTO } from '@/types/inventario';
 import AprobarConteoModal from '@/components/inventario/AprobarConteoModal';
@@ -121,6 +123,29 @@ function mensajeDeError(error: unknown, fallback: string): string {
     return fallback;
 }
 
+const MIME_XLSX =
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+function descargarXlsx(nombreArchivo: string, base64: string): void {
+    const binario = atob(base64);
+    const bytes = new Uint8Array(binario.length);
+    for (let i = 0; i < binario.length; i += 1) {
+        bytes[i] = binario.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], { type: MIME_XLSX });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = nombreArchivo;
+    enlace.rel = 'noopener';
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    window.setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 0);
+}
+
 export default function AprobacionesClient() {
     const { user } = useAuth();
     const usuario = user;
@@ -129,6 +154,10 @@ export default function AprobacionesClient() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [accionEnCurso, setAccionEnCurso] = useState(false);
+    const [exportando, setExportando] = useState(false);
+    const [errorExportacion, setErrorExportacion] = useState<string | null>(
+        null
+    );
     const [conteoAprobando, setConteoAprobando] =
         useState<PendienteDTO | null>(null);
     const [conteoRechazando, setConteoRechazando] =
@@ -184,6 +213,50 @@ export default function AprobacionesClient() {
 
     const accionesDeshabilitadas = accionEnCurso || loading;
 
+    async function exportarAprobados(): Promise<void> {
+        if (!usuario || exportando) return;
+
+        setExportando(true);
+        setErrorExportacion(null);
+
+        try {
+            const idToken = await usuario.getIdToken();
+            const resultado = await exportarAprobadosXlsx(
+                {},
+                { uid: usuario.uid, idToken }
+            );
+
+            if (
+                !resultado.success ||
+                !resultado.contenidoBase64 ||
+                !resultado.nombreArchivo
+            ) {
+                setErrorExportacion(
+                    mensajeDeRespuesta(
+                        resultado.message,
+                        'No se pudieron exportar los conteos aprobados.'
+                    )
+                );
+                return;
+            }
+
+            descargarXlsx(resultado.nombreArchivo, resultado.contenidoBase64);
+        } catch (errorExportacionActual) {
+            console.error(
+                '[inventario-ui] No se pudo exportar el XLSX de aprobados:',
+                errorExportacionActual
+            );
+            setErrorExportacion(
+                mensajeDeError(
+                    errorExportacionActual,
+                    'No se pudieron exportar los conteos aprobados.'
+                )
+            );
+        } finally {
+            setExportando(false);
+        }
+    }
+
     function cerrarAprobacion(): void {
         if (accionEnCurso) return;
         setConteoAprobando(null);
@@ -212,24 +285,69 @@ export default function AprobacionesClient() {
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => {
-                        void cargarPendientes();
-                    }}
-                    disabled={loading || accionEnCurso}
-                    aria-label="Actualizar lista de conteos pendientes"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-700 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-gray-200 transition-colors hover:border-gray-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                    <RefreshCw
-                        aria-hidden="true"
-                        className={`h-4 w-4 ${
-                            loading ? 'animate-spin' : ''
-                        }`}
-                    />
-                    Actualizar
-                </button>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            void exportarAprobados();
+                        }}
+                        disabled={exportando || accionEnCurso}
+                        aria-label="Descargar aprobados (.xlsx)"
+                        aria-busy={exportando}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-900/40 px-4 py-2.5 text-sm font-semibold text-emerald-100 transition-colors hover:border-emerald-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        {exportando ? (
+                            <Loader2
+                                aria-hidden="true"
+                                className="h-4 w-4 animate-spin"
+                            />
+                        ) : (
+                            <Download
+                                aria-hidden="true"
+                                className="h-4 w-4"
+                            />
+                        )}
+                        {exportando
+                            ? 'Exportando…'
+                            : 'Descargar aprobados (.xlsx)'}
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            void cargarPendientes();
+                        }}
+                        disabled={loading || accionEnCurso}
+                        aria-label="Actualizar lista de conteos pendientes"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-700 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-gray-200 transition-colors hover:border-gray-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <RefreshCw
+                            aria-hidden="true"
+                            className={`h-4 w-4 ${
+                                loading ? 'animate-spin' : ''
+                            }`}
+                        />
+                        Actualizar
+                    </button>
+                </div>
             </header>
+
+            {errorExportacion ? (
+                <div
+                    role="alert"
+                    className="rounded-2xl border border-amber-900/70 bg-amber-950/30 p-4 text-sm text-amber-100"
+                >
+                    <div className="flex items-start gap-3">
+                        <AlertCircle
+                            aria-hidden="true"
+                            className="mt-0.5 h-5 w-5 shrink-0"
+                        />
+                        <p className="min-w-0 flex-1 leading-relaxed">
+                            {errorExportacion}
+                        </p>
+                    </div>
+                </div>
+            ) : null}
 
             {error ? (
                 <div
