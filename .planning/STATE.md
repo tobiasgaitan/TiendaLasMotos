@@ -398,3 +398,4 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 - **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
 - **Registro:** SSOT §34.41 · ROADMAP QWEN-WEB-20261222-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
 - **Resumen:** Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp.
+- **OBS de gobernanza (§34.41.1):** OBS-AUDITOR-COMMAND-PLACEHOLDER-001 CERRADA (protocolo: comandos sin placeholders, variables derivadas del output); OBS-PROMOTE-TLS-HANDSHAKE-001 CERRADA (ambiental: timeout TLS no reproducido; diagnóstico curl + env proxy como primer paso); OBS-CI-NODE-20-DEPRECATION-001 ABIERTA (no bloqueante: actions Node 20 en runners Node 24; ticket propio futuro).
