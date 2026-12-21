@@ -2069,3 +2069,21 @@ F. Invariantes
 1. creditos-calc.ts, src/types/creditos.ts, acciones y page de contratos, [id]/**, auditoría/**, bot-tiendalasmotos/** y firestore.rules intactos.
 2. Cero escrituras, cero lecturas Firestore en cliente, sin fieldOverrides, Faraday Cage intacto.
 3. §1–§34.37 byte-idénticas; §34.38 aditiva conforme al precedente §25.A.
+
+## §34.39 — WEB-DOC-SYNC-001 — Doble control documental del frontend
+
+- Estado: INTEGRADO SOBRE origin/beta (829470e) Y CERTIFICADO LOCALMENTE (2026-12-20); promoción y UAT pendientes de autorización del Director.
+- Versión: v8.9.22 sin bump. El tri-header de origin/beta ya estaba alineado en v8.9.22; este hito no lo altera.
+- Objeto: adaptar al frontend el doble control documental del backend (7 capas) respetando el NAMING LOCK del SSOT en raíz, el stack TypeScript/tsx y el denominador de test propio.
+- Integración C1: WEB-DOC-SYNC-001 se registró originalmente como §34.38 sobre otra base; origin/beta ya usaba §34.38 (QWEN-TKT-052), por lo que este addendum se renumera a §34.39 sin tocar ningún addendum de origin/beta.
+- Script canónico único: scripts/web_doc_sync.ts con check, certify, append-milestone, reconcile-hito, backfill y reconcile; lógica pura en scripts/lib/web-doc-sync/core.ts y hitos.ts.
+- Atomicidad (C5-214 en Node): journal .web_transaction.json, temporales .webtmp, backups .webbak, swap con fs.rename, recovery al inicio de cada comando y lock O_EXCL con detección de stale. El rename es atómico por archivo; el journal cubre el crash multi-archivo.
+- Gate D1 (tri-header): SSOT=STATE=ROADMAP=v8.9.22 -> check EXIT 0.
+- Gate D2 (NAMING LOCK): registry_sha256 pinneado en .planning/web-doc-sync.pin.json; el set de 17 colecciones canónicas debe ser idéntico; un renombre silencioso falla (reconcile --rekey exige razón).
+- Gate D3 (aritmética): N_previo + altas_gobernadas - exclusiones = N_actual por colección; historial_auditoria e historial_auditoria_inventario son append-only y nunca decrecen; un delta sin evidencia -> EXIT 1.
+- Pin de snapshot (solo lectura, ADC): 17 colecciones; conteos y aritmética en .planning/web-doc-sync.pin.json. Verificado --live sin drift en la base origin/beta.
+- Test canónico: src/test/vitest/web-ledger-pin.test.ts (un solo it). Hermético por defecto para CI sin credenciales; con WEB_LEDGER_PIN_LIVE=1 compara el conteo físico real contra el pin.
+- Denominador medido sobre origin/beta: npm run test:ci EXIT 0 = 165 smoke + 417 utils + 445 unit + 86 render = 1113; el unit incluye el pin nuevo (+1).
+- Gates: npx tsc --noEmit EXIT 0; npm run lint EXIT 0; npm run build EXIT 0; git diff --check limpio.
+- OBS: OBS-PSD-HEADING-34.37-LEGACY-001 (§34.37 sin ## ni guion; el parser tolera ambos formatos); OBS-DOC-TEST-BASELINE-384-STALE-001; OBS-PIN-CI-NO-CREDENTIALS-001 (el pin live no corre en CI; modo hermético documentado); OBS-WEB-DOC-SYNC-ATOMICITY-CROSS-FS-001.
+- Coherence: 1.00 por autopsia de diff canónico; tabla hunk->tarea en .planning/phases/050-web-doc-sync-001/VERIFICATION.md.

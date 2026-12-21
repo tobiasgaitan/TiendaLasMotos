@@ -2,7 +2,7 @@
 **Versión Actual:** v8.9.22
 **Fecha:** 2026-12-20
 **Rama Activa:** beta
-**Última actividad:** 2026-12-20 — QWEN-WEB-20261220-001 CERTIFICADO EN BETA (campos aditivos, PR #77 merge 18c50ce); QWEN-TKT-052 CERTIFICADO EN BETA (dashboard self-service + XLSX estilizado, PR #80 merge f90e8bf + hotfix PR #81 merge 537c72a, eval require precedent §9.E.3); quick-049 `UX-ESCANEADOR-COPY-001` CERRADO end-to-end; copy dinámico por `origen` para `filtro`, `filtro-referencia`, `creacion`, `edicion`; +4 render; scanner 21 + pure 28 + actions 100 + inventory; test:ci 384 + 86 + smoke + utils; build/tsc/lint/diff EXIT 0; fix `3a6eaf0` + docs `fac81ee` + `03d61ce`; PR #75 merge `2341422`, no squash; CI beta run #279 + main run #118; PSD v8.9.21 §34.36 + ROADMAP sin bump; no schema/logic; preexisting `read-financieras.mjs` untracked.
+**Última actividad:** 2026-12-20 — WEB-DOC-SYNC-001 integrado sobre origin/beta (C1, §34.39): doble control documental (D1/D2/D3 + pin de 17 colecciones, solo lectura); test:ci 1113 (165+417+445+86); tsc/lint/build/diff EXIT 0; WIP ajeno preservado.
 
 _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promovido a producción y cerrado end-to-end: PR #11 `5947d69` + CI beta `44674219295`; PR #12 `a07dc36` (bypass admin); CI prod `44676885590` (#77) success; `PARITY=PASS`; UAT producción 7/7._
 
@@ -378,3 +378,8 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 - **Gates:** `tsc`/`lint`/`test:ci` (444 unit + 86 render)/`build` EXIT 0; oráculo 001 DELTA=0; índices 35/35 sin drift.
 - **D6:** export write-once `export-2026-12-20T17-57-46-825Z.json` SHA-256 `899b205f…`; 3 contratos + 1 cliente existentes (el segundo cliente no existe), 0 pagos huérfanos, ledger conservado. Borrado NO ejecutado.
 - **Pendiente:** aprobación del hash D6, seed UAT por UI, sesiones reales, Lighthouse/Chrome Issues, push/PR/CI.
+
+## Implementación WEB-DOC-SYNC-001 — Doble control documental del frontend (2026-12-20)
+- **Estado:** INTEGRADO SOBRE origin/beta (829470e) Y CERTIFICADO LOCALMENTE (C1); verificación en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
+- **Registro:** SSOT §34.39 · ROADMAP WEB-DOC-SYNC-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
+- **Resumen:** WEB-DOC-SYNC-001 certificado localmente: doble control documental (D1/D2/D3 + pin de 17 colecciones, solo lectura); test:ci 1113 (165+417+445+86); tsc/lint/build/diff EXIT 0; fase 050; WIP ajeno intacto.

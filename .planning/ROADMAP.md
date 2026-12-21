@@ -357,3 +357,12 @@
 - [x] **Índices:** `pagos_inversores[email_inversor,fecha_registro]` y `remisiones_dinero[email_cobrador,fecha_registro]` READY; drift repo/GCP 35/35 = 0.
 - [ ] **D6 purga UAT:** export write-once + SHA-256 generado; aprobación del hash y borrado pendientes del Director.
 - [ ] **UAT beta:** seed por UI, sesiones admin/cobrador/inversor, XLSX en Excel/Sheets, Lighthouse/Chrome Issues; push/PR/CI pendientes.
+
+## WEB-DOC-SYNC-001 — Doble control documental del frontend (CERTIFICADO LOCAL, 2026-12-20)
+
+- [x] Script canónico `scripts/web_doc_sync.ts` + `scripts/lib/web-doc-sync/{core,hitos}.ts`.
+- [x] Gate fail-closed D1/D2/D3 y transacción atómica con journal y recovery.
+- [x] Pin de snapshot `.planning/web-doc-sync.pin.json` (17 colecciones, solo lectura).
+- [x] `src/test/vitest/web-ledger-pin.test.ts` (1 it hermético; live bajo `WEB_LEDGER_PIN_LIVE=1`).
+- [x] Gates: `test:ci` 1080 (165+401+425+89), `tsc`, `lint`, `build` y `git diff --check` EXIT 0.
+- [x] Fase GSD: `.planning/phases/050-web-doc-sync-001/`.

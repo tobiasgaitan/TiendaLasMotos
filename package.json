@@ -17,7 +17,8 @@
     "test:render": "vitest run --config vitest.render.config.mts",
     "test:ci": "npm run test:smoke && npm run test:utils && npm run test:unit && npm run test:render",
     "agent-eval": "PATH=\"$(pwd)/.agent/scripts:$PATH\" npx @tobiasgaitan/agent-cli eval",
-    "test:vision-multimodal": "tsx scripts/validar-vision-multimodal.ts --manifest scripts/fixtures/vision-multimodal/manifest.json --fotos scripts/fixtures/vision-multimodal/fotos --out scripts/fixtures/vision-multimodal/reporte.md"
+    "test:vision-multimodal": "tsx scripts/validar-vision-multimodal.ts --manifest scripts/fixtures/vision-multimodal/manifest.json --fotos scripts/fixtures/vision-multimodal/fotos --out scripts/fixtures/vision-multimodal/reporte.md",
+    "web:doc:sync": "tsx scripts/web_doc_sync.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
