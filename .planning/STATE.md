@@ -2,7 +2,7 @@
 **Versión Actual:** v8.9.22
 **Fecha:** 2026-12-20
 **Rama Activa:** beta
-**Última actividad:** 2026-12-20 — WEB-DOC-SYNC-001 integrado sobre origin/beta (C1, §34.39): doble control documental (D1/D2/D3 + pin de 17 colecciones, solo lectura); test:ci 1113 (165+417+445+86); tsc/lint/build/diff EXIT 0; WIP ajeno preservado.
+**Última actividad:** 2026-12-21 — WEB-DOC-SYNC-001-P2: promoción a producción registrada (merge 503f0d9, CI prod #121 success); CERTIFICADO EN PRODUCCIÓN; §34.40; sin bump v8.9.22; WIP ajeno preservado.
 
 _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promovido a producción y cerrado end-to-end: PR #11 `5947d69` + CI beta `44674219295`; PR #12 `a07dc36` (bypass admin); CI prod `44676885590` (#77) success; `PARITY=PASS`; UAT producción 7/7._
 
@@ -383,3 +383,13 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 - **Estado:** INTEGRADO SOBRE origin/beta (829470e) Y CERTIFICADO LOCALMENTE (C1); verificación en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
 - **Registro:** SSOT §34.39 · ROADMAP WEB-DOC-SYNC-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
 - **Resumen:** WEB-DOC-SYNC-001 certificado localmente: doble control documental (D1/D2/D3 + pin de 17 colecciones, solo lectura); test:ci 1113 (165+417+445+86); tsc/lint/build/diff EXIT 0; fase 050; WIP ajeno intacto.
+
+## Implementación WEB-DOC-SYNC-001-P2 — Promoción a producción WEB-DOC-SYNC-001 (2026-12-20)
+- **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
+- **Registro:** SSOT §34.40 · ROADMAP WEB-DOC-SYNC-001-P2 · pin `.planning/web-doc-sync.pin.json` actualizado.
+- **Resumen:** WEB-DOC-SYNC-001-P2: promoción a producción registrada (merge 503f0d9, CI #121); §34.40; sin bump v8.9.22.
+
+## Promoción a producción WEB-DOC-SYNC-001-P2 (2026-12-21)
+- **Estado:** CERTIFICADO EN PRODUCCIÓN (main 503f0d9; CI prod run 50715816155 = Actions #121 success).
+- **Registro:** SSOT §34.40 · ROADMAP WEB-DOC-SYNC-001-P2 · pin actualizado.
+- **Sin bump:** v8.9.22 permanece.

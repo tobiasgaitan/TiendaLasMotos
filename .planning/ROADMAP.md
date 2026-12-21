@@ -358,7 +358,7 @@
 - [ ] **D6 purga UAT:** export write-once + SHA-256 generado; aprobación del hash y borrado pendientes del Director.
 - [ ] **UAT beta:** seed por UI, sesiones admin/cobrador/inversor, XLSX en Excel/Sheets, Lighthouse/Chrome Issues; push/PR/CI pendientes.
 
-## WEB-DOC-SYNC-001 — Doble control documental del frontend (CERTIFICADO LOCAL, 2026-12-20)
+## WEB-DOC-SYNC-001 — Doble control documental del frontend (CERTIFICADO EN PRODUCCIÓN, 2026-12-21)
 
 - [x] Script canónico `scripts/web_doc_sync.ts` + `scripts/lib/web-doc-sync/{core,hitos}.ts`.
 - [x] Gate fail-closed D1/D2/D3 y transacción atómica con journal y recovery.
@@ -366,3 +366,9 @@
 - [x] `src/test/vitest/web-ledger-pin.test.ts` (1 it hermético; live bajo `WEB_LEDGER_PIN_LIVE=1`).
 - [x] Gates: `test:ci` 1080 (165+401+425+89), `tsc`, `lint`, `build` y `git diff --check` EXIT 0.
 - [x] Fase GSD: `.planning/phases/050-web-doc-sync-001/`.
+
+## WEB-DOC-SYNC-001-P2 — Registro de promoción a producción (2026-12-21)
+
+- [x] Promoción beta→main certificada: PR #84 merge 503f0d9; CI beta #287 success; CI prod run 50715816155 (#121) success.
+- [x] Sin squash; commits propios de main preservados (cb72ca9, 10a9fc4).
+- [x] Registro documental vía `append-milestone` (dogfooding); sin bump (v8.9.22).
