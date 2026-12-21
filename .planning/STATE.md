@@ -2,7 +2,7 @@
 **Versión Actual:** v8.9.22
 **Fecha:** 2026-12-20
 **Rama Activa:** beta
-**Última actividad:** 2026-12-21 — WEB-DOC-SYNC-001-P2: promoción a producción registrada (merge 503f0d9, CI prod #121 success); CERTIFICADO EN PRODUCCIÓN; §34.40; sin bump v8.9.22; WIP ajeno preservado.
+**Última actividad:** 2026-12-21 — Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp.
 
 _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promovido a producción y cerrado end-to-end: PR #11 `5947d69` + CI beta `44674219295`; PR #12 `a07dc36` (bypass admin); CI prod `44676885590` (#77) success; `PARITY=PASS`; UAT producción 7/7._
 
@@ -393,3 +393,8 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 - **Estado:** CERTIFICADO EN PRODUCCIÓN (main 503f0d9; CI prod run 50715816155 = Actions #121 success).
 - **Registro:** SSOT §34.40 · ROADMAP WEB-DOC-SYNC-001-P2 · pin actualizado.
 - **Sin bump:** v8.9.22 permanece.
+
+## Implementación QWEN-WEB-20261222-001 — Purga de conteos aprobados/rechazados pre-2026-12-04 con ratificación §34.14.G (2026-12-21)
+- **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
+- **Registro:** SSOT §34.41 · ROADMAP QWEN-WEB-20261222-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
+- **Resumen:** Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp.

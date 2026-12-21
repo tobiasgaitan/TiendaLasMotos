@@ -2097,3 +2097,15 @@ F. Invariantes
 - Linealidad: los commits propios de main (cb72ca9, 10a9fc4) se preservaron; origin/main..origin/beta = 0 tras la promoción.
 - Sin escrituras en Firestore; sin cambios de código; WIP ajeno preservado (6/6 hashes T0).
 - OBS-WEB-DOC-SYNC-APPEND-NO-HEADER-001: append-milestone no edita la línea Estado del header ni el estado de la sección del ROADMAP; ambas ediciones se hacen ancladas a línea en este ticket.
+
+## §34.41 — QWEN-WEB-20261222-001 — Purga de conteos aprobados/rechazados pre-2026-12-04 con ratificación §34.14.G
+
+- Estado: PURGA APLICADA (2026-12-21) con ratificación §34.14.G y autorización literal del Director en chat QWEN.
+- Manifiesto P2 certificado: `8c72e8ced523363d24a4802d1ff46a0f72b1695078989477643cbedfb633b97f` (`p2-censo-20261221T190409Z/manifest.json`, write-once 0444).
+- Whitelist purgada docId por docId: `d29af48f-20c9-419a-b245-f437a78bd749` (rechazado) y `f01eb5c8-b594-4efa-8e31-a06e720ca516` (aprobado); 2 fotos espejo; 3 blobs (2 espejo + huérfano `ae4b9d81-fe11-4817-93e7-8f0daa494b82.png`); 0 fichas ALTA_APROBACION.
+- Ficha INGESTA_F2 protegida intacta: `55eEUwbqwghfvRuz6HHI` (import_key presente).
+- Asiento ledger CREATE: `kzuPIjGuUQnAPO4l8Cwp`, documento_id `LOTE-PURGA-APROBADOS-PRE-2026-12-04`, operacion `CREATE`, registrado_por `t05KiQCGQgUWFARvczn3nuXp9Qz2`; SHA-256 canónico `452900dd2acb05247bfe7dd31d6aba286359cb56d0ad8d70d8b387a022aae1bb`; `apply-result.json` SHA-256 `e54815e5e7ff58f95bc82cad896513890312a0c7aba6c3e8963c1a8b7467206c`.
+- Paridad post: conteos 51 a 49; fotos 51 a 49; inventario_repuestos 21257 sin cambio; historial_auditoria_inventario 21288 a 21289; pendiente_revision 49 a 49 (8 fronterizas del 2026-12-04 conservadas); blobs conservados 115.
+- Evidencia write-once fuera del repo: `/Users/tobiasgaitangallego/opencode-evidence/qwen-web-20261222-001/p3-apply-20261221T202249Z/` (`apply-report.md`, `apply-result.json`, `apply-result.sha256`, 0444).
+- Post-purga `web_doc_sync reconcile --live --exclusiones=conteos_pendientes_repuestos:2,fotos_inventario:2 --altas=historial_auditoria_inventario:1 --reason=QWEN-WEB-20261222-001`: D3 PASS 17 colecciones; `check --live` EXIT 0.
+- Supersede: `OBS-PROD-UAT-T03-RESIDUALES` cerrada como artefacto histórico no purgable; los asientos `zSU4morH3XMHjchMhXDn` y `phlilrbb1FlfGtehi5uX` permanecen y prohíben update/delete.

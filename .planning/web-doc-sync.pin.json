@@ -3,14 +3,14 @@
   "ticket": "WEB-DOC-SYNC-001",
   "canonical_version": "v8.9.22",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-21T02:51:57.961Z",
+  "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 234588,
-    "sha256": "4c3d8aab9469dd639d78a3a5e9b332794b365fccea4d53c364f1de7ba0b62add"
+    "bytes": 236530,
+    "sha256": "86cbd795ce4657706f783f12b2792fe694917d7b6d8e0efa95559ffc444ff1a8"
   },
-  "last_addendum": "§34.40",
+  "last_addendum": "§34.41",
   "genesis": false,
   "collections": [
     {
@@ -27,27 +27,33 @@
       "append_only": false,
       "n_previo": 51,
       "altas_gobernadas": 0,
-      "exclusiones": 0,
-      "n_actual": 51,
-      "evidence": []
+      "exclusiones": 2,
+      "n_actual": 49,
+      "evidence": [
+        "QWEN-WEB-20261222-001"
+      ]
     },
     {
       "name": "fotos_inventario",
       "append_only": false,
       "n_previo": 51,
       "altas_gobernadas": 0,
-      "exclusiones": 0,
-      "n_actual": 51,
-      "evidence": []
+      "exclusiones": 2,
+      "n_actual": 49,
+      "evidence": [
+        "QWEN-WEB-20261222-001"
+      ]
     },
     {
       "name": "historial_auditoria_inventario",
       "append_only": true,
       "n_previo": 21288,
-      "altas_gobernadas": 0,
+      "altas_gobernadas": 1,
       "exclusiones": 0,
-      "n_actual": 21288,
-      "evidence": []
+      "n_actual": 21289,
+      "evidence": [
+        "QWEN-WEB-20261222-001"
+      ]
     },
     {
       "name": "historial_auditoria",
@@ -182,6 +188,16 @@
       "ticket": "WEB-DOC-SYNC-001-P2",
       "addendum": "§34.40",
       "title": "Promoción a producción WEB-DOC-SYNC-001",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "QWEN-WEB-20261222-001",
+      "addendum": "§34.41",
+      "title": "Purga de conteos aprobados/rechazados pre-2026-12-04 con ratificación §34.14.G",
       "docs": [
         "SSOT",
         "STATE",
