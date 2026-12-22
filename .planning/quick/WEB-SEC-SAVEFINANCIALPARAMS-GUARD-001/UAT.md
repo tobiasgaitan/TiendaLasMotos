@@ -5,19 +5,19 @@
 ## Estado
 
 - Evidencia local: COMPLETA (tests, tsc, lint, build).
-- UAT runtime beta: PENDIENTE de ejecución por el Director/operador autorizado. No se declara PASS sin salida real.
+- UAT runtime beta: CERTIFICADO por el Director (orden QWEN-WEB-20261222-SEC-002, 2026-12-22) para los escenarios 1 y 2. El escenario 3 no fue reportado en la certificación.
 
 ## Matriz
 
 | # | Rol | Flujo | Resultado esperado | Resultado | Evidencia |
 |---|-----|-------|--------------------|-----------|-----------|
-| 1 | asesor activo (conexion@tiendalasmotos.com) | /admin/financial-parameters → editar → Guardar | toast de error "Permiso denegado: se requiere rol admin o superadmin activo"; sin persistencia al recargar | PENDIENTE | |
-| 2 | admin activo | mismo flujo | toast "Cambios guardados exitosamente"; persistencia al recargar | PENDIENTE | |
-| 3 | admin inactivo | mismo flujo | rechazo con mensaje de permiso; sin persistencia | PENDIENTE | |
+| 1 | asesor activo (conexion@tiendalasmotos.com) | /admin/financial-parameters → editar → Guardar | toast de error "Permiso denegado: se requiere rol admin o superadmin activo"; sin persistencia al recargar | PASS | Certificación del Director (QWEN-WEB-20261222-SEC-002) |
+| 2 | admin activo | mismo flujo | toast "Cambios guardados exitosamente"; persistencia al recargar | PASS | Certificación del Director (QWEN-WEB-20261222-SEC-002) |
+| 3 | admin inactivo | mismo flujo | rechazo con mensaje de permiso; sin persistencia | PENDIENTE | Cubierto por test unitario; sin UAT reportado |
 
 ## Evidencia local (worktree ../TiendaLasMotos-savefinancial-001)
 
-- Commit de código: ae990ff
+- Commit de código: ae990ff (PR #94, merge beta 2ebf800).
 - `npx vitest run src/test/vitest/actions.test.ts`: 114 PASS (10 nuevos casos de guard).
 - `npm run test:ci`: EXIT 0 (smoke + utils + 483 unit + 89 render).
 - `npx tsc --noEmit`, `npm run lint`, `npm run build`, `git diff --check`: EXIT 0.

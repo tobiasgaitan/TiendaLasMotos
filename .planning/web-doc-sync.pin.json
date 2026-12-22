@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.24",
+  "canonical_version": "v8.9.25",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 245750,
-    "sha256": "f1069ca9b13d973dc724f7b8e9055167001ca4f0fa8890c0324e8f93dced8b89"
+    "bytes": 247192,
+    "sha256": "d82de35a17412747899e48e558da8c2ba927c7cf7446edb2469d2496b0aa8124"
   },
-  "last_addendum": "§34.43",
+  "last_addendum": "§34.44",
   "genesis": false,
   "collections": [
     {
@@ -216,8 +216,8 @@
     },
     {
       "ticket": "WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001",
-      "addendum": "§34.43",
-      "title": "Guard de rol en saveFinancialParams",
+      "addendum": "§34.44",
+      "title": "Guard de rol en saveFinancialParams (UAT runtime certificado)",
       "docs": [
         "SSOT",
         "STATE",
