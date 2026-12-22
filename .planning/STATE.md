@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.24
-**Fecha:** 2026-12-21
+**Versión Actual:** v8.9.25
+**Fecha:** 2026-12-22
 **Rama Activa:** beta
-**Última actividad:** 2026-12-22 — WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 implementado localmente: guard admin/superadmin activo en saveFinancialParams; test:ci EXIT 0 (483 unit + 89 render); UAT runtime beta pendiente.
+**Última actividad:** 2026-12-22 — WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001: UAT runtime beta certificado (asesor rechazado, admin persiste); PSD v8.9.25 §34.44; pin sincronizado.
 
 _Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -404,3 +404,8 @@ _Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificad
 - **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
 - **Registro:** SSOT §34.43 · ROADMAP WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
 - **Resumen:** WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 implementado localmente: guard admin/superadmin activo en saveFinancialParams; test:ci EXIT 0 (483 unit + 89 render); UAT runtime beta pendiente.
+
+## Certificación UAT WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 — Guard de rol en saveFinancialParams (2026-12-22)
+- **Estado:** UAT RUNTIME BETA CERTIFICADO por el Director (orden QWEN-WEB-20261222-SEC-002); promoción a main pendiente de autorización.
+- **Registro:** SSOT §34.44 · ROADMAP WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 · pin `.planning/web-doc-sync.pin.json` actualizado (v8.9.25).
+- **Resumen:** asesor rechazado con toast "Permiso denegado: se requiere rol admin o superadmin activo"; admin activo persiste correctamente. Gates locales: test:ci EXIT 0, tsc/lint/build EXIT 0, web_doc_sync check PASS, web-ledger-pin PASS.
