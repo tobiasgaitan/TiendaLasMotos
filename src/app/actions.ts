@@ -1,7 +1,8 @@
 'use server';
 
 import { z } from "zod";
-import { getDb } from "@/lib/firebase-admin";
+import { getAdminAuth, getDb } from "@/lib/firebase-admin";
+import { resolverRol } from "@/lib/auth/resolve-rol";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -253,18 +254,75 @@ const financialMatrixSchema = z.object({
     lastUpdated: z.string().optional(),
 });
 
+/** Mensaje único de rechazo por rol/estado para la mutación de configuración financiera. */
+const MENSAJE_PERMISO_DENEGADO = 'Permiso denegado: se requiere rol admin o superadmin activo';
+
+type GuardAdminFinanciero =
+    | { ok: true; uid: string; email: string }
+    | { ok: false; message: string };
+
+/**
+ * Guard de autorización para mutaciones de `financial_config`.
+ *
+ * El Admin SDK ignora `firestore.rules` (que ya exige `esAdminActivo()`), por lo
+ * que esta Server Action es la barrera efectiva. Contrato:
+ *  - Cookie `__session` obligatoria (session cookie oficial creada en login).
+ *  - `verifySessionCookie` valida la firma; el email se canonicaliza.
+ *  - `sys_admin_users/{email}` por docId debe existir, tener `active === true`
+ *    (chequeo estricto) y rol canónico `admin` o `superadmin` (`resolverRol`
+ *    tolera el campo legacy `role`).
+ * Fail-closed: cualquier excepción o dato ausente deniega la escritura.
+ */
+async function requireAdminFinancieroActivo(): Promise<GuardAdminFinanciero> {
+    const cookieStore = await cookies();
+    const sessionCookie = cookieStore.get('__session')?.value;
+
+    if (!sessionCookie) {
+        return { ok: false, message: 'No autorizado (Session Cookie Missing)' };
+    }
+
+    try {
+        const decoded = await getAdminAuth().verifySessionCookie(sessionCookie);
+        const email =
+            typeof decoded.email === 'string'
+                ? decoded.email.toLowerCase().trim()
+                : '';
+
+        if (!email) {
+            return { ok: false, message: 'No autorizado. Sesión inválida.' };
+        }
+
+        const snap = await getDb().collection('sys_admin_users').doc(email).get();
+        if (!snap.exists) {
+            return { ok: false, message: MENSAJE_PERMISO_DENEGADO };
+        }
+
+        const data = (snap.data() ?? {}) as Record<string, unknown>;
+        const rol = resolverRol(data);
+        if (data.active !== true || (rol !== 'admin' && rol !== 'superadmin')) {
+            return { ok: false, message: MENSAJE_PERMISO_DENEGADO };
+        }
+
+        return { ok: true, uid: decoded.uid, email };
+    } catch (error) {
+        console.error('[financial-params] Verificación de sesión falló:', error);
+        return { ok: false, message: 'No autorizado. Sesión inválida.' };
+    }
+}
+
 /**
  * saveFinancialParams
  * Acción de servidor para guardar la matriz de parámetros financieros.
- * Implementa validación estructural mediante Zod y reporte de errores detallado.
+ * Implementa guard de rol+activo, validación estructural mediante Zod y
+ * reporte de errores detallado.
  */
 export async function saveFinancialParams(data: any) {
     try {
-        const cookieStore = await cookies();
-        const sessionCookie = cookieStore.get('__session');
-
-        if (!sessionCookie) {
-            return { success: false, message: "No autorizado (Session Cookie Missing)" };
+        // Guard de rol ANTES de validar y de cualquier escritura: solo
+        // admin/superadmin activos pueden mutar configuración financiera.
+        const guard = await requireAdminFinancieroActivo();
+        if (!guard.ok) {
+            return { success: false, message: guard.message };
         }
 
         const validated = financialMatrixSchema.safeParse(data);
@@ -273,7 +331,10 @@ export async function saveFinancialParams(data: any) {
             return { success: false, message: `Datos de matriz inválidos: ${errorDetails}` };
         }
 
-        // [ADMIN SDK LOCK] Bypassing security rules for trusted config mutation
+        // [ADMIN SDK LOCK] Bypassing security rules for trusted config mutation.
+        // El bypass es intencional SOLO después de requireAdminFinancieroActivo():
+        // el Admin SDK ignora firestore.rules (allow write: if esAdminActivo()),
+        // por lo que el guard de rol/activo de arriba es la barrera efectiva.
         const adminDb = getDb();
         const docRef = adminDb.collection('financial_config').doc('general').collection('global_params').doc('global_params');
         

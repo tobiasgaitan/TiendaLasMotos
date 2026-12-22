@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.23
+**Versión Canónica Vigente:** v8.9.24
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -384,3 +384,10 @@
 - [x] Pin de snapshot actualizado (`.planning/web-doc-sync.pin.json`).
 - [x] OBS de gobernanza §34.41.1: OBS-AUDITOR-COMMAND-PLACEHOLDER-001 y OBS-PROMOTE-TLS-HANDSHAKE-001 CERRADAS.
 - [ ] OBS-CI-NODE-20-DEPRECATION-001 abierta (no bloqueante; ticket propio futuro).
+
+## WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 — Guard de rol en saveFinancialParams (2026-12-22)
+
+- [x] Guard admin/superadmin activo en `src/app/actions.ts` (`saveFinancialParams`).
+- [x] 10 tests de guard en `src/test/vitest/actions.test.ts`; `npm run test:ci` EXIT 0.
+- [x] Registro SSOT §34.43 y pin de snapshot sincronizado (v8.9.24).
+- [ ] UAT runtime beta (Director) y promoción a main pendientes de autorización.

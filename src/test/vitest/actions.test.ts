@@ -12,26 +12,60 @@ const mockState = vi.hoisted(() => {
     let fallarSedes = false;
     let fallarLedger = false;
 
-    const makeRef = (collection: string, id?: string) => {
-        const ref = {
-            kind: 'doc' as const,
-            collection,
-            id: id ?? `auto-${++sequence}`,
+    type MockDocRef = {
+        kind: 'doc';
+        id: string;
+        readonly path: string;
+        get: () => Promise<{
+            exists: boolean;
+            data: () => Record<string, unknown> | undefined;
+        }>;
+        set: (
+            data: Record<string, unknown>,
+            options?: { merge?: boolean }
+        ) => Promise<void>;
+        collection: (sub: string) => {
+            doc: (subId?: string) => MockDocRef;
+        };
+    };
+
+    const makeRef = (collection: string, id?: string): MockDocRef => {
+        const docId = id ?? `auto-${++sequence}`;
+        return {
+            kind: 'doc',
+            id: docId,
             get path() {
-                return `${this.collection}/${this.id}`;
+                return `${collection}/${docId}`;
             },
             get: async () => {
-                const data = docs.get(`${collection}/${ref.id}`);
+                const data = docs.get(`${collection}/${docId}`);
                 return {
                     exists: data !== undefined,
                     data: () => data,
                 };
             },
+            set: async (data, options) => {
+                const anterior = options?.merge
+                    ? docs.get(`${collection}/${docId}`) ?? {}
+                    : {};
+                docs.set(`${collection}/${docId}`, {
+                    ...anterior,
+                    ...data,
+                });
+                writes.push({
+                    path: `${collection}/${docId}`,
+                    kind: 'set',
+                    data: { ...data },
+                });
+            },
+            collection: (sub: string) => ({
+                doc: (subId?: string) =>
+                    makeRef(`${collection}/${docId}/${sub}`, subId),
+            }),
         };
-        return ref;
     };
 
-    type MockRef = ReturnType<typeof makeRef>;
+    type MockRef = MockDocRef;
 
     interface MockDoc {
         id: string;
@@ -326,6 +360,33 @@ const mockState = vi.hoisted(() => {
     };
 });
 
+/**
+ * Estado de la session cookie `__session` para saveFinancialParams.
+ * `verifySessionCookie` valida la cookie y devuelve el email configurado.
+ */
+const mockSession = vi.hoisted(() => {
+    const state = {
+        cookie: 'session-cookie' as string | null,
+        email: 'admin@test.com' as string | null,
+        cookieInvalida: false,
+        reset() {
+            state.cookie = 'session-cookie';
+            state.email = 'admin@test.com';
+            state.cookieInvalida = false;
+        },
+    };
+    return state;
+});
+
+vi.mock('next/headers', () => ({
+    cookies: async () => ({
+        get: (name: string) =>
+            name === '__session' && mockSession.cookie !== null
+                ? { name, value: mockSession.cookie }
+                : undefined,
+    }),
+}));
+
 vi.mock('@/lib/firebase-admin', () => ({
     getDb: () => mockState.db,
     getFieldPath: () => ({
@@ -336,6 +397,15 @@ vi.mock('@/lib/firebase-admin', () => ({
             uid: 'uid-asesor',
             email: 'asesor@test.com',
         }),
+        verifySessionCookie: async (cookie: string) => {
+            if (mockSession.cookieInvalida || cookie !== mockSession.cookie) {
+                throw new Error('session cookie inválida');
+            }
+            return {
+                uid: 'uid-session',
+                email: mockSession.email ?? undefined,
+            };
+        },
     }),
 }));
 
@@ -393,6 +463,7 @@ import { crearCategoriaRepuesto } from '@/app/admin/inventario-categorias/action
 import { editarCategoriaRepuesto } from '@/app/admin/inventario-categorias/actions/editarCategoria';
 import { eliminarCategoriaRepuesto } from '@/app/admin/inventario-categorias/actions/eliminarCategoria';
 import { listarCategoriasRepuestos } from '@/app/admin/inventario-categorias/actions/listarCategorias';
+import { saveFinancialParams } from '@/app/actions';
 
 const UUID = '550e8400-e29b-41d4-a716-446655440000';
 const FOTO_URL =
@@ -497,6 +568,13 @@ function seedAsesor() {    vi.mocked(requireActorInventario).mockResolvedValueOn
     });
 }
 
+function seedAdminUser(
+    email: string,
+    data: Record<string, unknown> = { email, rol: 'admin', active: true }
+) {
+    mockState.docs.set(`sys_admin_users/${email}`, data);
+}
+
 function prepararAdmin() {
     vi.mocked(requireActorInventario).mockResolvedValue({
         uid: 'uid-admin',
@@ -550,6 +628,7 @@ function ledgerWrites() {
 
 beforeEach(() => {
     mockState.reset();
+    mockSession.reset();
     mockState.docs.set('configuracion/general/sedes/sede-1', {
         id: 'sede-1',
         name: 'Sede Principal',
@@ -3042,5 +3121,181 @@ describe('QWEN-WEB-20261222-001 P1 exportarAprobadosXlsx', () => {
         ).toBe('2026-12-03 23:59:59');
         expect(formatearFechaBogota(null)).toBe('');
         expect(formatearFechaBogota('no-es-fecha')).toBe('');
+    });
+});
+
+describe('saveFinancialParams guard de rol', () => {
+    const MATRIZ_VALIDA = {
+        rows: [
+            {
+                id: '0-99',
+                label: '0 - 99 cc',
+                minCC: 0,
+                maxCC: 99,
+                registrationCredit: 700000,
+                registrationCash: 530000,
+            },
+        ],
+    };
+
+    function writesFinancial() {
+        return mockState.writes.filter((write) =>
+            write.path.startsWith('financial_config/')
+        );
+    }
+
+    it('asesor activo autenticado -> permiso denegado y cero escrituras', async () => {
+        mockSession.email = 'asesor@test.com';
+        seedAdminUser('asesor@test.com', {
+            email: 'asesor@test.com',
+            rol: 'asesor',
+            active: true,
+        });
+
+        const resultado = await saveFinancialParams(MATRIZ_VALIDA);
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toBe(
+            'Permiso denegado: se requiere rol admin o superadmin activo'
+        );
+        expect(writesFinancial()).toHaveLength(0);
+    });
+
+    it('admin activo -> persiste la matriz en financial_config', async () => {
+        seedAdminUser('admin@test.com');
+
+        const resultado = await saveFinancialParams(MATRIZ_VALIDA);
+
+        expect(resultado.success).toBe(true);
+        const writes = writesFinancial();
+        expect(writes).toHaveLength(1);
+        expect(writes[0].path).toBe(
+            'financial_config/general/global_params/global_params'
+        );
+        expect(writes[0].data.rows).toEqual(MATRIZ_VALIDA.rows);
+        expect(
+            mockState.docs.get(
+                'financial_config/general/global_params/global_params'
+            )?.rows
+        ).toEqual(MATRIZ_VALIDA.rows);
+    });
+
+    it('admin inactivo -> permiso denegado y cero escrituras', async () => {
+        seedAdminUser('admin@test.com', {
+            email: 'admin@test.com',
+            rol: 'admin',
+            active: false,
+        });
+
+        const resultado = await saveFinancialParams(MATRIZ_VALIDA);
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toBe(
+            'Permiso denegado: se requiere rol admin o superadmin activo'
+        );
+        expect(writesFinancial()).toHaveLength(0);
+    });
+
+    it('superadmin activo -> persiste la matriz', async () => {
+        seedAdminUser('admin@test.com', {
+            email: 'admin@test.com',
+            rol: 'superadmin',
+            active: true,
+        });
+
+        const resultado = await saveFinancialParams(MATRIZ_VALIDA);
+
+        expect(resultado.success).toBe(true);
+        expect(writesFinancial()).toHaveLength(1);
+    });
+
+    it('cookie __session ausente -> no autorizado y cero escrituras', async () => {
+        mockSession.cookie = null;
+        seedAdminUser('admin@test.com');
+
+        const resultado = await saveFinancialParams(MATRIZ_VALIDA);
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toBe(
+            'No autorizado (Session Cookie Missing)'
+        );
+        expect(writesFinancial()).toHaveLength(0);
+    });
+
+    it('cookie inválida -> no autorizado, loguea y cero escrituras', async () => {
+        const error = vi
+            .spyOn(console, 'error')
+            .mockImplementation(() => {});
+        mockSession.cookieInvalida = true;
+        seedAdminUser('admin@test.com');
+
+        const resultado = await saveFinancialParams(MATRIZ_VALIDA);
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toBe('No autorizado. Sesión inválida.');
+        expect(error).toHaveBeenCalledWith(
+            '[financial-params] Verificación de sesión falló:',
+            expect.any(Error)
+        );
+        expect(writesFinancial()).toHaveLength(0);
+    });
+
+    it('usuario inexistente en sys_admin_users -> permiso denegado', async () => {
+        mockSession.email = 'fantasma@test.com';
+
+        const resultado = await saveFinancialParams(MATRIZ_VALIDA);
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toBe(
+            'Permiso denegado: se requiere rol admin o superadmin activo'
+        );
+        expect(writesFinancial()).toHaveLength(0);
+    });
+
+    it('admin con active ausente -> permiso denegado (chequeo estricto)', async () => {
+        seedAdminUser('admin@test.com', {
+            email: 'admin@test.com',
+            rol: 'admin',
+        });
+
+        const resultado = await saveFinancialParams(MATRIZ_VALIDA);
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toBe(
+            'Permiso denegado: se requiere rol admin o superadmin activo'
+        );
+        expect(writesFinancial()).toHaveLength(0);
+    });
+
+    it('admin activo con payload inválido -> rechazo Zod y cero escrituras', async () => {
+        seedAdminUser('admin@test.com');
+
+        const resultado = await saveFinancialParams({
+            rows: [
+                {
+                    id: '0-99',
+                    label: '0 - 99 cc',
+                    registrationCredit: -1,
+                    registrationCash: 0,
+                },
+            ],
+        });
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toContain('Datos de matriz inválidos');
+        expect(writesFinancial()).toHaveLength(0);
+    });
+
+    it('admin activo con campo legacy role -> persiste (tolerancia resolverRol)', async () => {
+        seedAdminUser('admin@test.com', {
+            email: 'admin@test.com',
+            role: 'admin',
+            active: true,
+        });
+
+        const resultado = await saveFinancialParams(MATRIZ_VALIDA);
+
+        expect(resultado.success).toBe(true);
+        expect(writesFinancial()).toHaveLength(1);
     });
 });

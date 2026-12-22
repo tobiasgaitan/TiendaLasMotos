@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.23
+**Versión Actual:** v8.9.24
 **Fecha:** 2026-12-21
 **Rama Activa:** beta
-**Última actividad:** 2026-12-21 — WEB-SEC-FIREBASE-HARDENING-001 en curso: headers hardened desplegados y verificados en beta; reglas validadas en emulador 19/19 con deploy project-wide pendiente de go/no-go del Director; XSS FlipCard mitigado con DOMPurify; workflows pineados a SHA.
+**Última actividad:** 2026-12-22 — WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 implementado localmente: guard admin/superadmin activo en saveFinancialParams; test:ci EXIT 0 (483 unit + 89 render); UAT runtime beta pendiente.
 
 _Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -399,3 +399,8 @@ _Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificad
 - **Registro:** SSOT §34.41 · ROADMAP QWEN-WEB-20261222-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
 - **Resumen:** Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp.
 - **OBS de gobernanza (§34.41.1):** OBS-AUDITOR-COMMAND-PLACEHOLDER-001 CERRADA (protocolo: comandos sin placeholders, variables derivadas del output); OBS-PROMOTE-TLS-HANDSHAKE-001 CERRADA (ambiental: timeout TLS no reproducido; diagnóstico curl + env proxy como primer paso); OBS-CI-NODE-20-DEPRECATION-001 ABIERTA (no bloqueante: actions Node 20 en runners Node 24; ticket propio futuro).
+
+## Implementación WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 — Guard de rol en saveFinancialParams (2026-12-22)
+- **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
+- **Registro:** SSOT §34.43 · ROADMAP WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
+- **Resumen:** WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 implementado localmente: guard admin/superadmin activo en saveFinancialParams; test:ci EXIT 0 (483 unit + 89 render); UAT runtime beta pendiente.
