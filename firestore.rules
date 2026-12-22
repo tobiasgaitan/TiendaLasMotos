@@ -14,6 +14,31 @@ service cloud.firestore {
       ).data.rol;
     }
 
+    // BOT-SEC-PROSPECTS-RULES-IMPL-001 — helpers fail-closed para prospectos.
+    // No reemplazan rolActual(): exigen email de token y perfil existente.
+    function emailTokenValido() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email != '';
+    }
+
+    function perfilActualExiste() {
+      return emailTokenValido()
+        && exists(
+          /databases/$(database)/documents/sys_admin_users/$(request.auth.token.email.lower())
+        );
+    }
+
+    function esAdminActivo() {
+      return perfilActualExiste()
+        && get(
+          /databases/$(database)/documents/sys_admin_users/$(request.auth.token.email.lower())
+        ).data.active == true
+        && get(
+          /databases/$(database)/documents/sys_admin_users/$(request.auth.token.email.lower())
+        ).data.rol in ['admin', 'superadmin'];
+    }
+
     // 0. Nota P5 — la autorización de ESCRITURAS vive en Server Actions
     // (Admin SDK, ignora reglas). Aquí: writes de cliente denegados en
     // sys_admin_users y sys_permissions_matrix; lecturas autenticadas
@@ -21,8 +46,27 @@ service cloud.firestore {
 
     // 1. Reglas existentes para el panel nuevo y catálogo
     match /pagina/catalogo/items/{item} { allow read: if true; allow write: if request.auth != null; }
-    match /leads/{lead} { allow create: if true; allow read, update, delete: if request.auth != null; }
-    match /prospectos/{document} { allow create: if true; allow read, update, delete: if request.auth != null; }
+    match /leads/{lead} {
+      allow create: if request.resource.data.keys().hasAll(['nombre', 'telefono'])
+        && request.resource.data.nombre is string
+        && request.resource.data.telefono is string
+        && request.resource.data.telefono.matches('^[+]?[0-9]{10,15}$')
+        && request.resource.data.nombre.size() < 100
+        && request.resource.data.telefono.size() < 20;
+      allow read, update, delete: if request.auth != null;
+    }
+
+    // BOT-SEC-PROSPECTS-RULES-IMPL-001 — Prospectos: PII de clientes.
+    // create: denegado a todo cliente (las altas entran por submitLead/Admin SDK).
+    // get/list/delete: solo admin o superadmin ACTIVOS (active == true, rol canónico).
+    // update de cliente: únicamente el booleano human_help_requested.
+    match /prospectos/{document} {
+      allow create: if false;
+      allow get, list, delete: if esAdminActivo();
+      allow update: if esAdminActivo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['human_help_requested'])
+        && request.resource.data.human_help_requested is bool;
+    }
     match /sys_admin_users/{document} {
       allow get: if request.auth != null;
       allow list: if request.auth != null
@@ -39,7 +83,7 @@ service cloud.firestore {
     match /imported_tables/{document=**} { allow read: if request.auth != null; }
     match /configuracion/general/sedes/{document=**} { allow read: if true; allow write: if request.auth != null; }
     match /configuracion/general_info { allow read: if true; allow write: if request.auth != null; }
-    match /configuracion/{document=**} { allow read: if request.auth != null; allow write: if request.auth != null; }
+    match /configuracion/{document=**} { allow read: if request.auth != null; allow write: if esAdminActivo(); }
     match /settings/{document=**} { allow read: if true; }
     match /config/{document=**} { allow read: if true; allow write: if false; }
     match /panel/{document=**} { allow read: if request.auth != null; }
@@ -53,11 +97,19 @@ service cloud.firestore {
     match /etiquetas/{document=**} { allow read: if true; }
     match /traducciones/{document=**} { allow read: if request.auth != null; }
     match /ui_texts/{document=**} { allow read: if true; }
-    match /financial_config/{document=**} { allow read: if true; allow write: if request.auth != null; }
+    match /financial_config/{document=**} { allow read: if request.auth != null; allow write: if esAdminActivo(); }
 
     // Reglas de Anomalías y Alertas (SSOT v8.4.1 - v8.4.4)
-    match /anomalias/{document} { allow read, write: if request.auth != null; }
-    match /sys_alerts/{document} { allow read, write: if request.auth != null; }
+    match /anomalias/{document} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if esAdminActivo();
+    }
+    match /sys_alerts/{document} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if esAdminActivo();
+    }
 
     // 3. Módulo de Gestión de Créditos y Renting (Fase 9) — NAMING LOCK
     // Todas las escrituras viajan por Server Actions (Admin SDK, ignora reglas).
@@ -121,6 +173,17 @@ service cloud.firestore {
         && request.auth.token.email != null
         && rolActual() in ['superadmin', 'admin'];
       allow create, update, delete: if false;
+    }
+
+    // BOT-SEC-DOCS-PRIV-PANEL-001 — Documentos de identidad privados.
+    // La metadata y el binario solo se entregan por el gateway server-side
+    // (Admin SDK, ignora reglas) tras autenticar, autorizar y auditar.
+    // Cliente: cero lectura/escritura (ni admin, ni asesor, ni auditor).
+    match /documentos/{documento} {
+      allow read, write: if false;
+    }
+    match /auditoria_documentos/{asiento} {
+      allow read, write: if false;
     }
 
     // Regla de seguridad por defecto
