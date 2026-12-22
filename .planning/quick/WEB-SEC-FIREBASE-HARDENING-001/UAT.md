@@ -69,7 +69,7 @@
 - STATE.md y ROADMAP.md sincronizados a v8.9.23.
 - Verificación final local: `npm run test:ci` EXIT 0 (473 unit + 89 render), `npm run lint` EXIT 0, `npm run build` EXIT 0.
 - Gitleaks 8.30.1 (`--exclude-path` no existe en esta versión; equivalentes vía `[allowlist].paths` para `.next/`, `.firebase/`, `.serena/`, `node_modules/`): 5 hallazgos clasificados → 3 en `.env.local` (archivo local ignorado, fuera del árbol versionado), 1 en `firebase_config.json` (config web pública de Firebase, falso positivo), 1 en `scripts/lib/inv-ingesta-utils.ts:559` (literal `EAN13_COLISION_MAESTRA`, falso positivo). 0 secretos activos en el árbol versionado (OBS-WEB-SEC-GITLEAKS-EXCLUDE-PATH-FLAG-001).
-- Commits atómicos y PR a beta: pendientes de ejecución en esta misma sesión.
+- Commits atómicos en rama aislada y PR #91 abierto hacia `beta` (https://github.com/tobiasgaitan/TiendaLasMotos/pull/91); **no mergeado** por decisión del Director (2026-12-21), a la espera de UAT runtime.
 
 ## Matriz de coherencia (ticket → evidencia)
 
