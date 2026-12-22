@@ -1,10 +1,10 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.22
-**Fecha:** 2026-12-20
+**Versión Actual:** v8.9.23
+**Fecha:** 2026-12-21
 **Rama Activa:** beta
-**Última actividad:** 2026-12-21 — Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp.
+**Última actividad:** 2026-12-21 — WEB-SEC-FIREBASE-HARDENING-001 en curso: headers hardened desplegados y verificados en beta; reglas validadas en emulador 19/19 con deploy project-wide pendiente de go/no-go del Director; XSS FlipCard mitigado con DOMPurify; workflows pineados a SHA.
 
-_Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promovido a producción y cerrado end-to-end: PR #11 `5947d69` + CI beta `44674219295`; PR #12 `a07dc36` (bypass admin); CI prod `44676885590` (#77) success; `PARITY=PASS`; UAT producción 7/7._
+_Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
 ## Estado de Módulos
 - **WEB-038 (Inventario Repuestos):** COMPLETADO. 
