@@ -12,7 +12,8 @@ jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout v4.1.0
+      - uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608
 
       - name: WEB-042 secret guard
         run: |
@@ -75,7 +76,8 @@ jobs:
           ok "B4"
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        # actions/setup-node v4.0.2
+        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8
         with:
           node-version: 22
 
