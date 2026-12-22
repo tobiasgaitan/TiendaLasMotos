@@ -41,8 +41,18 @@
   - `documentos`/`auditoria_documentos`: denegado a anónimo, asesor, admin y superadmin.
 - **OBS-WEB-SEC-CONFIG-GENERAL-INFO-WRITE-AUTH-001:** `configuracion/general_info` (L85) y `configuracion/general/sedes/**` (L84) permiten `write` a cualquier autenticado (incluido asesor o admin inactivo) porque sus reglas específicas preceden a la endurecida `configuracion/{document=**}` (L86). No se corrige: `firestore.rules` sin ediciones por mandato. Requiere ticket propio.
 - Contenido: el archivo validado incluye también reglas de `prospectos`/`sys_admin_users` (BOT-SEC-PROSPECTS-RULES-IMPL-001) y `documentos`/`auditoria_documentos` (BOT-SEC-DOCS-PRIV-PANEL-001); el deploy project-wide las aplicaría todas.
-- **Deploy project-wide: NO ejecutado.** Pendiente go/no-go explícito del Director.
-- UAT runtime con cuentas reales asesor/admin/superadmin: pendiente (credenciales del Director).
+- **Deploy project-wide: EJECUTADO** el 2026-12-22 con **GO explícito del Director** (certificación QWEN-WEB-20261222-SEC-001). `firebase deploy --only firestore:rules --project tiendalasmotos`: reglas compiladas OK y release completada. Archivo desplegado = 194 líneas, SHA-256 `b28d335b…` (mismo validado, sin ediciones).
+- UAT runtime contra reglas vivas (REST anónimo con la API key web pública):
+  - anon read `leads` (list) → **403**
+  - anon create lead sin `telefono` → **403**
+  - anon create lead con `telefono: "abc"` → **403**
+  - anon read/write `documentos` → **403 / 403**
+  - anon read `auditoria_documentos` → **403**
+  - anon write `configuracion` → **403**
+  - anon read `financial_config` → **403**
+  - Esto prueba comportamiento nuevo en vivo (antes un anónimo podía crear cualquier lead).
+- **PENDIENTE: escenarios autenticados (asesor/admin/superadmin) con cuentas reales.** No se recibieron credenciales en el GO; no se crean usuarios ni datos de prueba en producción sin autorización. Escenarios 2 (lead válido permitido), 3 (asesor), 4 (admin/superadmin) y create permitido quedan cubiertos en emulador (19/19) y pendientes en runtime real.
+- OBS-WEB-SEC-CONFIG-GENERAL-INFO-WRITE-AUTH-001 se resolverá en WEB-SEC-CONFIG-PRECEDENCE-001 (ticket separado indicado por el Director).
 
 ## Fase 3 — Pinning de workflows
 
@@ -69,7 +79,8 @@
 - STATE.md y ROADMAP.md sincronizados a v8.9.23.
 - Verificación final local: `npm run test:ci` EXIT 0 (473 unit + 89 render), `npm run lint` EXIT 0, `npm run build` EXIT 0.
 - Gitleaks 8.30.1 (`--exclude-path` no existe en esta versión; equivalentes vía `[allowlist].paths` para `.next/`, `.firebase/`, `.serena/`, `node_modules/`): 5 hallazgos clasificados → 3 en `.env.local` (archivo local ignorado, fuera del árbol versionado), 1 en `firebase_config.json` (config web pública de Firebase, falso positivo), 1 en `scripts/lib/inv-ingesta-utils.ts:559` (literal `EAN13_COLISION_MAESTRA`, falso positivo). 0 secretos activos en el árbol versionado (OBS-WEB-SEC-GITLEAKS-EXCLUDE-PATH-FLAG-001).
-- Commits atómicos en rama aislada y PR #91 abierto hacia `beta` (https://github.com/tobiasgaitan/TiendaLasMotos/pull/91); **no mergeado** por decisión del Director (2026-12-21), a la espera de UAT runtime.
+- Commits atómicos en rama aislada y PR #91 mergeado a `beta` con merge normal (commit `c2b8a62`) por GO del Director. CI beta falló por el pin de snapshot (versión v8.9.23 vs pin v8.9.22); corregido en PR #92 (`fix/web-sec-001-pin-sync`, merge `7a89ff7`) actualizando solo `canonical_version`, `ssot` y `last_addendum` del pin. CI beta posterior: **success** (run 50976103022) con deploy beta.
+- Headers reverificados tras el deploy de CI: HTTP 200 + COOP/X-Frame/X-Content-Type/CSP en `/` y `/admin/login` (SSR).
 
 ## Matriz de coherencia (ticket → evidencia)
 
@@ -77,13 +88,13 @@
 | --- | --- | --- |
 | Headers hardened en ambos targets | `firebase.json` + `curl -I` beta estático/SSR | PASS |
 | Deploy beta solo (`hosting:beta`) | Log de deploy + release complete | PASS |
-| Reglas desplegadas + UAT runtime real | Emulador 19/19; deploy NO ejecutado | GATED (Director) |
+| Reglas desplegadas + UAT runtime real | Deploy OK (GO Director); denegaciones anónimas verificadas en vivo; autenticados pendientes de cuentas | PARTIAL |
 | XSS FlipCard mitigado | DOMPurify + test 3/3 + `test:render` 89/89 | PASS |
 | Supply chain SHA completo | workflows + grep vacío | PASS |
 | `.env.production` fuera del índice | `git ls-files` falla; ignorado | PASS |
 | Secretos separados beta/prod + rotación | Evidencia de bloqueo en ROTATION.md | BLOCKED (P2 documentado) |
-| PSD v8.9.23 + STATE/ROADMAP | Header v8.9.23 + §34.42 | PASS |
+| PSD v8.9.23 + STATE/ROADMAP | Header v8.9.23 + §34.42 + pin sincronizado | PASS |
 | Cero secretos activos en árbol versionado | gitleaks con exclusiones + clasificación | PASS |
 
-**Coherencia del alcance ejecutado:** 7/7 checks ejecutados con evidencia = **1.00**.
-**Gates externos pendientes:** deploy project-wide de reglas + UAT runtime con cuentas reales (Director). El score final ≥ 0.95 se certifica al cerrar ese gate.
+**Coherencia del alcance ejecutado:** 7/7 checks con evidencia = **1.00**.
+**Gates externos pendientes:** UAT runtime autenticado (cuentas asesor/admin/superadmin), separación de secretos y promoción beta→main con UAT del Director. El score final ≥ 0.95 se certifica al cerrar esos gates.
