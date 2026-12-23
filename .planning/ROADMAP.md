@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.29
+**Versión Canónica Vigente:** v8.9.30
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -435,13 +435,15 @@
 - [x] Fase 1: autopsia grep; solo L84/L85 laxas dentro de `configuracion/`, ninguna con `write: if true`.
 - [x] Fase 2: diff de 2 líneas (`write: esAdminActivo()`); emulador Firestore 14/14 PASS.
 - [x] Fase 3: lint y `git diff --check` EXIT 0; tsc con 34 errores preexistentes de entorno idénticos antes/después.
-- [x] Fase 4: commit 396f55f + documentación GSD quick; sin deploy (pendiente GO del Director).
+- [x] Fase 4: commit 396f55f + documentación GSD quick (c4f61e3).
+- [x] Fase 5: deploy de reglas al proyecto compartido tiendalasmotos y UAT runtime beta (asesor denegado; admin activo escribe; lectura pública intacta).
+- [x] Fase 6: PSD v8.9.30 §34.49; OBS-WEB-SEC-CONFIG-GENERAL-INFO-WRITE-AUTH-001 CERRADA.
 
 ## Backlog de Seguridad (2026-12-23)
 
 ### Tickets Pendientes de WEB-SEC-AUDIT-INTEGRAL-001
 
-- [x] **WEB-SEC-CONFIG-PRECEDENCE-001** (HIGH): Endurecer reglas de configuracion/general_info y configuracion/general/sedes/** (CERRADO 2026-12-23; `396f55f`; emulador 14/14)
+- [x] **WEB-SEC-CONFIG-PRECEDENCE-001** (HIGH): Endurecer reglas de configuracion/general_info y configuracion/general/sedes/** (CERTIFICADO 2026-12-24; `396f55f` + `c4f61e3`; emulador 14/14; §34.49)
 - [ ] **WEB-SEC-GLOBAL-PARAMS-PUBLIC-READ-001** (MEDIUM): Lecturas públicas de global_params en componentes cliente
 - [ ] **WEB-SEC-FIREBASE-FUNCTIONS-V2-MIGRATION-001** (HIGH): Migrar firebase-functions 4→7
 - [ ] **WEB-SEC-FIREBASE-TOOLS-16-BREAKING-REVIEW-001** (LOW): Revisar breaking changes de firebase-tools 16

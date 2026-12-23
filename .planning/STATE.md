@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.29
+**Versión Actual:** v8.9.30
 **Fecha:** 2026-12-24
 **Rama Activa:** beta
-**Última actividad:** 2026-12-23 — WEB-SEC-CONFIG-PRECEDENCE-001: escritura de configuracion/general_info y configuracion/general/sedes/** endurecida a esAdminActivo(); emulador 14/14 PASS; commit 396f55f; sin deploy.
+**Última actividad:** 2026-12-24 — WEB-SEC-CONFIG-PRECEDENCE-001 CERTIFICADO END-TO-END: deploy de reglas al proyecto compartido + UAT runtime beta; PSD v8.9.30 §34.49; OBS-WEB-SEC-CONFIG-GENERAL-INFO-WRITE-AUTH-001 CERRADA; commits 396f55f + c4f61e3.
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -59,7 +59,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 | 048 | WEB-INV-ESCANEADOR-003 CERRADO end-to-end: QR verification TVS rechazo URL + resolución 1920x1080 + hints + retry + OCR printed N\d{7}; PSD v8.9.21 §34.35; PR #72 merge normal no squash; CI beta+main success; OBS QR URL + webcam baja resolución; Lighthouse `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`; agent-eval E401 not hidden | 2026-12-08 | `2a9b4a4` + `62cd6b7` + `0d34546` + merge `32abd19` | `.planning/quick/048-web-inv-escaneador-003/` |
 | 049 | UX-ESCANEADOR-COPY-001 CERRADO end-to-end: copy dinámico `textoPorOrigen` por `origen` (`filtro`, `filtro-referencia`, `creacion`, `edicion`); 4 tests render; 21 render + 28 scanner + 100 actions + inventory; test:ci 384 + 86; build/tsc/lint/diff EXIT 0; sólo copy + test; no schema/logic; §34.34.E.2 levantada sólo copy; PSD §34.36; v8.9.21 sin bump; PR #75 `--merge`, no squash; CI beta/main success | 2026-12-08 | fix `3a6eaf0373bbc4784ad91ecbab598733e689f5c4` + docs `fac81ee`, `03d61ce`; merge `2341422` | `.planning/quick/049-ux-escaner-copy-001/` |
 | WEB-SEC-FIREBASE-FUNCTIONS-V2-MIGRATION-001 | Migración de Cloud Functions triggers a v2 API (scheduledSync, manualSyncBot, updateUsuryRates); cutover gen1→gen2 con delete+deploy; runtime 3/3 v2; smoke 403 | 2026-12-24 | `f9fb865` + `e4a1a49` | `functions/src/` |
-| WEB-SEC-CONFIG-PRECEDENCE-001 | Escritura de configuracion/general_info y configuracion/general/sedes/** endurecida a esAdminActivo(); emulador 14/14 PASS; lint y diff --check EXIT 0; tsc con 34 errores preexistentes de entorno idénticos antes/después; Coherence 0.96 | 2026-12-23 | `396f55f` | `.planning/quick/WEB-SEC-CONFIG-PRECEDENCE-001.md` |
+| WEB-SEC-CONFIG-PRECEDENCE-001 | Escritura de configuracion/general_info y configuracion/general/sedes/** endurecida a esAdminActivo(); emulador 14/14 PASS; deploy reglas al proyecto compartido + UAT runtime beta (asesor denegado, admin activo escribe); lint y diff --check EXIT 0; tsc con 34 errores preexistentes de entorno idénticos antes/después; Coherence 0.96 | 2026-12-24 | `396f55f` + `c4f61e3` | `.planning/quick/WEB-SEC-CONFIG-PRECEDENCE-001.md` |
 
 - **WEB-LEGACY-CONFIG-001 (Migración params mailer):** COMPLETADO. Resolver .value() en runtime dentro de sendErrorEmail, cero functions.config(), deploy beta exitoso (commits 25388fc, dedbabf).
 - **WEB-044-P1 Tier A (CERTIFICADO):** O-38 forward-only certificado en runtime beta (`revisado_por` UID; ledger UID+email; sin backfill). MT-02 cerrado como `NO_GHOST_OBSERVADO`; MT-03 sin trigger; O-37 reconvertido a `OBS-O37-NO-REPRODUCIBLE-PERFIL-NORMAL`. MT-04.C estático OK; runtime no curable en Tier A por `sw.js` byte-idéntico y prohibición de bump/unregister; derivado a Tier B. MT-06 ALL PASSED. Commits `c02e5e3`/`1cf14b6`/`1dc538e`/`5707b9e`; CI #183 success.
