@@ -1,5 +1,5 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.28
+**Versión Actual:** v8.9.29
 **Fecha:** 2026-12-22
 **Rama Activa:** beta
 **Última actividad:** 2026-12-23 — hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO.
