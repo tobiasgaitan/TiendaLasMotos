@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "gcp-api-key",
+  "Description": "Uncovered a GCP API key, which could lead to unauthorized access to Google Cloud services and data breaches.",
+  "StartLine": 12,
+  "EndLine": 12,
+  "StartColumn": 19,
+  "EndColumn": 58,
+  "Match": "REDACTED\"",
+  "Secret": "REDACTED",
+  "File": "firebase_config.json",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.753226,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "firebase_config.json:gcp-api-key:12"
+ },
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 559,
+  "EndLine": 559,
+  "StartColumn": 18,
+  "EndColumn": 58,
+  "Match": "token.motivo === 'REDACTED'",
+  "Secret": "REDACTED",
+  "File": "scripts/lib/inv-ingesta-utils.ts",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.697846,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "scripts/lib/inv-ingesta-utils.ts:generic-api-key:559"
+ }
+]

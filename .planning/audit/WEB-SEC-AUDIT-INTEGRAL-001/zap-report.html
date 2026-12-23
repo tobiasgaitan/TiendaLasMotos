@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>DAST OWASP ZAP — PENDIENTE · WEB-SEC-AUDIT-INTEGRAL-001</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; color: #111827; }
+  h1 { border-bottom: 3px solid #b91c1c; padding-bottom: .5rem; }
+  .pendiente { background: #fef2f2; border: 1px solid #b91c1c; color: #7f1d1d; padding: 1rem 1.25rem; border-radius: .5rem; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #d1d5db; padding: .5rem .6rem; text-align: left; vertical-align: top; font-size: .92rem; }
+  th { background: #f3f4f6; }
+  code, pre { background: #f3f4f6; padding: .15rem .35rem; border-radius: .25rem; font-size: .85rem; }
+  pre { padding: .75rem; overflow-x: auto; }
+  .ok { color: #065f46; font-weight: 600; }
+  .warn { color: #92400e; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>DAST con OWASP ZAP</h1>
+<p><strong>Ticket:</strong> WEB-SEC-AUDIT-INTEGRAL-001 · <strong>Certificación:</strong> QWEN-WEB-20261222-SEC-003<br>
+<strong>Fecha de ejecución:</strong> 2026-12-22 · <strong>Alcance:</strong> <code>https://tiendalasmotos-beta.web.app</code> (solo beta, nunca producción)</p>
+
+<div class="pendiente">
+  PENDIENTE — OWASP ZAP no instalado. No se ejecutó escaneo activo ni spider. Este documento no contiene hallazgos DAST.
+</div>
+
+<h2>1. Verificación de disponibilidad (evidencia real)</h2>
+<table>
+  <tr><th>Check</th><th>Comando</th><th>Resultado</th></tr>
+  <tr><td>Binario en PATH</td><td><code>which zap zap.sh</code></td><td class="warn">NO_ENCONTRADO</td></tr>
+  <tr><td>App macOS</td><td><code>ls /Applications/ZAP.app</code></td><td class="warn">NO_ENCONTRADO</td></tr>
+  <tr><td>Cask Homebrew</td><td><code>brew list --cask | grep -i zap</code></td><td class="warn">NO instalado</td></tr>
+</table>
+
+<h2>2. Evidencia pasiva disponible (sin ZAP)</h2>
+<p>Capturada con <code>curl -I</code> contra el objetivo beta el 2026-12-22.</p>
+<table>
+  <tr><th>Endpoint</th><th>HTTP</th><th>Cabeceras observadas</th></tr>
+  <tr>
+    <td><code>/</code></td>
+    <td class="ok">200</td>
+    <td>Content-Security-Policy (default-src 'self', object-src 'none', frame-ancestors 'none') ·
+        Cross-Origin-Opener-Policy: same-origin · X-Frame-Options: DENY ·
+        X-Content-Type-Options: nosniff · Strict-Transport-Security: max-age=31556926; includeSubDomains; preload ·
+        Server: Google Frontend</td>
+  </tr>
+  <tr>
+    <td><code>/admin/login</code></td>
+    <td class="ok">200</td>
+    <td>Mismas cabeceras endurecidas (CSP, COOP, X-Frame, X-Content-Type, HSTS).</td>
+  </tr>
+</table>
+<p><strong>Observaciones pasivas:</strong> no se observan <code>Referrer-Policy</code> ni
+<code>Permissions-Policy</code> en la respuesta; la CSP mantiene <code>unsafe-inline</code> en
+<code>script-src</code>/<code>style-src</code> (documentado en el threat model). Estas
+observaciones no sustituyen un DAST.</p>
+
+<h2>3. Comando oficial sugerido cuando ZAP esté instalado</h2>
+<pre>zap.sh -cmd -quickurl https://tiendalasmotos-beta.web.app \
+  -quickprogress \
+  -quickout .planning/audit/WEB-SEC-AUDIT-INTEGRAL-001/zap-report.html</pre>
+<p>Instalación sugerida: <code>brew install --cask zap</code> o descarga oficial
+(<a href="https://www.zaproxy.org/download/">zaproxy.org/download</a>), con Java 17+ (hay Java 27).</p>
+
+<h2>4. Limitaciones y riesgo residual</h2>
+<ul>
+  <li><span class="warn">Sin spider ni active scan:</span> XSS reflejado/almacenado, inyección, CSRF y
+      configuraciones inseguras no se han probado dinámicamente.</li>
+  <li><span class="warn">Sin autenticación:</span> el escaneo rápido no cubre rutas tras login
+      (panel admin, Server Actions). Se requiere contexto autenticado para un DAST completo.</li>
+  <li><span class="warn">Solo beta:</span> los resultados podrían diferir de producción; nunca
+      apuntar el active scan a producción.</li>
+  <li>Riesgo residual: <strong>MEDIO</strong> hasta ejecutar ZAP. Mitigado parcialmente por el SAST
+      (Semgrep), SCA (Trivy), reglas Firestore auditadas y las cabeceras endurecidas verificadas.</li>
+</ul>
+
+<h2>5. Criterio de cierre</h2>
+<p>Ejecutar ZAP (spider + active scan) contra beta con contexto autenticado cuando el Director
+autorice la instalación, y reemplazar este documento por el reporte real
+(<code>-quickout</code> o reporte HTML de ZAP).</p>
+
+</body>
+</html>
