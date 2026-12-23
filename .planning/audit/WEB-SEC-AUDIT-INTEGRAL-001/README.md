@@ -285,7 +285,7 @@ aplicación, reglas, workflows ni manifests.**
 | Gates CI propuestos | `ci-security-gates.md` | PASS |
 | Restricciones (sin cambios en `src/**`, reglas, workflows, manifests) | `git diff --name-only origin/beta...HEAD` | PASS |
 | PSD v8.9.26 §34.45 + pin | commit documental + `web_doc_sync check` | PASS (local) |
-| PR a beta + CI beta | merge normal | Gestionado tras publicar |
+| PR a beta + CI beta | PR #97 merge normal (NO squash) `b12bef4` · run `51220786206` success | PASS |
 
 **Coherencia del alcance ejecutado: 1.00** en los 11 checks locales con salida
 real. Pendientes externos declarados sin falso PASS: DAST (ZAP no instalado),
