@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.27
+**Versión Actual:** v8.9.28
 **Fecha:** 2026-12-22
 **Rama Activa:** beta
-**Última actividad:** 2026-12-23 — actualización SCA con Trivy 0C/2H y gates locales verdes.
+**Última actividad:** 2026-12-23 — hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO.
 
 _Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -419,3 +419,8 @@ _Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificad
 - **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
 - **Registro:** SSOT §34.46 · ROADMAP WEB-SEC-DEPENDENCIES-UPGRADE-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
 - **Resumen:** actualización SCA con Trivy 0C/2H y gates locales verdes.
+
+## Implementación WEB-SEC-PRESUPUESTO-500-HOTFIX-001 — Hotfix 500 en /presupuesto por regla financial_config (2026-12-23)
+- **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
+- **Registro:** SSOT §34.47 · ROADMAP WEB-SEC-PRESUPUESTO-500-HOTFIX-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
+- **Resumen:** hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO.

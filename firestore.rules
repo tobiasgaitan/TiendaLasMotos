@@ -97,6 +97,12 @@ service cloud.firestore {
     match /etiquetas/{document=**} { allow read: if true; }
     match /traducciones/{document=**} { allow read: if request.auth != null; }
     match /ui_texts/{document=**} { allow read: if true; }
+    // WEB-SEC-PRESUPUESTO-500-HOTFIX-001 — lectura pública acotada del simulador
+    // (/presupuesto, ficha de producto y buscador). global_params y el resto de
+    // financial_config siguen exigiendo autenticación; writes solo admin activo.
+    match /financial_config/general/cities/{city} { allow read: if true; }
+    match /financial_config/general/tarifas_soat/{rate} { allow read: if true; }
+    match /financial_config/general/financieras/{entity} { allow read: if true; }
     match /financial_config/{document=**} { allow read: if request.auth != null; allow write: if esAdminActivo(); }
 
     // Reglas de Anomalías y Alertas (SSOT v8.4.1 - v8.4.4)
