@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.26",
+  "canonical_version": "v8.9.28",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 252740,
-    "sha256": "a0829ac5a662fb0d613227d3c5117a234ec34ce20828ec6d14b9f083caab60aa"
+    "bytes": 255852,
+    "sha256": "94f515428be46a03f2337efd46d9f1089a5130aae33eec76a9742c24622aa4db"
   },
-  "last_addendum": "§34.45",
+  "last_addendum": "§34.47",
   "genesis": false,
   "collections": [
     {
@@ -228,6 +228,26 @@
       "ticket": "WEB-SEC-AUDIT-INTEGRAL-001",
       "addendum": "§34.45",
       "title": "Auditoría integral de seguridad web (SAST/SCA/secrets/reglas/DAST/STRIDE/compliance/IRP/gates)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-DEPENDENCIES-UPGRADE-001",
+      "addendum": "§34.46",
+      "title": "Actualización de dependencias con CVEs CRITICAL/HIGH",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-PRESUPUESTO-500-HOTFIX-001",
+      "addendum": "§34.47",
+      "title": "Hotfix 500 en /presupuesto por regla financial_config",
       "docs": [
         "SSOT",
         "STATE",
