@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.25",
+  "canonical_version": "v8.9.26",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 247192,
-    "sha256": "d82de35a17412747899e48e558da8c2ba927c7cf7446edb2469d2496b0aa8124"
+    "bytes": 252740,
+    "sha256": "a0829ac5a662fb0d613227d3c5117a234ec34ce20828ec6d14b9f083caab60aa"
   },
-  "last_addendum": "§34.44",
+  "last_addendum": "§34.45",
   "genesis": false,
   "collections": [
     {
@@ -218,6 +218,16 @@
       "ticket": "WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001",
       "addendum": "§34.44",
       "title": "Guard de rol en saveFinancialParams (UAT runtime certificado)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-AUDIT-INTEGRAL-001",
+      "addendum": "§34.45",
+      "title": "Auditoría integral de seguridad web (SAST/SCA/secrets/reglas/DAST/STRIDE/compliance/IRP/gates)",
       "docs": [
         "SSOT",
         "STATE",
