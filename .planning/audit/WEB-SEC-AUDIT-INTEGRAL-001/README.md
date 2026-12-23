@@ -310,7 +310,8 @@ aplicación, reglas, workflows ni manifests.**
 | Gates CI propuestos | `ci-security-gates.md` | PASS |
 | Restricciones (sin cambios en `src/**`, reglas, workflows, manifests) | `git diff --name-only origin/beta...HEAD` | PASS |
 | PSD v8.9.26 §34.45 + pin | commit documental + `web_doc_sync check` | PASS (local) |
-| PR a beta + CI beta | PR #97 merge normal (NO squash) `b12bef4` · run `51220786206` success | PASS |
+| PR a beta + CI beta | PR #97 merge normal (NO squash) `b12bef4` · run `51220786206` success; PR #98 (evidencia ZAP) merge normal `c2fe4b8` · run `51236777164` success | PASS |
+| Promoción beta→main + CI prod | PR #99 merge normal (NO squash; bypass admin autorizado, `OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO`) `eada785` · run `51237641816` success | PASS |
 
 **Coherencia del alcance ejecutado: 1.00** en los 11 checks locales con salida
 real. Pendientes externos declarados sin falso PASS: DAST completo (el acotado ya se ejecutó), UAT runtime y promoción a `main`.
