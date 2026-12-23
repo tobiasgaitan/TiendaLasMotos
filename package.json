@@ -30,20 +30,20 @@
     "dompurify": "^3.5.2",
     "exceljs": "^4.4.0",
     "firebase": "^11.1.0",
-    "firebase-admin": "^13.0.1",
+    "firebase-admin": "^13.10.0",
     "framer-motion": "^12.23.26",
-    "hono": "^4.11.9",
-    "jspdf": "^3.0.4",
-    "jspdf-autotable": "^5.0.2",
+    "hono": "^4.12.25",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^0.562.0",
-    "markdown-it": "^14.1.0",
-    "next": "^16.1.1",
-    "papaparse": "^5.5.3",
+    "markdown-it": "^14.3.4",
+    "next": "16.5.3",
+    "papaparse": "^5.7.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.68.0",
     "react-number-format": "^5.4.4",
-    "sharp": "^0.33.5",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.7",
     "zod": "^3.24.1"
   },
@@ -60,7 +60,7 @@
     "eslint": "^9",
     "eslint-config-next": "^16.1.1",
     "fake-indexeddb": "^6.2.8",
-    "firebase-tools": "^15.1.0",
+    "firebase-tools": "^16.0.1",
     "jsdom": "29.1.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
@@ -69,9 +69,26 @@
     "vitest": "^5.1.0"
   },
   "optionalDependencies": {
-    "@img/sharp-linux-x64": "^0.34.5"
+    "@img/sharp-linux-x64": "^0.35.6"
   },
   "overrides": {
-    "protobufjs": "^7.5.4"
+    "protobufjs": "^7.6.6",
+    "websocket-driver": "^0.8.3",
+    "tmp": "^0.2.7",
+    "path-to-regexp@0": "^0.1.13",
+    "brace-expansion@1": "1.1.22",
+    "brace-expansion@2": "2.1.8",
+    "minimatch@3": "3.1.5",
+    "minimatch@5": "5.1.9",
+    "@grpc/grpc-js@1.9": "1.9.16",
+    "@grpc/grpc-js@1.14": "1.14.7",
+    "@fastify/busboy": "^3.2.1",
+    "@types/request": {
+      "form-data": "2.5.7"
+    },
+    "unzipper": "0.12.5",
+    "@firebase/database-types": "1.0.22",
+    "form-data": "4.0.7",
+    "eslint-plugin-react-hooks": "7.0.1"
   }
 }
