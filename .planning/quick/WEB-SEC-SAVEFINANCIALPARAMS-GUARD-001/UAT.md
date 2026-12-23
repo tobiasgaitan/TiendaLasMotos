@@ -26,3 +26,12 @@
 
 - Registrar los valores originales de la matriz antes de editar y restaurarlos después de la prueba del admin.
 - Capturar el toast y una recarga posterior para certificar ausencia/presencia de persistencia.
+
+## Promoción a producción (QWEN-WEB-20261222-SEC-002)
+
+- Autorización: Director, orden de promoción `beta→main` (2026-12-22/23).
+- Beta: PR #95 mergeado (merge `410b52c`); CI beta run `51199917835` success.
+- Promoción: PR #96 `beta→main`, merge normal (NO squash) con bypass admin autorizado; merge commit `1928ccc`; mergedAt `2026-12-23T00:24:14Z`.
+- CI producción: run `51207743717` (Deploy to Firebase Hosting) success.
+- Headers verificados en `https://tiendalasmotos.com` (curl -I): `content-security-policy` (default-src 'self', object-src 'none', frame-ancestors 'none'), `cross-origin-opener-policy: same-origin`, `x-frame-options: DENY`, `x-content-type-options: nosniff`.
+- PSD vigente: v8.9.25 con §34.44.
