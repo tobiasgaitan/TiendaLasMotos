@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as admin from "firebase-admin";
 import axios from "axios";
 import { sendErrorEmail } from "./mailer";
@@ -42,10 +42,13 @@ interface UsuryData {
  * 
  * @returns Promise<void>
  */
-export const updateUsuryRates = functions.runWith({ memory: "512MB" }).pubsub
-    .schedule("0 3 1 * *") // Run at 3:00 AM on the 1st of every month
-    .timeZone("America/Bogota")
-    .onRun(async (context) => {
+export const updateUsuryRates = onSchedule(
+    {
+        schedule: "0 3 1 * *", // Run at 3:00 AM on the 1st of every month
+        timeZone: "America/Bogota",
+        memory: "512MiB",
+    },
+    async () => {
         console.log("Starting Scheduled Usury Rate Update...");
 
         try {
@@ -154,5 +157,5 @@ export const updateUsuryRates = functions.runWith({ memory: "512MB" }).pubsub
             throw error;
         }
 
-        return null;
-    });
+    }
+);
