@@ -1,7 +1,10 @@
 
-import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 import { defineSecret } from "firebase-functions/params";
+import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onRequest } from "firebase-functions/v2/https";
+import type { Request } from "firebase-functions/v2/https";
+import type { Response } from "express";
 import axios from "axios";
 import * as cheerio from "cheerio";
 
@@ -286,15 +289,19 @@ async function runPriceSync() {
 // 1. Scheduled Function (Monthly: Day 1 at 3:00 AM)
 // Timezone: America/Bogota ideally, but standard crontab is UTC usually in Firebase unless specified.
 // Configuring for 'America/Bogota'
-export const scheduledSync = functions.runWith({ memory: "1GB", timeoutSeconds: 540 }).pubsub
-    .schedule("0 3 1 * *")
-    .timeZone("America/Bogota")
-    .onRun(async (context) => {
+export const scheduledSync = onSchedule(
+    {
+        schedule: "0 3 1 * *",
+        timeZone: "America/Bogota",
+        memory: "1GiB",
+        timeoutSeconds: 540,
+    },
+    async () => {
         console.log("Starting scheduled price sync...");
         const result = await runPriceSync();
         console.log("Scheduled sync finished:", result);
-        return null;
-    });
+    }
+);
 
 // [NEW] Usury Rate Bot
 export * from './usuryRateBot';
@@ -303,7 +310,7 @@ export * from './usuryRateBot';
 export * from './sendUserInvitation';
 
 // 2. Manual HTTP Trigger
-export const manualSyncBot = functions.runWith({ memory: "1GB", timeoutSeconds: 540, secrets: [cronSecret.name] }).https.onRequest(async (req, res) => {
+export const manualSyncBot = onRequest({ memory: "1GiB", timeoutSeconds: 540, secrets: [cronSecret.name] }, async (req: Request, res: Response) => {
     // Security: read the runtime secret; fail closed if absent.
     const validationToken = process.env.CRON_SECRET_TOKEN;
     if (!validationToken) {

@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.28",
+  "canonical_version": "v8.9.30",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 255852,
-    "sha256": "94f515428be46a03f2337efd46d9f1089a5130aae33eec76a9742c24622aa4db"
+    "bytes": 260291,
+    "sha256": "92fd7fcce10d17316bdfffca4cc058f9f00c0c5dc37cee0a65b3c8d6c3fc5212"
   },
-  "last_addendum": "§34.47",
+  "last_addendum": "§34.49",
   "genesis": false,
   "collections": [
     {
@@ -248,6 +248,26 @@
       "ticket": "WEB-SEC-PRESUPUESTO-500-HOTFIX-001",
       "addendum": "§34.47",
       "title": "Hotfix 500 en /presupuesto por regla financial_config",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-FIREBASE-FUNCTIONS-V2-MIGRATION-001",
+      "addendum": "§34.48",
+      "title": "Migración de Cloud Functions v1 a v2 API",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-CONFIG-PRECEDENCE-001",
+      "addendum": "§34.49",
+      "title": "Endurecimiento de precedencia de escritura en configuracion/general_info y sedes",
       "docs": [
         "SSOT",
         "STATE",

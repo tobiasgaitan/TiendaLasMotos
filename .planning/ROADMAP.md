@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.28
+**Versión Canónica Vigente:** v8.9.30
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -429,3 +429,27 @@
 - [x] Fase 2: PSD v8.9.28 §34.47, pin sincronizado y PR a beta.
 - [ ] Fase 3: deploy project-wide de reglas con GO del Director y verificación live en beta y producción.
 - [ ] Fase 4: UAT runtime beta del Director y promoción beta→main.
+
+## WEB-SEC-CONFIG-PRECEDENCE-001 — Precedencia de reglas en configuracion (2026-12-23)
+
+- [x] Fase 1: autopsia grep; solo L84/L85 laxas dentro de `configuracion/`, ninguna con `write: if true`.
+- [x] Fase 2: diff de 2 líneas (`write: esAdminActivo()`); emulador Firestore 14/14 PASS.
+- [x] Fase 3: lint y `git diff --check` EXIT 0; tsc con 34 errores preexistentes de entorno idénticos antes/después.
+- [x] Fase 4: commit 396f55f + documentación GSD quick (c4f61e3).
+- [x] Fase 5: deploy de reglas al proyecto compartido tiendalasmotos y UAT runtime beta (asesor denegado; admin activo escribe; lectura pública intacta).
+- [x] Fase 6: PSD v8.9.30 §34.49; OBS-WEB-SEC-CONFIG-GENERAL-INFO-WRITE-AUTH-001 CERRADA.
+
+## Backlog de Seguridad (2026-12-23)
+
+### Tickets Pendientes de WEB-SEC-AUDIT-INTEGRAL-001
+
+- [x] **WEB-SEC-CONFIG-PRECEDENCE-001** (HIGH): Endurecer reglas de configuracion/general_info y configuracion/general/sedes/** (CERTIFICADO 2026-12-24; `396f55f` + `c4f61e3`; emulador 14/14; §34.49)
+- [ ] **WEB-SEC-GLOBAL-PARAMS-PUBLIC-READ-001** (MEDIUM): Lecturas públicas de global_params en componentes cliente
+- [ ] **WEB-SEC-FIREBASE-FUNCTIONS-V2-MIGRATION-001** (HIGH): Migrar firebase-functions 4→7
+- [ ] **WEB-SEC-FIREBASE-TOOLS-16-BREAKING-REVIEW-001** (LOW): Revisar breaking changes de firebase-tools 16
+- [ ] **WEB-SEC-NEXT-ESLINT-CONFIG-ALIGN-001** (LOW): Alinear eslint-config-next con Next 16.5.3
+- [ ] **WEB-SEC-UNZIPPER-EXCELJS-CONTRACT-001** (LOW): Verificar contrato unzipper/ExcelJS
+- [ ] **WEB-SEC-FIREBASE-GRPC-1-9-RESIDUAL-001** (MEDIUM): CVE en @grpc/grpc-js 1.9.16
+- [ ] **WEB-SEC-CHEERIO-PARSE5-MAJOR-001** (LOW): CVE en parse5 7.3.0
+- [ ] **WEB-SEC-NPM-AUDIT-RESIDUAL-TRIAGE-001** (LOW): Divergencia npm audit vs Trivy
+- [ ] **WEB-SEC-ROTACION-CLAVE-BETA-001** (P2, BLOQUEADO): Separación de secretos beta/prod
