@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.25
+**Versión Actual:** v8.9.26
 **Fecha:** 2026-12-22
 **Rama Activa:** beta
-**Última actividad:** 2026-12-22 — WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001: UAT runtime beta certificado (asesor rechazado, admin persiste); PSD v8.9.25 §34.44; pin sincronizado.
+**Última actividad:** 2026-12-22 — WEB-SEC-AUDIT-INTEGRAL-001: auditoría integral completada (Semgrep 41, Trivy 190, gitleaks, reglas 32/32 harness, STRIDE, compliance, IRP, gates); PSD v8.9.26 §34.45; UAT/promoción pendientes.
 
 _Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -409,3 +409,8 @@ _Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificad
 - **Estado:** UAT RUNTIME BETA CERTIFICADO por el Director (orden QWEN-WEB-20261222-SEC-002); promoción a main pendiente de autorización.
 - **Registro:** SSOT §34.44 · ROADMAP WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 · pin `.planning/web-doc-sync.pin.json` actualizado (v8.9.25).
 - **Resumen:** asesor rechazado con toast "Permiso denegado: se requiere rol admin o superadmin activo"; admin activo persiste correctamente. Gates locales: test:ci EXIT 0, tsc/lint/build EXIT 0, web_doc_sync check PASS, web-ledger-pin PASS.
+
+## Implementación WEB-SEC-AUDIT-INTEGRAL-001 — Auditoría integral de seguridad web (SAST/SCA/secrets/reglas/DAST/STRIDE/compliance/IRP/gates) (2026-12-22)
+- **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
+- **Registro:** SSOT §34.45 · ROADMAP WEB-SEC-AUDIT-INTEGRAL-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
+- **Resumen:** WEB-SEC-AUDIT-INTEGRAL-001: auditoría integral completada (Semgrep 41, Trivy 190, gitleaks, reglas 32/32 harness, STRIDE, compliance, IRP, gates); PSD v8.9.26 §34.45; UAT/promoción pendientes.

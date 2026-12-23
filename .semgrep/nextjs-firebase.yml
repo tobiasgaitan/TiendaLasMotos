@@ -1,0 +1,202 @@
+# WEB-SEC-AUDIT-INTEGRAL-001 — Reglas Semgrep custom para el stack Next.js + Firebase.
+#
+# Auditoría de solo lectura: estas reglas detectan patrones de riesgo; NO
+# sustituyen la revisión de autorización por matriz (requirePermiso) ni la de
+# firestore.rules. Cada hallazgo se clasifica manualmente en el resumen
+# ejecutivo (.planning/audit/WEB-SEC-AUDIT-INTEGRAL-001/README.md).
+rules:
+  # ---------------------------------------------------------------------------
+  # 1. Server Action con Admin SDK sin verificación de identidad explícita.
+  # ---------------------------------------------------------------------------
+  - id: server-action-missing-verify-id-token
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Server Action con Admin SDK sin verificación de identidad explícita
+      (verifyIdToken / verifySessionCookie / helper que la encapsule como
+      requireActor o requireAdminFinancieroActivo). Si el endpoint es público
+      por diseño (formulario), documentarlo y limitar payload/abuso (rate
+      limit, captcha, validación estricta).
+    patterns:
+      - pattern-inside: |
+          'use server'
+          ...
+      - pattern-either:
+          - pattern: |
+              export async function $F($...ARGS) {
+                ...
+                getDb()
+                ...
+              }
+          - pattern: |
+              export async function $F($...ARGS) {
+                ...
+                getAdminAuth()
+                ...
+              }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            verifyIdToken(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            $AUTH.verifyIdToken(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            verifySessionCookie(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            $AUTH.verifySessionCookie(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            requireActor(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            requireActorInventario(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            requireAdminFinancieroActivo(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            runAction(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            withAuthAndAudit(...)
+            ...
+          }
+
+  # ---------------------------------------------------------------------------
+  # 2. Server Action con Admin SDK sin guard de permisos.
+  # ---------------------------------------------------------------------------
+  - id: server-action-missing-require-permiso
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Server Action con acceso Admin SDK a Firestore/Auth sin requirePermiso
+      (ni runAction/withAuthAndAudit, que lo aplican). El Admin SDK ignora
+      firestore.rules: esta es la barrera efectiva. Si usa un guard equivalente
+      documentado (p. ej. requireAdminFinancieroActivo), justificarlo en la
+      revisión.
+    patterns:
+      - pattern-inside: |
+          'use server'
+          ...
+      - pattern-either:
+          - pattern: |
+              export async function $F($...ARGS) {
+                ...
+                getDb()
+                ...
+              }
+          - pattern: |
+              export async function $F($...ARGS) {
+                ...
+                getAdminAuth()
+                ...
+              }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            requirePermiso(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            runAction(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $F($...ARGS) {
+            ...
+            withAuthAndAudit(...)
+            ...
+          }
+
+  # ---------------------------------------------------------------------------
+  # 3. dangerouslySetInnerHTML sin DOMPurify directo.
+  # ---------------------------------------------------------------------------
+  - id: dangerously-set-inner-html-without-dompurify
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      dangerouslySetInnerHTML sin DOMPurify.sanitize directo. Verificar el
+      origen de los datos: si es estático/JSON-LD generado en servidor,
+      justificarlo; si viene de Firestore o input de usuario, exigir
+      sanitización (DOMPurify o helper auditado).
+    patterns:
+      - pattern: '<$TAG ... dangerouslySetInnerHTML={...} ... />'
+      - pattern-not: '<$TAG ... dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(...) }} ... />'
+
+  # ---------------------------------------------------------------------------
+  # 4. Escritura a Firestore desde cliente (sin 'use server' / Admin SDK).
+  # ---------------------------------------------------------------------------
+  - id: firestore-write-without-admin-sdk
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      Escritura a Firestore desde un módulo de cliente (sin 'use server'): la
+      autorización depende solo de firestore.rules. Verificar la regla de la
+      colección, la validación del payload y si debe migrar a Server Action
+      con Admin SDK + auditoría.
+    patterns:
+      - pattern-not-inside: |
+          'use server'
+          ...
+      - pattern-either:
+          - pattern: addDoc(...)
+          - pattern: setDoc(...)
+          - pattern: updateDoc(...)
+          - pattern: deleteDoc(...)
+          - pattern: writeBatch(...)
+          - pattern: runTransaction(...)
+    paths:
+      exclude:
+        - 'src/test/**'
+        - '**/*.test.ts'
+        - '**/*.test.tsx'
+
+  # ---------------------------------------------------------------------------
+  # 5. API key / secreto hardcodeado.
+  # ---------------------------------------------------------------------------
+  - id: hardcoded-api-key
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Posible API key/secreto hardcodeado. Mover a variable de entorno o
+      Secret Manager; si es una clave pública de Firebase (config web), no es
+      un secreto: documentarlo como falso positivo con justificación.
+    patterns:
+      - pattern-either:
+          - pattern: '$KEY = "$VAL"'
+          - pattern: '$KEY: "$VAL"'
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: '(?i).*(api[_-]?key|apikey|secret|token|passw(or)?d|private[_-]?key).*'
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: '^[A-Za-z0-9_\-\.\/+=]{16,}$'
