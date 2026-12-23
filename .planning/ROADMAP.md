@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.26
+**Versión Canónica Vigente:** v8.9.27
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -412,3 +412,12 @@
 - [x] Fase 8: Incident Response Plan.
 - [x] Fase 9: propuesta de gates CI (sin modificar workflows).
 - [ ] UAT runtime del Director y promoción a main.
+
+## WEB-SEC-DEPENDENCIES-UPGRADE-001 — Actualización de dependencias con CVEs CRITICAL/HIGH (2026-12-23)
+
+- [x] Fase 0: baseline en worktree aislado desde origin/beta c2fe4b8 (Trivy 190 = 17C/173H).
+- [x] Fase 1: matriz C1–C10/O1–O3 en UPGRADE.md y manifiestos actualizados.
+- [x] Fase 2: root y functions con gates verdes (tsc, lint, test:ci, build, functions build, smokes).
+- [x] Fase 3: Trivy final 0 CRITICAL y 2 HIGH (reducción HIGH 98,8%).
+- [x] Fase 4: commit atómico 7eca88b, PR #100 a beta con merge normal, CI beta.
+- [ ] Fase 5: PSD v8.9.27, pin y UAT runtime beta del Director; promoción a main pendiente.
