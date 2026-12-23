@@ -1,10 +1,10 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.22
-**Fecha:** 2026-12-20
+**Versión Actual:** v8.9.25
+**Fecha:** 2026-12-22
 **Rama Activa:** beta
-**Última actividad:** 2026-12-21 — Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp.
+**Última actividad:** 2026-12-22 — WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001: UAT runtime beta certificado (asesor rechazado, admin persiste); PSD v8.9.25 §34.44; pin sincronizado.
 
-_Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promovido a producción y cerrado end-to-end: PR #11 `5947d69` + CI beta `44674219295`; PR #12 `a07dc36` (bypass admin); CI prod `44676885590` (#77) success; `PARITY=PASS`; UAT producción 7/7._
+_Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
 ## Estado de Módulos
 - **WEB-038 (Inventario Repuestos):** COMPLETADO. 
@@ -399,3 +399,13 @@ _Última actividad anterior (2026-11-20): `WEB-INV-CASE-NORMALIZATION-001` promo
 - **Registro:** SSOT §34.41 · ROADMAP QWEN-WEB-20261222-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
 - **Resumen:** Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp.
 - **OBS de gobernanza (§34.41.1):** OBS-AUDITOR-COMMAND-PLACEHOLDER-001 CERRADA (protocolo: comandos sin placeholders, variables derivadas del output); OBS-PROMOTE-TLS-HANDSHAKE-001 CERRADA (ambiental: timeout TLS no reproducido; diagnóstico curl + env proxy como primer paso); OBS-CI-NODE-20-DEPRECATION-001 ABIERTA (no bloqueante: actions Node 20 en runners Node 24; ticket propio futuro).
+
+## Implementación WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 — Guard de rol en saveFinancialParams (2026-12-22)
+- **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
+- **Registro:** SSOT §34.43 · ROADMAP WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
+- **Resumen:** WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 implementado localmente: guard admin/superadmin activo en saveFinancialParams; test:ci EXIT 0 (483 unit + 89 render); UAT runtime beta pendiente.
+
+## Certificación UAT WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 — Guard de rol en saveFinancialParams (2026-12-22)
+- **Estado:** UAT RUNTIME BETA CERTIFICADO por el Director (orden QWEN-WEB-20261222-SEC-002); promoción a main pendiente de autorización.
+- **Registro:** SSOT §34.44 · ROADMAP WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001 · pin `.planning/web-doc-sync.pin.json` actualizado (v8.9.25).
+- **Resumen:** asesor rechazado con toast "Permiso denegado: se requiere rol admin o superadmin activo"; admin activo persiste correctamente. Gates locales: test:ci EXIT 0, tsc/lint/build EXIT 0, web_doc_sync check PASS, web-ledger-pin PASS.

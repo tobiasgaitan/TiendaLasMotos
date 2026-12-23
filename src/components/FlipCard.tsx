@@ -3,6 +3,30 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import DOMPurify from "dompurify";
+
+// WEB-SEC-FIREBASE-HARDENING-001: allowlist mínima para garantía.
+// Autopsia de pagina/catalogo/items (59 items, 35 con garantía): 0 con HTML real,
+// 0 con saltos de línea; se conserva el soporte de HTML enriquecido básico.
+const GARANTIA_ALLOWED_TAGS = ["b", "strong", "i", "em", "u", "p", "br", "ul", "ol", "li", "a"];
+
+function sanitizeGarantia(raw: string): string {
+    // DOMPurify necesita un DOM real: durante SSR se degrada a texto plano escapado.
+    if (typeof window === "undefined" || !DOMPurify.isSupported) {
+        return raw
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\n/g, "<br/>");
+    }
+
+    return DOMPurify.sanitize(raw.replace(/\n/g, "<br/>"), {
+        ALLOWED_TAGS: GARANTIA_ALLOWED_TAGS,
+        ALLOWED_ATTR: ["href", "title"],
+        ALLOW_DATA_ATTR: false,
+        ALLOW_UNKNOWN_PROTOCOLS: false,
+    });
+}
 
 interface Product {
     id: string;
@@ -112,7 +136,7 @@ export default function FlipCard({ product }: FlipCardProps) {
                         ) : (
                             <div className="prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-gray-300">
                                 {product.garantia ? (
-                                    <div dangerouslySetInnerHTML={{ __html: product.garantia.replace(/\n/g, '<br/>') }} />
+                                    <div dangerouslySetInnerHTML={{ __html: sanitizeGarantia(product.garantia) }} />
                                 ) : (
                                     <p className="text-gray-500 text-center italic mt-10">Información de garantía no disponible.</p>
                                 )}

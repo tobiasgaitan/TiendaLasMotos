@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.22",
+  "canonical_version": "v8.9.25",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 237514,
-    "sha256": "d2212a7e40f162da9c181708212d48aab53906d4399f1a47a0d7b1f9f055fe0e"
+    "bytes": 247192,
+    "sha256": "d82de35a17412747899e48e558da8c2ba927c7cf7446edb2469d2496b0aa8124"
   },
-  "last_addendum": "§34.41",
+  "last_addendum": "§34.44",
   "genesis": false,
   "collections": [
     {
@@ -198,6 +198,26 @@
       "ticket": "QWEN-WEB-20261222-001",
       "addendum": "§34.41",
       "title": "Purga de conteos aprobados/rechazados pre-2026-12-04 con ratificación §34.14.G",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-FIREBASE-HARDENING-001",
+      "addendum": "§34.42",
+      "title": "Hardening del perímetro Firebase, XSS en FlipCard y pinning de workflows",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-SAVEFINANCIALPARAMS-GUARD-001",
+      "addendum": "§34.44",
+      "title": "Guard de rol en saveFinancialParams (UAT runtime certificado)",
       "docs": [
         "SSOT",
         "STATE",
