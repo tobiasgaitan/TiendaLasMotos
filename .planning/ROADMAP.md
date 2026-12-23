@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.27
+**Versión Canónica Vigente:** v8.9.28
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -421,3 +421,11 @@
 - [x] Fase 3: Trivy final 0 CRITICAL y 2 HIGH (reducción HIGH 98,8%).
 - [x] Fase 4: commit atómico 7eca88b, PR #100 a beta con merge normal, CI beta.
 - [ ] Fase 5: PSD v8.9.27, pin y UAT runtime beta del Director; promoción a main pendiente.
+
+## WEB-SEC-PRESUPUESTO-500-HOTFIX-001 — Hotfix 500 en /presupuesto (regla financial_config) (2026-12-23)
+
+- [x] Fase 0: worktree aislado desde origin/beta a8a8485; baseline verde y 500/307 reproducidos.
+- [x] Fase 1: regla granular en firestore.rules; emulador 11/11 PASS; tsc/lint/test:ci/build EXIT 0.
+- [x] Fase 2: PSD v8.9.28 §34.47, pin sincronizado y PR a beta.
+- [ ] Fase 3: deploy project-wide de reglas con GO del Director y verificación live en beta y producción.
+- [ ] Fase 4: UAT runtime beta del Director y promoción beta→main.
