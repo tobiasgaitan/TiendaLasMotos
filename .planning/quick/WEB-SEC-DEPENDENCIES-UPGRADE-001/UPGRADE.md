@@ -195,3 +195,19 @@ Filas locales (C1–C10, O1–O3, G1–G4) = peso 137, todas `s_i = 1.0`: **S_lo
 - Si un update rompe código prohibido: revertir solo ese update, documentarlo y proponer ticket.
 - Sin deploy manual; beta despliega por CI (`deploy-beta.yml`) tras merge normal.
 - Promoción beta→main solo con UAT runtime del Director; el merge a main dispara `deploy-prod.yml`.
+
+## 10. Promoción a main y verificación en producción (2026-12-23)
+
+- **Orden de promoción:** QWEN-WEB-20261222-SEC-004, UAT runtime beta certificado por el Director (escenarios A/B/C PASS).
+- **Estado:** la promoción ya quedó materializada en la PR #103 (`beta → main`, merge normal `a1cac09`, 2026-12-23T15:10:45Z), autorizada previamente; `origin/main..origin/beta` = 0 commits, por lo que no procede una PR beta→main adicional (sería vacía).
+- **CI producción:** `deploy-prod.yml` run `51365174343` sobre `a1cac09` → SUCCESS.
+- **Verificación live (producción):** `curl -sI https://tiendalasmotos.com/presupuesto` → `HTTP/2 200`; `curl -sI https://tiendalasmotos.com/admin/creditos` → `HTTP/2 307` (redirección sin sesión, esperado).
+- **Sin acciones adicionales de deploy:** no se ejecutó `firebase deploy --only hosting` ni redeploy de reglas.
+
+| Requisito | Evidencia | Estado |
+| --- | --- | --- |
+| UAT runtime beta (A/B/C) | Certificación del Director (QWEN-WEB-20261222-SEC-004) | PASS |
+| Promoción beta→main | PR #103, merge normal `a1cac09` | PASS |
+| CI producción | run `51365174343` SUCCESS | PASS |
+| `/presupuesto` producción | HTTP 200 | PASS |
+| `/admin/creditos` producción | HTTP 307 sin sesión | PASS |
