@@ -187,14 +187,29 @@ Detalle completo en `firestore-rules-coverage.md`. Resumen:
   cliente en catálogo, `sys_permissions_matrix` público.
 - Propuesta: `WEB-SEC-RULES-TESTS-PORT-001` (portar suite + gate CI).
 
-## Fase 5 — DAST con OWASP ZAP
+## Fase 5 — DAST con OWASP ZAP (complementaria, pasiva)
 
-`zap-report.html` generado y marcado explícitamente **PENDIENTE**: ZAP no está
-instalado (`which zap`/`zap.sh` sin resultado, sin `/Applications/ZAP.app`, cask
-no instalado) y no se instaló. Incluye evidencia pasiva real (`curl -I` a `/` y
-`/admin/login` de beta: HTTP 200 con CSP, COOP, X-Frame-Options, nosniff y HSTS),
-comando oficial sugerido, instrucciones de instalación, limitaciones y riesgo
-residual MEDIO. No se presentan hallazgos DAST simulados.
+ZAP 2.17.1 instalado en `/Applications/ZAP.app` (CLI real:
+`/Applications/ZAP.app/Contents/Java/zap.sh`; la ruta `Contents/Helpers/zap.sh` no existe).
+Se ejecutó **spider tradicional + passive scan** vía API del daemon y se generó el
+reporte oficial con `core.htmlreport`: `zap-report.html` (reporte real de ZAP, con
+sección de alcance y la nota de active scan pendiente). **No se ejecutó active scan**
+(se evitó `-quickurl`, que el CLI define como "The URL to attack" e incluye active scan).
+
+Resultado pasivo sobre `https://tiendalasmotos-beta.web.app`:
+
+| Riesgo | Alertas únicas | Instancias |
+| --- | --- | --- |
+| High | 0 | 0 |
+| Medium | 3 | 18 |
+| Low | 4 | 13 |
+| Informational | 2 | 3 |
+
+- Medium: `CSP: script-src unsafe-inline` (8), `CSP: style-src unsafe-inline` (8), `Content Security Policy (CSP) Header Not Set` (2: `/presupuesto`, `/robots.txt`).
+- Low: `Server Leaks Information via "X-Powered-By"` (9), `Strict-Transport-Security Header Not Set` (2: `/presupuesto`, `/robots.txt`), `Application Error Disclosure` (`/presupuesto`), `Timestamp Disclosure - Unix` (chunk CSS).
+- Informational: `Modern Web Application`, `Re-examine Cache-control Directives` (`/manifest.json`, `/sitemap.xml`).
+- 32 URLs crawleadas (páginas: `/`, `/blog`, `/blog/motos-credito-brilla-gas`, `/financiacion`, `/presupuesto`, `/politica-de-privacidad`, `/sedes`, `robots.txt`, `sitemap.xml`, `manifest.json` + chunks estáticos).
+- Limitación: spider tradicional (sin AJAX spider ni autenticación); las rutas tras login y las Server Actions no se ejercitaron.
 
 ## Fase 6 — Threat model STRIDE
 
@@ -234,7 +249,7 @@ modificó ningún workflow.**
 # Resumen ejecutivo
 
 **Alcance:** auditoría integral de solo lectura sobre `origin/beta` @ `410b52c`
-(v8.9.25): SAST, SCA, secrets, cobertura de reglas, DAST (no ejecutable), threat
+(v8.9.25): SAST, SCA, secrets, cobertura de reglas, DAST pasivo (active scan no ejecutado), threat
 model, compliance, IRP y propuesta de gates. **No se modificó código de
 aplicación, reglas, workflows ni manifests.**
 
@@ -248,7 +263,7 @@ aplicación, reglas, workflows ni manifests.**
 | **ALTA** | A4 | Secreto histórico real `CRON_SECRET_TOKEN` en el historial de git (`.env.production`, commit `c6e9c51b`) | `README.md` Fase 3, rotación obligatoria |
 | **ALTA** | A5 | Dependencias con CVEs CRITICAL: `next` 16.1.1 (4), `jspdf` 3.0.4 (2), `protobufjs`, `websocket-driver`, `fast-xml-parser`, `proxy-addr`; 190 HIGH/CRITICAL en total | `trivy-report.json` |
 | MEDIA | M1 | Sin tests de reglas en beta/main ni en CI | `firestore-rules-coverage.md` |
-| MEDIA | M2 | Sin DAST: OWASP ZAP no instalado | `zap-report.html` |
+| MEDIA | M2 | DAST pasivo ejecutado (ZAP 2.17.1); active scan pendiente de go/no-go del Director | `zap-report.html` |
 | MEDIA | M3 | CSP con `unsafe-inline`; sin `Referrer-Policy` ni `Permissions-Policy` | `zap-report.html` §2, `threat-model-stride.md` I8 |
 | MEDIA | M4 | `submitLead` público sin rate limit; `verificarWhitelist` pre-auth con rate limit en memoria; `getNextQuoteNumber` en cliente | `semgrep-report.json` |
 | MEDIA | M5 | Sin canal ARCO, retención ni cláusulas de transferencia documentadas | `compliance-map.md` C7/C8/C9 |
@@ -278,7 +293,7 @@ aplicación, reglas, workflows ni manifests.**
 | SCA HIGH/CRITICAL | `trivy-report.json` | PASS |
 | Secrets con exclusiones | `gitleaks-report.json` + config temporal | PASS |
 | Cobertura de reglas documentada | `firestore-rules-coverage.md` + harness ejecutado | PASS |
-| DAST | `zap-report.html` pendiente justificado (ZAP no instalado) | PASS documentado |
+| DAST | ZAP 2.17.1: spider + passive scan; `zap-report.html` real (0 High / 3 Medium / 4 Low / 2 Info) | PASS (pasivo; active scan pendiente) |
 | Threat model STRIDE | `threat-model-stride.md` | PASS |
 | Compliance colombiano | `compliance-map.md` | PASS |
 | IRP | `incident-response-plan.md` | PASS |
@@ -288,13 +303,12 @@ aplicación, reglas, workflows ni manifests.**
 | PR a beta + CI beta | PR #97 merge normal (NO squash) `b12bef4` · run `51220786206` success | PASS |
 
 **Coherencia del alcance ejecutado: 1.00** en los 11 checks locales con salida
-real. Pendientes externos declarados sin falso PASS: DAST (ZAP no instalado),
-UAT runtime del Director y promoción a `main`.
+real. Pendientes externos declarados sin falso PASS: active scan DAST (go/no-go del Director), UAT runtime y promoción a `main`.
 
 ## OBS registradas
 
 - `OBS-WEB-SEC-HISTORICAL-CRON-SECRET-001`: `CRON_SECRET_TOKEN` en historial de git; rotación obligatoria.
 - `OBS-WEB-SEC-RULES-TESTS-MISSING-BETA-001`: suite de reglas ausente en beta/main y CI.
-- `OBS-WEB-SEC-ZAP-NOT-INSTALLED-001`: OWASP ZAP no disponible en el entorno de auditoría.
+- `OBS-WEB-SEC-ZAP-NOT-INSTALLED-001`: superada el 2026-12-22 — ZAP 2.17.1 instalado por el Director; DAST pasivo ejecutado, active scan pendiente de go/no-go.
 - `OBS-WEB-SEC-SEMGREP-JSON-LINES-STUB-001`: Semgrep 1.190.0 (OSS) devuelve `requires login` en `extra.lines` del JSON; ubicaciones verificadas manualmente.
 - `OBS-WEB-CODE-MAINTENANCE-PAGE-PARSE-001`: error de sintaxis JSX preexistente en `src/app/maintenance/page.tsx`.
