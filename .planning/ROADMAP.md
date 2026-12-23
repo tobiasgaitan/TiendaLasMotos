@@ -430,11 +430,18 @@
 - [ ] Fase 3: deploy project-wide de reglas con GO del Director y verificación live en beta y producción.
 - [ ] Fase 4: UAT runtime beta del Director y promoción beta→main.
 
+## WEB-SEC-CONFIG-PRECEDENCE-001 — Precedencia de reglas en configuracion (2026-12-23)
+
+- [x] Fase 1: autopsia grep; solo L84/L85 laxas dentro de `configuracion/`, ninguna con `write: if true`.
+- [x] Fase 2: diff de 2 líneas (`write: esAdminActivo()`); emulador Firestore 14/14 PASS.
+- [x] Fase 3: lint y `git diff --check` EXIT 0; tsc con 34 errores preexistentes de entorno idénticos antes/después.
+- [x] Fase 4: commit 396f55f + documentación GSD quick; sin deploy (pendiente GO del Director).
+
 ## Backlog de Seguridad (2026-12-23)
 
 ### Tickets Pendientes de WEB-SEC-AUDIT-INTEGRAL-001
 
-- [ ] **WEB-SEC-CONFIG-PRECEDENCE-001** (HIGH): Endurecer reglas de configuracion/general_info y configuracion/general/sedes/**
+- [x] **WEB-SEC-CONFIG-PRECEDENCE-001** (HIGH): Endurecer reglas de configuracion/general_info y configuracion/general/sedes/** (CERRADO 2026-12-23; `396f55f`; emulador 14/14)
 - [ ] **WEB-SEC-GLOBAL-PARAMS-PUBLIC-READ-001** (MEDIUM): Lecturas públicas de global_params en componentes cliente
 - [ ] **WEB-SEC-FIREBASE-FUNCTIONS-V2-MIGRATION-001** (HIGH): Migrar firebase-functions 4→7
 - [ ] **WEB-SEC-FIREBASE-TOOLS-16-BREAKING-REVIEW-001** (LOW): Revisar breaking changes de firebase-tools 16
