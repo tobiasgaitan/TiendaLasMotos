@@ -429,3 +429,18 @@
 - [x] Fase 2: PSD v8.9.28 §34.47, pin sincronizado y PR a beta.
 - [ ] Fase 3: deploy project-wide de reglas con GO del Director y verificación live en beta y producción.
 - [ ] Fase 4: UAT runtime beta del Director y promoción beta→main.
+
+## Backlog de Seguridad (2026-12-23)
+
+### Tickets Pendientes de WEB-SEC-AUDIT-INTEGRAL-001
+
+- [ ] **WEB-SEC-CONFIG-PRECEDENCE-001** (HIGH): Endurecer reglas de configuracion/general_info y configuracion/general/sedes/**
+- [ ] **WEB-SEC-GLOBAL-PARAMS-PUBLIC-READ-001** (MEDIUM): Lecturas públicas de global_params en componentes cliente
+- [ ] **WEB-SEC-FIREBASE-FUNCTIONS-V2-MIGRATION-001** (HIGH): Migrar firebase-functions 4→7
+- [ ] **WEB-SEC-FIREBASE-TOOLS-16-BREAKING-REVIEW-001** (LOW): Revisar breaking changes de firebase-tools 16
+- [ ] **WEB-SEC-NEXT-ESLINT-CONFIG-ALIGN-001** (LOW): Alinear eslint-config-next con Next 16.5.3
+- [ ] **WEB-SEC-UNZIPPER-EXCELJS-CONTRACT-001** (LOW): Verificar contrato unzipper/ExcelJS
+- [ ] **WEB-SEC-FIREBASE-GRPC-1-9-RESIDUAL-001** (MEDIUM): CVE en @grpc/grpc-js 1.9.16
+- [ ] **WEB-SEC-CHEERIO-PARSE5-MAJOR-001** (LOW): CVE en parse5 7.3.0
+- [ ] **WEB-SEC-NPM-AUDIT-RESIDUAL-TRIAGE-001** (LOW): Divergencia npm audit vs Trivy
+- [ ] **WEB-SEC-ROTACION-CLAVE-BETA-001** (P2, BLOQUEADO): Separación de secretos beta/prod

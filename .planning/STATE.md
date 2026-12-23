@@ -424,3 +424,9 @@ _Última actividad anterior (2026-12-21): Purga P3 aplicada y paridad certificad
 - **Estado:** IMPLEMENTADO LOCALMENTE; certificación final en `.planning/phases/050-web-doc-sync-001/VERIFICATION.md`.
 - **Registro:** SSOT §34.47 · ROADMAP WEB-SEC-PRESUPUESTO-500-HOTFIX-001 · pin `.planning/web-doc-sync.pin.json` actualizado.
 - **Resumen:** hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO.
+
+## Tickets de Seguridad Pendientes (2026-12-23)
+
+Tras el cierre de WEB-SEC-AUDIT-INTEGRAL-001 (v8.9.26) y WEB-SEC-PRESUPUESTO-500-HOTFIX-001 (v8.9.28), quedan 10 tickets pendientes registrados en .planning/quick/ y .planning/ROADMAP.md.
+
+Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detalles.
