@@ -187,14 +187,15 @@ Detalle completo en `firestore-rules-coverage.md`. Resumen:
   cliente en catálogo, `sys_permissions_matrix` público.
 - Propuesta: `WEB-SEC-RULES-TESTS-PORT-001` (portar suite + gate CI).
 
-## Fase 5 — DAST con OWASP ZAP (complementaria, pasiva)
+## Fase 5 — DAST con OWASP ZAP (pasivo + active scan acotado)
 
 ZAP 2.17.1 instalado en `/Applications/ZAP.app` (CLI real:
 `/Applications/ZAP.app/Contents/Java/zap.sh`; la ruta `Contents/Helpers/zap.sh` no existe).
-Se ejecutó **spider tradicional + passive scan** vía API del daemon y se generó el
-reporte oficial con `core.htmlreport`: `zap-report.html` (reporte real de ZAP, con
-sección de alcance y la nota de active scan pendiente). **No se ejecutó active scan**
-(se evitó `-quickurl`, que el CLI define como "The URL to attack" e incluye active scan).
+Primero se ejecutó **spider tradicional + passive scan** vía API del daemon y luego,
+con autorización del Director (Opción A), un **active scan acotado**. El
+`zap-report.html` final es el reporte oficial de ZAP del active scan
+(`core.htmlreport`), con sección de alcance. Se evitó `-quickurl`, que el CLI
+define como "The URL to attack" (incluye active scan sin restricción de alcance).
 
 Resultado pasivo sobre `https://tiendalasmotos-beta.web.app`:
 
@@ -210,6 +211,15 @@ Resultado pasivo sobre `https://tiendalasmotos-beta.web.app`:
 - Informational: `Modern Web Application`, `Re-examine Cache-control Directives` (`/manifest.json`, `/sitemap.xml`).
 - 32 URLs crawleadas (páginas: `/`, `/blog`, `/blog/motos-credito-brilla-gas`, `/financiacion`, `/presupuesto`, `/politica-de-privacidad`, `/sedes`, `robots.txt`, `sitemap.xml`, `manifest.json` + chunks estáticos).
 - Limitación: spider tradicional (sin AJAX spider ni autenticación); las rutas tras login y las Server Actions no se ejercitaron.
+
+### Active scan acotado (Opción A, autorizado por el Director)
+
+- Contexto `audit-beta`: 10 URLs incluidas; excluidas `/api/**`, `/admin/**` (salvo `/admin/login` GET), `/auth/**`, `/login*`, `/_next/**` y favicon.
+- Política `audit-safe` (base Default Policy, no Full Scan): SQLi (40018-40022, 40027) y XSS persistente (40014) deshabilitados; XSS reflejado (40012), DOM (40026) y header injection habilitados.
+- Resultado: **330 peticiones · 0 High · 3 Medium · 4 Low · 2 Informational** (alertas únicas; 14/10/46 instancias).
+- **53 mensajes registrados, todos GET, 0 POST**: no se invocaron Server Actions ni formularios (incluido el de leads).
+- Comparación con el pasivo: mismo conjunto Medium/Low; sin XSS ni header injection explotables; solo informativas nuevas (`User Agent Fuzzer`, `Retrieved from Cache`).
+- Observación: un `GET /admin` (sin slash) escapó al regex de exclusión; sin respuesta válida (HTTP/1.0 0), solo lectura, sin impacto. Usar `/admin($|/.*)` en futuras corridas.
 
 ## Fase 6 — Threat model STRIDE
 
@@ -263,7 +273,7 @@ aplicación, reglas, workflows ni manifests.**
 | **ALTA** | A4 | Secreto histórico real `CRON_SECRET_TOKEN` en el historial de git (`.env.production`, commit `c6e9c51b`) | `README.md` Fase 3, rotación obligatoria |
 | **ALTA** | A5 | Dependencias con CVEs CRITICAL: `next` 16.1.1 (4), `jspdf` 3.0.4 (2), `protobufjs`, `websocket-driver`, `fast-xml-parser`, `proxy-addr`; 190 HIGH/CRITICAL en total | `trivy-report.json` |
 | MEDIA | M1 | Sin tests de reglas en beta/main ni en CI | `firestore-rules-coverage.md` |
-| MEDIA | M2 | DAST pasivo ejecutado (ZAP 2.17.1); active scan pendiente de go/no-go del Director | `zap-report.html` |
+| MEDIA | M2 | DAST pasivo + active scan acotado ejecutados (ZAP 2.17.1, Opción A); 0 High, 0 POST | `zap-report.html` |
 | MEDIA | M3 | CSP con `unsafe-inline`; sin `Referrer-Policy` ni `Permissions-Policy` | `zap-report.html` §2, `threat-model-stride.md` I8 |
 | MEDIA | M4 | `submitLead` público sin rate limit; `verificarWhitelist` pre-auth con rate limit en memoria; `getNextQuoteNumber` en cliente | `semgrep-report.json` |
 | MEDIA | M5 | Sin canal ARCO, retención ni cláusulas de transferencia documentadas | `compliance-map.md` C7/C8/C9 |
@@ -293,7 +303,7 @@ aplicación, reglas, workflows ni manifests.**
 | SCA HIGH/CRITICAL | `trivy-report.json` | PASS |
 | Secrets con exclusiones | `gitleaks-report.json` + config temporal | PASS |
 | Cobertura de reglas documentada | `firestore-rules-coverage.md` + harness ejecutado | PASS |
-| DAST | ZAP 2.17.1: spider + passive scan; `zap-report.html` real (0 High / 3 Medium / 4 Low / 2 Info) | PASS (pasivo; active scan pendiente) |
+| DAST | ZAP 2.17.1: spider + passive scan + active scan acotado; `zap-report.html` real (0 High / 3 Medium / 4 Low / 2 Info; 0 POST) | PASS |
 | Threat model STRIDE | `threat-model-stride.md` | PASS |
 | Compliance colombiano | `compliance-map.md` | PASS |
 | IRP | `incident-response-plan.md` | PASS |
@@ -303,7 +313,7 @@ aplicación, reglas, workflows ni manifests.**
 | PR a beta + CI beta | PR #97 merge normal (NO squash) `b12bef4` · run `51220786206` success | PASS |
 
 **Coherencia del alcance ejecutado: 1.00** en los 11 checks locales con salida
-real. Pendientes externos declarados sin falso PASS: active scan DAST (go/no-go del Director), UAT runtime y promoción a `main`.
+real. Pendientes externos declarados sin falso PASS: DAST completo (el acotado ya se ejecutó), UAT runtime y promoción a `main`.
 
 ## OBS registradas
 
