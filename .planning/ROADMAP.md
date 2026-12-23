@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.25
+**Versión Canónica Vigente:** v8.9.26
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -398,3 +398,17 @@
 - [x] Addendum §34.44 y bump v8.9.25 anclado a línea de cabecera.
 - [x] Pin de snapshot sincronizado; `web_doc_sync check` PASS.
 - [ ] Promoción `beta → main` pendiente de autorización del Director.
+
+## WEB-SEC-AUDIT-INTEGRAL-001 — Auditoría integral de seguridad web (2026-12-22)
+
+- [x] Fase 0: worktree aislado desde `origin/beta` 410b52c, herramientas verificadas, ZAP confirmado ausente.
+- [x] Fase 1: Semgrep con 5 reglas custom → 41 hallazgos triados.
+- [x] Fase 2: Trivy → 190 HIGH/CRITICAL (17 CRITICAL).
+- [x] Fase 3: gitleaks (3 pases, redactado) → 0 secretos activos; 1 secreto histórico pendiente de rotación.
+- [x] Fase 4: cobertura de reglas → suite ausente en beta; harness 32/32 PASS; matriz completa.
+- [x] Fase 5: `zap-report.html` pendiente justificado (ZAP no instalado) con evidencia pasiva.
+- [x] Fase 6: threat model STRIDE con DFD y trust boundaries.
+- [x] Fase 7: compliance colombiano (Ley 1266/2008, Ley 1581/2012, SFC condicionada).
+- [x] Fase 8: Incident Response Plan.
+- [x] Fase 9: propuesta de gates CI (sin modificar workflows).
+- [ ] UAT runtime del Director y promoción a main.
