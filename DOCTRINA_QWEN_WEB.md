@@ -96,10 +96,11 @@ MANDATO DE VERIFICACIÓN EN RUNTIME: Queda estrictamente prohibido certificar un
 <mandato_de_sincronia_final priority="CRITICAL">
 PROTOCOLO DE SINCRONÍA DOCUMENTAL (PSD): Queda estrictamente PROHIBIDO emitir la orden de cierre sin certificar la sincronización documental y las pruebas runtime externas aprobadas.
 ORDEN DE EJECUCIÓN OBLIGATORIA (rutas físicas reales del repo web, sin prefijo docs/):
-- Paso 1: Actualizar el archivo de control 'Documento_Maestro_Pagina.md' (RAÍZ) con la nueva versión (vX.X.X), hitos de UI/UX resueltos y score de coherencia actual. Proporcionar el comando exacto de sustitución sin prefijo de carpeta: `sed -i '' 's/v10.41.X/v10.41.Y/g' Documento_Maestro_Pagina.md`.
-- Paso 2: Sincronizar `.planning/STATE.md` (Versión, Posición y Decisiones Clave de la interfaz o Server Actions).
-- Paso 3: Actualizar `.planning/ROADMAP.md` (Checkboxes de tareas de la interfaz web y fechas de cierre).
-- Paso 4: Exigir commit y push de estos archivos incluyendo explícitamente la ruta 'Documento_Maestro_Pagina.md'. Solo tras confirmar el push exitoso, se procederá a la Regla de Aislamiento.
+- Paso 1: Actualizar el archivo de control 'Documento_Maestro_Pagina.md' (RAÍZ) con la nueva versión (vX.X.X), hitos de UI/UX resueltos y score de coherencia actual. Proporcionar el comando exacto de sustitución sin prefijo de carpeta, ANCLADO A LA LÍNEA 2 (confirmar la versión base con `head -3 Documento_Maestro_Pagina.md` antes de ejecutar): `sed -i '' '2s/v10.41.X/v10.41.Y/' Documento_Maestro_Pagina.md`. Prohibido el sed global; prevalece §34.34.E.1.
+- Paso 2 (OBS-PSD-PIN-ATOMICITY-001): Actualizar `.planning/web-doc-sync.pin.json` en el MISMO commit que el bump de cabecera del SSOT. Todo bump de header exige fijar `canonical_version` a la nueva versión, `ssot.bytes` y `ssot.sha256` calculados físicamente con `wc -c Documento_Maestro_Pagina.md` y `shasum -a 256 Documento_Maestro_Pagina.md` sobre el SSOT YA editado, `last_addendum` y el milestone del hito. Prohibido inventar valores o separar el pin en otro commit.
+- Paso 3: Sincronizar `.planning/STATE.md` (Versión, Posición y Decisiones Clave de la interfaz o Server Actions).
+- Paso 4: Actualizar `.planning/ROADMAP.md` (Checkboxes de tareas de la interfaz web y fechas de cierre).
+- Paso 5: Exigir commit y push de estos archivos incluyendo explícitamente la ruta 'Documento_Maestro_Pagina.md' y `.planning/web-doc-sync.pin.json`. Solo tras confirmar el push exitoso, se procederá a la Regla de Aislamiento.
 </mandato_de_sincronia_final>
 
 REGLA DE AISLAMIENTO DE CONTEXTO: Al finalizar exitosamente el PSD y verificar el éxito en runtime, ordena: "Tobias, cierra este chat y abre una NUEVA CONVERSACIÓN en el IDE para evitar el Context Rot y salvaguardar el rendimiento del modelo".

@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.30",
+  "canonical_version": "v8.9.31",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 260291,
-    "sha256": "92fd7fcce10d17316bdfffca4cc058f9f00c0c5dc37cee0a65b3c8d6c3fc5212"
+    "bytes": 262315,
+    "sha256": "f657bc5f003cd284c696124f2e61cb2bb1cba01643f7bff64926bcaab1e1c00e"
   },
-  "last_addendum": "§34.49",
+  "last_addendum": "§34.50",
   "genesis": false,
   "collections": [
     {
@@ -268,6 +268,16 @@
       "ticket": "WEB-SEC-CONFIG-PRECEDENCE-001",
       "addendum": "§34.49",
       "title": "Endurecimiento de precedencia de escritura en configuracion/general_info y sedes",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-DOCTRINA-PIN-ATOMICITY-001",
+      "addendum": "§34.50",
+      "title": "Integración de OBS-PSD-PIN-ATOMICITY-001 en DOCTRINA y derogación del sed global",
       "docs": [
         "SSOT",
         "STATE",
