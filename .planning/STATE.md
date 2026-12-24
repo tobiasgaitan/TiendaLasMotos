@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.30
+**Versión Actual:** v8.9.31
 **Fecha:** 2026-12-24
 **Rama Activa:** beta
-**Última actividad:** 2026-12-24 — WEB-SEC-CONFIG-PRECEDENCE-001 CERTIFICADO END-TO-END: deploy de reglas al proyecto compartido + UAT runtime beta; PSD v8.9.30 §34.49; OBS-WEB-SEC-CONFIG-GENERAL-INFO-WRITE-AUTH-001 CERRADA; commits 396f55f + c4f61e3.
+**Última actividad:** 2026-12-24 — WEB-SEC-DOCTRINA-PIN-ATOMICITY-001 CERTIFICADO DOCUMENTAL: OBS-PSD-PIN-ATOMICITY-001 integrada en DOCTRINA_QWEN_WEB.md, sed global derogado, PSD v8.9.31 §34.50, pin actualizado atómicamente en el mismo commit.
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
