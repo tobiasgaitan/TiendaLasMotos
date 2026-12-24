@@ -7,8 +7,8 @@
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 262315,
-    "sha256": "f657bc5f003cd284c696124f2e61cb2bb1cba01643f7bff64926bcaab1e1c00e"
+    "bytes": 262447,
+    "sha256": "d4f6fc68b1cd861b1029e696c49877a4b9afb6ecfd5a711edf8e03182272ac24"
   },
   "last_addendum": "§34.50",
   "genesis": false,
@@ -282,6 +282,14 @@
         "SSOT",
         "STATE",
         "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-ZXING-NODE24-COMPAT-001",
+      "addendum": "header",
+      "title": "Cierre de WEB-SEC-ZXING-NODE24-COMPAT-001 sin código (falsa premisa ZXing; runtime Node 22 compatible; WIP documentos cuarentenado)",
+      "docs": [
+        "SSOT"
       ]
     }
   ],
