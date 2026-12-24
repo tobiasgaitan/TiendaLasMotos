@@ -10,7 +10,7 @@
     "bytes": 266992,
     "sha256": "1c5e60259aa113fe656062e5d51868b19d91f31d1ddae34ad75015b26b7baffe"
   },
-  "last_addendum": "§34.51",
+  "last_addendum": "§34.53",
   "genesis": false,
   "collections": [
     {
@@ -311,8 +311,17 @@
         "STATE",
         "ROADMAP"
       ]
+    },
+    {
+      "ticket": "WEB-SEC-FIREBASE-ADMIN-V14-MIGRATION-001",
+      "addendum": "§34.53",
+      "title": "Migración firebase-admin v13→v14 (API modular en functions/src/** y scripts/**)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
     }
   ],
-  "rekeys": [],
-  "milestone": "WEB-SEC-FIREBASE-ADMIN-V14-MIGRATION-001"
+  "rekeys": []
 }
