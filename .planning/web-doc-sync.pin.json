@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.32",
+  "canonical_version": "v8.9.33",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 264958,
-    "sha256": "580183d3901454732b863c9034e92dda6cf48f1c322fdda8f53e041145271d6c"
+    "bytes": 265106,
+    "sha256": "5cf900eeaa44468a39a555f04d94caf42fcedd0a801d2a8efbf9238fb0311382"
   },
   "last_addendum": "§34.51",
   "genesis": false,
@@ -300,6 +300,14 @@
         "SSOT",
         "STATE",
         "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-FIREBASE-GRPC-1-9-RESIDUAL-001",
+      "addendum": "header",
+      "title": "WEB-SEC-FIREBASE-GRPC-1-9-RESIDUAL-001 CERRADO",
+      "docs": [
+        "SSOT"
       ]
     }
   ],
