@@ -12,7 +12,8 @@
  * - Se niega a escribir contra el proyecto de producción sin --allow-prod.
  */
 
-import * as admin from 'firebase-admin';
+import { deleteApp, getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { DEFAULT_MATRIZ, type Rol } from '../src/types/roles';
 
 const ROLES_A_SEMBRAR: Rol[] = [
@@ -37,10 +38,11 @@ if (aplicar && projectId === 'tiendalasmotos' && !allowProd) {
     process.exit(2);
 }
 
-if (admin.apps.length === 0) {
-    admin.initializeApp({ projectId });
+if (getApps().length === 0) {
+    initializeApp({ projectId });
 }
-const db = admin.firestore();
+const app = getApp();
+const db = getFirestore(app);
 
 async function sembrar(): Promise<void> {
     console.log(`[seed] Proyecto: ${projectId} · modo: ${aplicar ? 'APPLY' : 'DRY-RUN'}`);
@@ -76,7 +78,7 @@ async function sembrar(): Promise<void> {
         }
         await ref.update({
             permisos: { ...permisos, creditos_informes: permiso },
-            updated_at: admin.firestore.FieldValue.serverTimestamp(),
+            updated_at: FieldValue.serverTimestamp(),
         });
         console.log(`[seed] ${rol}: creditos_informes agregado.`);
     }
@@ -85,7 +87,7 @@ async function sembrar(): Promise<void> {
 sembrar()
     .then(async () => {
         console.log('[seed] Completado.');
-        await admin.app().delete();
+        await deleteApp(app);
     })
     .catch((error: unknown) => {
         console.error('[seed] Falló la semilla de permisos:', error);

@@ -1,5 +1,6 @@
 
-import * as admin from "firebase-admin";
+import { getApps, initializeApp } from "firebase-admin/app";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { defineSecret } from "firebase-functions/params";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onRequest } from "firebase-functions/v2/https";
@@ -8,9 +9,8 @@ import type { Response } from "express";
 import axios from "axios";
 import * as cheerio from "cheerio";
 
-admin.initializeApp();
-
-const db = admin.firestore();
+const app = getApps()[0] ?? initializeApp();
+const db = getFirestore(app);
 const cronSecret = defineSecret("CRON_SECRET_TOKEN");
 
 // --- Shared Logic ---
@@ -242,7 +242,7 @@ async function runPriceSync() {
 
                 if (metadata.price !== null || Object.keys(metadata.specs).length > 0) {
                     const updateData: any = {
-                        last_checked: admin.firestore.FieldValue.serverTimestamp()
+                        last_checked: FieldValue.serverTimestamp()
                     };
 
                     // Update Price if changed
@@ -361,7 +361,7 @@ export const manualSyncBot = onRequest({ memory: "1GiB", timeoutSeconds: 540, se
 
                 if (metadata.price !== null || Object.keys(metadata.specs).length > 0) {
                     const updateData: any = {
-                        last_checked: admin.firestore.FieldValue.serverTimestamp()
+                        last_checked: FieldValue.serverTimestamp()
                     };
 
                     if (metadata.price !== null && metadata.price !== moto.precio) {

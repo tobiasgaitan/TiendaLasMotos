@@ -1,22 +1,24 @@
 
-import * as admin from 'firebase-admin';
+import { applicationDefault, getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 
 async function main() {
     try {
         console.log('Initializing Admin SDK...');
         // Try applicationDefault first
+        let app: ReturnType<typeof initializeApp>;
         try {
-            admin.initializeApp({
-                credential: admin.credential.applicationDefault(),
+            app = initializeApp({
+                credential: applicationDefault(),
                 projectId: 'tiendalasmotos'
             });
             console.log('✅ Admin SDK Initialized with ApplicationDefault');
         } catch (e) {
             console.log('⚠️ ApplicationDefault failed, trying no-credential (for emulators/GCP)...');
-            if (!admin.apps.length) admin.initializeApp({ projectId: 'tiendalasmotos' });
+            app = getApps()[0] ?? initializeApp({ projectId: 'tiendalasmotos' });
         }
 
-        const db = admin.firestore();
+        const db = getFirestore(app);
         const testRef = db.collection('pagina').doc('test_write');
         // Try a write?
         // await testRef.set({ test: true });

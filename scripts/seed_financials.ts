@@ -1,13 +1,15 @@
-import * as admin from 'firebase-admin';
+import { getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
 // Initialize with application default credentials or service account
-if (admin.apps.length === 0) {
-    admin.initializeApp({
+if (getApps().length === 0) {
+    initializeApp({
         projectId: 'tiendalasmotos-beta'
     });
 }
+const app = getApp();
 
-const db = admin.firestore();
+const db = getFirestore(app);
 
 async function seedFinancials() {
     console.log('🚀 Iniciando Seeding de Matrices Financieras (Vigencia Marzo 2026)');
@@ -23,7 +25,7 @@ async function seedFinancials() {
         life_insurance_mode: 'fixed',
         life_insurance_monthly: 15000,
         default_down_payment_ratio: 0.15,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        updatedAt: FieldValue.serverTimestamp()
     }, { merge: true });
 
     const precisionFactor = 0.0523336; // Secret to achieving $529,638 parity
@@ -51,7 +53,7 @@ async function seedFinancials() {
                 }
             }
         ],
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        updatedAt: FieldValue.serverTimestamp()
     });
 
     // 3. Banco de Bogotá
@@ -73,7 +75,7 @@ async function seedFinancials() {
                 }
             }
         ],
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        updatedAt: FieldValue.serverTimestamp()
     });
 
     // 4. Brilla (Suragas)
@@ -97,7 +99,7 @@ async function seedFinancials() {
                 }
             }
         ],
-        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        updatedAt: FieldValue.serverTimestamp()
     });
 
     console.log('✅ Seeding completado con éxito con factor de precisión 0.0523336.');

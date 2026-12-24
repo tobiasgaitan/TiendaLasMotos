@@ -8,7 +8,8 @@
  * No sobrescribe permisos existentes: solo agrega las colecciones nuevas que
  * falten en cada documento de sys_permissions_matrix.
  */
-import * as admin from 'firebase-admin';
+import { deleteApp, getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import {
     DEFAULT_MATRIZ,
     type ColeccionPermiso,
@@ -20,11 +21,12 @@ const projectId =
     process.env.GCLOUD_PROJECT ||
     'tiendalasmotos-beta';
 
-if (admin.apps.length === 0) {
-    admin.initializeApp({ projectId });
+if (getApps().length === 0) {
+    initializeApp({ projectId });
 }
+const app = getApp();
 
-const db = admin.firestore();
+const db = getFirestore(app);
 
 const NUEVAS_COLECCIONES: ColeccionPermiso[] = [
     'inventario_repuestos',
@@ -48,7 +50,7 @@ async function seedPermisosInventario(): Promise<void> {
                 rol,
                 permisos: DEFAULT_MATRIZ[rol],
                 activo: true,
-                updated_at: admin.firestore.FieldValue.serverTimestamp(),
+                updated_at: FieldValue.serverTimestamp(),
             });
             console.log(`[seed] ${rol}: documento creado con DEFAULT_MATRIZ.`);
             continue;
@@ -96,7 +98,7 @@ async function seedPermisosInventario(): Promise<void> {
 
         await ref.update({
             permisos: permisosActualizados,
-            updated_at: admin.firestore.FieldValue.serverTimestamp(),
+            updated_at: FieldValue.serverTimestamp(),
         });
         console.log(`[seed] ${rol}: ${agregadas} colección(es) agregada(s).`);
     }
@@ -105,7 +107,7 @@ async function seedPermisosInventario(): Promise<void> {
 seedPermisosInventario()
     .then(async () => {
         console.log('[seed] Completado.');
-        await admin.app().delete();
+        await deleteApp(app);
     })
     .catch((error: unknown) => {
         console.error('[seed] Falló la semilla de permisos:', error);

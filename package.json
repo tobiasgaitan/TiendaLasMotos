@@ -30,7 +30,7 @@
     "dompurify": "^3.5.2",
     "exceljs": "^4.4.0",
     "firebase": "^11.1.0",
-    "firebase-admin": "^13.10.0",
+    "firebase-admin": "^14.7.0",
     "framer-motion": "^12.23.26",
     "hono": "^4.12.25",
     "jspdf": "^4.2.1",
