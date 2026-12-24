@@ -7,10 +7,10 @@
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 265106,
-    "sha256": "5cf900eeaa44468a39a555f04d94caf42fcedd0a801d2a8efbf9238fb0311382"
+    "bytes": 266976,
+    "sha256": "e7f7a71b67161773f08c3833ad07edc28614bf2fba0b54e575ed47033f67a3c8"
   },
-  "last_addendum": "§34.51",
+  "last_addendum": "§34.52",
   "genesis": false,
   "collections": [
     {
@@ -304,10 +304,12 @@
     },
     {
       "ticket": "WEB-SEC-FIREBASE-GRPC-1-9-RESIDUAL-001",
-      "addendum": "header",
+      "addendum": "§34.52",
       "title": "WEB-SEC-FIREBASE-GRPC-1-9-RESIDUAL-001 CERRADO",
       "docs": [
-        "SSOT"
+        "SSOT",
+        "STATE",
+        "ROADMAP"
       ]
     }
   ],

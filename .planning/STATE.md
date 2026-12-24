@@ -1,5 +1,5 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.31
+**Versión Actual:** v8.9.33
 **Fecha:** 2026-12-24
 **Rama Activa:** beta
 **Última actividad:** 2026-12-24 — WEB-SEC-DOCTRINA-PIN-ATOMICITY-001 CERTIFICADO DOCUMENTAL: OBS-PSD-PIN-ATOMICITY-001 integrada en DOCTRINA_QWEN_WEB.md, sed global derogado, PSD v8.9.31 §34.50, pin actualizado atómicamente en el mismo commit.
