@@ -1,8 +1,31 @@
 @import "tailwindcss";
 
+@theme {
+  /* Paleta de marca — fuente única en CSS para Tailwind v4 */
+  --color-brand-blue: #003893;
+  --color-brand-yellow: #fcd116;
+  --color-brand-red: #ce1126;
+
+  /* Tokens semánticos de conversión */
+  --color-conversion-primary: #fcd116;
+  --color-conversion-primary-hover: #f2c40f;
+  --color-conversion-ink: #0f172a;
+  --color-conversion-surface: #ffffff;
+  --color-conversion-border: #cbd5e1;
+  --color-conversion-focus: #003893;
+
+  /* Tamaños táctiles mínimos (48 px y 56 px) */
+  --spacing-touch-min: 3rem;
+  --spacing-cta-mobile: 3.5rem;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --sticky-conversion-height: 5rem;
+  --sticky-conversion-offset: calc(var(--sticky-conversion-height) + var(--safe-area-bottom));
+  --z-sticky-conversion: 45;
   /* Version: Vitrina Colombia 1.0 - Force Refresh */
 }
 
@@ -29,6 +52,13 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* En la home móvil, reserva el alto del sticky para que el footer no quede tapado. */
+@media (max-width: 767px) {
+  body:has([data-mobile-conversion-bar]) {
+    padding-bottom: var(--sticky-conversion-offset);
+  }
 }
 
 /* 3D Flip Utilities */
