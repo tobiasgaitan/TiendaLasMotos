@@ -11,6 +11,9 @@ env:
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       # actions/checkout v4.1.0
       - uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608
@@ -102,9 +105,17 @@ jobs:
       - name: Install Functions Dependencies
         run: npm --prefix functions install
 
+      # BOT-IAM-PANEL-CI-WIF-001: autenticación OIDC/WIF sin clave de servicio.
+      # El provider exige repository tobiasgaitan/TiendaLasMotos y el binding
+      # de la SA acota a refs/heads/beta.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3.0.0
+        with:
+          workload_identity_provider: 'projects/467812260261/locations/global/workloadIdentityPools/github-actions/providers/github-actions-panel-provider'
+          service_account: 'bot-ci-panel-beta@tiendalasmotos.iam.gserviceaccount.com'
+
       - name: Deploy to Firebase Hosting
         env:
-          FIREBASE_SERVICE_ACCOUNT_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
           FIREBASE_CLI_EXPERIMENTS: webframeworks
           NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
           NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
@@ -115,6 +126,4 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
           NEXT_PUBLIC_BOT_API_KEY: ${{ secrets.NEXT_PUBLIC_BOT_API_KEY }}
         run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT_KEY" > service_account.json
-          export GOOGLE_APPLICATION_CREDENTIALS=$(pwd)/service_account.json
           npx firebase deploy --only hosting:beta --project tiendalasmotos
