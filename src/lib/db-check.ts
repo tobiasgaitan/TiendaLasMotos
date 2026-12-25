@@ -1,19 +1,13 @@
-import { initializeApp, cert, getApps } from 'firebase-admin/app';
+import { initializeApp, applicationDefault, getApps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
 async function checkDatabaseConnection() {
     console.log('🔍 Checking Firestore connection...');
 
     try {
-        if (!process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
-            throw new Error('FIREBASE_SERVICE_ACCOUNT_KEY is missing in environment variables.');
-        }
-
-        const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
-
         if (getApps().length === 0) {
             initializeApp({
-                credential: cert(serviceAccount),
+                credential: applicationDefault(),
             });
         }
 
