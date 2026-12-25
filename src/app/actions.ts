@@ -12,17 +12,101 @@ import { Lead } from "@/types";
 // ==========================================
 // 1. GESTIÓN DE LEADS (Formulario Web)
 // ==========================================
+/**
+ * BOT-SEC-PROSPECTS-RULES-IMPL-001 — submitLead es un Server Action público.
+ *
+ * Contrato estricto:
+ *  - Allowlist cerrada: cualquier clave fuera de ella se rechaza.
+ *  - Las claves de banderas/refs/estado que envían clientes legados se
+ *    IGNORAN en silencio (nunca se persisten ni se dejan pasar).
+ *  - Los defaults de servidor (status, chatbot_status, human_help_requested,
+ *    created_at, fecha, updated_at) los fija exclusivamente este código.
+ *  - Un documento existente nunca se sobreescribe: solo se completan campos
+ *    ausentes y se actualiza updated_at.
+ */
+const booleanoForm = z.preprocess((v) => {
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'string') {
+        const s = v.trim().toLowerCase();
+        if (s === 'true') return true;
+        if (s === 'false') return false;
+    }
+    return v;
+}, z.boolean());
+
+const textoOpcional = (max: number) =>
+    z.preprocess(
+        (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+        z.string().trim().max(max).optional()
+    );
+
+const numeroOpcional = (min: number, max: number, entero = false) =>
+    z.preprocess((v) => {
+        if (typeof v === 'number') return v;
+        if (typeof v === 'string' && v.trim() !== '') {
+            const n = Number(v);
+            return Number.isNaN(n) ? v : n;
+        }
+        return undefined;
+    }, (entero ? z.number().int() : z.number()).min(min).max(max).optional());
 
 const leadSchema = z.object({
-    nombre: z.string().min(3, { message: "El nombre debe tener al menos 3 caracteres" }),
-    celular: z.string().regex(/^(3\d{9}|(\+57)?3\d{9})$/, { message: "El celular debe ser válido (10 dígitos)" }),
-    moto_interes: z.string(), // [FIXED] Standardized
-    motivo_inscripcion: z.string().min(1, { message: "Por favor selecciona un motivo válido" }),
-    origen: z.string().default("WEB_BETA"),
-    habeas_data: z.boolean().refine(val => val === true, {
+    nombre: z.string().trim().min(3, { message: "El nombre debe tener al menos 3 caracteres" }).max(120),
+    celular: z.preprocess(
+        (v) => (typeof v === 'string' ? v.replace(/\D/g, '') : v),
+        z.string().regex(/^(3\d{9}|573\d{9})$/, { message: "El celular debe ser válido (10 dígitos)" })
+    ),
+    moto_interes: z.string().trim().min(1).max(120).default("General"), // [FIXED] Standardized
+    motivo_inscripcion: z.string().trim().min(1, { message: "Por favor selecciona un motivo válido" }).max(120),
+    origen: z.string().trim().min(1).max(60).default("WEB_BETA"),
+    habeas_data: booleanoForm.refine(val => val === true, {
         message: "Debes aceptar la política de tratamiento de datos."
     }),
-}).passthrough();
+    ciudad: textoOpcional(50),
+    edad: numeroOpcional(0, 120, true),
+    ingresos_mensuales: numeroOpcional(0, 1_000_000_000_000),
+    actividad_economica: textoOpcional(100),
+    reportado_datacredito: booleanoForm.optional(),
+    precio_moto: numeroOpcional(0, 1_000_000_000_000),
+    cuota_mensual: numeroOpcional(0, 1_000_000_000_000),
+    plazo: numeroOpcional(0, 120, true),
+    cuota_inicial: numeroOpcional(0, 1_000_000_000_000),
+    eligibility_status: z.enum(['APTO', 'RECHAZADO_AUTO', 'N/A']).optional(),
+}).strict();
+
+/** Claves que el cliente puede enviar y que SÍ se persisten. */
+const LEAD_ALLOWED_KEYS = new Set(Object.keys(leadSchema.shape));
+
+/**
+ * Banderas que envían los formularios vigentes: se ignoran en silencio y
+ * jamás se persisten (los fija el servidor). Cualquier otra clave fuera de
+ * la allowlist se rechaza.
+ */
+const LEAD_IGNORED_KEYS = new Set([
+    'human_help_requested',
+    'chatbot_status',
+]);
+
+function normalizarCelularLead(raw: unknown): string {
+    const digits = String(raw ?? '').replace(/\D/g, '');
+    return digits.length === 10 ? `57${digits}` : digits;
+}
+
+function extraerLeadFormData(formData: FormData): Record<string, unknown> | null {
+    const raw: Record<string, unknown> = {};
+    for (const [key, value] of formData.entries()) {
+        if (typeof value !== 'string') return null; // archivos/blobs: fuera de contrato
+        const k = key.trim();
+        if (k === 'moto_interest') {
+            if (!formData.has('moto_interes')) raw.moto_interes = value;
+            continue;
+        }
+        if (LEAD_IGNORED_KEYS.has(k)) continue;
+        if (!LEAD_ALLOWED_KEYS.has(k)) return null;
+        raw[k] = value;
+    }
+    return raw;
+}
 
 export type LeadState = {
     success?: boolean;
@@ -38,37 +122,21 @@ export type LeadState = {
 }
 
 export async function submitLead(prevState: LeadState, formData: FormData): Promise<LeadState> {
-    // 1. [ESTRICTO] Extracción y Casteo de tipos para soporte dinámico (v8.0.1)
-    const rawData: any = {};
-    const booleanFields = ['habeas_data', 'human_help_requested', 'reportado_datacredito'];
-    const numberFields = ['edad', 'ingresos_mensuales', 'monto_credito', 'precio_moto', 'cuota_mensual', 'plazo', 'cuota_inicial'];
-
-    for (const [key, value] of formData.entries()) {
-        if (typeof value === 'string') {
-            const normalizedKey = key.trim();
-            if (booleanFields.includes(normalizedKey)) {
-                // Casteo explícito a booleano
-                rawData[normalizedKey] = value.toLowerCase() === 'true';
-            } else if (numberFields.includes(normalizedKey)) {
-                // Casteo explícito a número
-                const num = Number(value);
-                rawData[normalizedKey] = isNaN(num) ? value : num;
-            } else {
-                rawData[normalizedKey] = value;
-            }
-        } else {
-            rawData[key] = value;
-        }
+    // 1. Allowlist estricta: claves desconocidas o valores no textuales se rechazan.
+    const rawData = extraerLeadFormData(formData);
+    if (!rawData) {
+        return {
+            success: false,
+            errors: { general: ["El formulario contiene campos no permitidos."] },
+            message: "El formulario contiene campos no permitidos."
+        };
     }
-
-    // Mapeo de alias comunes en la UI
-    if (!rawData.moto_interes) rawData.moto_interes = formData.get("moto_interest") as string || "General";
 
     const validated = leadSchema.safeParse(rawData);
     if (!validated.success) {
         return {
             success: false,
-            errors: validated.error.flatten().fieldErrors as any,
+            errors: validated.error.flatten().fieldErrors as LeadState["errors"],
             message: "Por favor corrige los errores del formulario."
         };
     }
@@ -77,31 +145,59 @@ export async function submitLead(prevState: LeadState, formData: FormData): Prom
         const adminDb = getDb();
 
         // 2. [ESTRICTO] Normalización Contrato 12 Dígitos (UNE v7.0.2)
-        let normalizedCelular = String(validated.data.celular).replace(/\D/g, "");
-        if (normalizedCelular.length === 10) {
-            normalizedCelular = "57" + normalizedCelular;
-        }
-
-        // 3. [ADMIN SDK] Persistencia en Colección prospectos (ID = Celular)
+        const normalizedCelular = normalizarCelularLead(validated.data.celular);
         const docRef = adminDb.collection("prospectos").doc(normalizedCelular);
 
-        const finalPayload = {
-            ...validated.data, // Incluye campos extra por .passthrough()
-            celular: normalizedCelular, // [V8.0.0] Forzar celular normalizado en el payload
-            created_at: new Date(),
-            fecha: new Date(), // Paridad con bulkImport
+        // 3. [ADMIN SDK] Defaults de servidor: el cliente no fija banderas,
+        //    estado, refs ni fechas.
+        const ahora = new Date();
+        const datos = Object.fromEntries(
+            Object.entries(validated.data).filter(([, v]) => v !== undefined)
+        ) as Record<string, unknown>;
+        datos.nombre = String(datos.nombre).slice(0, 50);
+        if (typeof datos.ciudad === 'string') datos.ciudad = datos.ciudad.slice(0, 50);
+
+        const nuevoPayload = {
+            ...datos,
+            celular: normalizedCelular,
+            created_at: ahora,
+            fecha: ahora, // Paridad con bulkImport
             status: "PENDING",
-            updated_at: new Date()
+            chatbot_status: "ACTIVE",
+            human_help_requested: false,
+            updated_at: ahora,
         };
 
-        await docRef.set(finalPayload, { merge: true });
+        // 4. Transacción: un documento existente no se pisa con datos de otro.
+        await adminDb.runTransaction(async (tx: any) => {
+            const snap = await tx.get(docRef);
+            if (!snap.exists) {
+                tx.set(docRef, nuevoPayload);
+                return;
+            }
+
+            const existente = (snap.data() ?? {}) as Record<string, unknown>;
+            const celularExistente = normalizarCelularLead(existente.celular);
+            if (celularExistente && celularExistente !== normalizedCelular) {
+                // El docId ya está ocupado por otro titular: no se toca.
+                throw new Error("LEAD_DOC_MISMATCH");
+            }
+
+            // Acotar: solo completar campos ausentes; nunca sobreescribir.
+            const soloFaltantes: Record<string, unknown> = {};
+            for (const [k, v] of Object.entries(datos)) {
+                if (existente[k] === undefined) soloFaltantes[k] = v;
+            }
+            soloFaltantes.updated_at = ahora;
+            tx.set(docRef, soloFaltantes, { merge: true });
+        });
 
         return { success: true, message: "¡Gracias! Un asesor te contactará pronto." };
     } catch (error: any) {
-        console.error("Error saving lead (12-Digit Contract):", error);
+        console.error("Error saving lead (strict contract):", error);
         return {
             success: false,
-            message: `Error al enviar los datos: ${error.message || 'Excepción desconocida'}`
+            message: "No fue posible registrar la solicitud. Intenta de nuevo."
         };
     }
 }

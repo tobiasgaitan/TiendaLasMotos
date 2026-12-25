@@ -1,9 +1,11 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import * as admin from "firebase-admin";
+import { getApps, initializeApp } from "firebase-admin/app";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import axios from "axios";
 import { sendErrorEmail } from "./mailer";
 
-const db = admin.firestore();
+const app = getApps()[0] ?? initializeApp();
+const db = getFirestore(app);
 
 // Socrata Endpoint for "Tasa de Interés Bancario Corriente - TIBC"
 // Dataset ID: pare-7x5i (SFC - Superintendencia Financiera de Colombia)
@@ -122,7 +124,7 @@ export const updateUsuryRates = onSchedule(
                 // Update 'interestRate' with the calculated M.V. usury rate
                 batch.update(doc.ref, {
                     interestRate: mvPercent,
-                    lastAutoUpdate: admin.firestore.FieldValue.serverTimestamp(),
+                    lastAutoUpdate: FieldValue.serverTimestamp(),
                     autoUpdateSource: "SFC_DATOS_GOV",
                     lastUsuryEA: usuryEA,
                     lastIBCEA: ibcEA

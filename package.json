@@ -30,7 +30,7 @@
     "dompurify": "^3.5.2",
     "exceljs": "^4.4.0",
     "firebase": "^11.1.0",
-    "firebase-admin": "^13.10.0",
+    "firebase-admin": "^14.7.0",
     "framer-motion": "^12.23.26",
     "hono": "^4.12.25",
     "jspdf": "^4.2.1",
@@ -58,7 +58,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "^16.1.1",
+    "eslint-config-next": "16.5.3",
     "fake-indexeddb": "^6.2.8",
     "firebase-tools": "^16.0.1",
     "jsdom": "29.1.1",
@@ -80,15 +80,13 @@
     "brace-expansion@2": "2.1.8",
     "minimatch@3": "3.1.5",
     "minimatch@5": "5.1.9",
-    "@grpc/grpc-js@1.9": "1.9.16",
-    "@grpc/grpc-js@1.14": "1.14.7",
+    "@grpc/grpc-js": "1.14.7",
     "@fastify/busboy": "^3.2.1",
     "@types/request": {
       "form-data": "2.5.7"
     },
     "unzipper": "0.12.5",
     "@firebase/database-types": "1.0.22",
-    "form-data": "4.0.7",
-    "eslint-plugin-react-hooks": "7.0.1"
+    "form-data": "4.0.7"
   }
 }

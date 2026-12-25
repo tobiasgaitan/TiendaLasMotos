@@ -50,6 +50,19 @@ export const getAdminAuth = () => {
 };
 
 /**
+ * Cloud Storage vía Admin SDK con el mismo blindaje de empaquetado.
+ * Usado por el gateway privado de documentos (BOT-SEC-DOCS-PRIV-PANEL-001)
+ * para leer objetos privados sin exponer URLs.
+ */
+export const getStorageAdmin = () => {
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore - Dynamic require for ESM compatibility
+  const adminStorage = eval("require('firebase-admin/storage')");
+
+  return adminStorage.getStorage(getAdminApp());
+};
+
+/**
  * Centinela de borrado de campo (FieldValue.delete) vía require blindado.
  * Literal eval idéntico al de getDb (Valla de Chesterton, WEB-029-FIX-2):
  * los imports ES6 de firebase-admin/* fuera de este módulo generan externals

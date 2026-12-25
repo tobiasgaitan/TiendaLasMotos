@@ -1,14 +1,17 @@
 // Read-only UAT auditor for T-03 / C5. Does not write anything.
-import admin from 'firebase-admin';
+import { applicationDefault, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { createHash } from 'node:crypto';
 
 const projectId = process.env.FIREBASE_PROJECT_ID || 'tiendalasmotos';
-admin.initializeApp({
+const app = initializeApp({
     projectId,
     storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'tiendalasmotos.appspot.com',
-    credential: admin.credential.applicationDefault(),
+    credential: applicationDefault(),
 });
-const db = admin.firestore();
+const db = getFirestore(app);
 
 async function count(col) {
     const snap = await db.collection(col).count().get();
@@ -77,7 +80,7 @@ async function main() {
     const authUsers = [];
     let pageToken;
     do {
-        const page = await admin.auth().listUsers(1000, pageToken);
+        const page = await getAuth(app).listUsers(1000, pageToken);
         authUsers.push(...page.users.map((u) => ({ uid: u.uid, email: u.email })));
         pageToken = page.pageToken;
     } while (pageToken);
@@ -85,7 +88,7 @@ async function main() {
     out.authUsersCount = authUsers.length;
 
     // Storage blobs under inventario_repuestos/
-    const bucket = admin.storage().bucket();
+    const bucket = getStorage(app).bucket();
     const [files] = await bucket.getFiles({ prefix: 'inventario_repuestos/', autoPaginate: false, maxResults: 1000 });
     out.storage = {
         prefix: 'inventario_repuestos/',
