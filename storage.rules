@@ -38,6 +38,13 @@ service firebase.storage {
       allow delete: if false;
     }
 
+    // BOT-SEC-DOCS-PRIV-PANEL-001 — Documentos de identidad privados.
+    // Objetos bajo el prefijo documentos/ solo se entregan por el gateway
+    // server-side (Admin SDK, ignora reglas). Cliente: cero lectura/escritura.
+    match /documentos/{allPaths=**} {
+      allow read, write: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

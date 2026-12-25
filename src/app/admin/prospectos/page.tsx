@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { collection, query, orderBy, onSnapshot, Timestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from 'sonner';
-import { UserRound, Flame, Phone, Check, CheckCheck, AlertCircle, AlertTriangle } from 'lucide-react';
+import { Phone, Check, CheckCheck, AlertCircle, AlertTriangle } from 'lucide-react';
 import ProspectModal, { Prospect } from '@/components/admin/ProspectModal';
+import DocumentoPrivado from '@/components/admin/DocumentoPrivado';
 import BulkImportModal from '@/components/admin/BulkImportModal';
 import CampaignControl from '@/components/admin/CampaignControl';
 import AnomaliesBanner, { Anomaly } from '@/components/admin/AnomaliesBanner';
@@ -815,29 +816,18 @@ export default function ProspectsPage() {
                                                 <td className="p-4 text-right">
                                                     <div className="flex items-center justify-end gap-3">
                                                         <div className="flex items-center gap-2 mr-2">
-                                                            {lead.doc_cedula_url && (
-                                                                <a
-                                                                    href={lead.doc_cedula_url}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    onClick={(e) => e.stopPropagation()}
-                                                                    className="p-2 rounded-full bg-slate-800 text-blue-400 hover:bg-blue-500/20 hover:text-white transition-all"
-                                                                    title="Ver Cédula"
-                                                                >
-                                                                    <UserRound className="w-5 h-5" />
-                                                                </a>
+                                                            {/* [BOT-SEC-DOCS-PRIV-PANEL-001] Referencias opacas; sin URLs públicas. */}
+                                                            {lead.doc_cedula_id && (
+                                                                <DocumentoPrivado
+                                                                    docId={lead.doc_cedula_id}
+                                                                    tipo="CEDULA"
+                                                                />
                                                             )}
-                                                            {lead.doc_recibo_gas_url && (
-                                                                <a
-                                                                    href={lead.doc_recibo_gas_url}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    onClick={(e) => e.stopPropagation()}
-                                                                    className="p-2 rounded-full bg-slate-800 text-orange-400 hover:bg-orange-500/20 hover:text-white transition-all"
-                                                                    title="Ver Recibo Gas"
-                                                                >
-                                                                    <Flame className="w-5 h-5" />
-                                                                </a>
+                                                            {lead.doc_recibo_gas_id && (
+                                                                <DocumentoPrivado
+                                                                    docId={lead.doc_recibo_gas_id}
+                                                                    tipo="RECIBO_GAS"
+                                                                />
                                                             )}
                                                         </div>
 
