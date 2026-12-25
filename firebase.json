@@ -27,7 +27,8 @@
                 "package-lock.json"
             ],
             "frameworksBackend": {
-                "region": "us-central1"
+                "region": "us-central1",
+                "serviceAccount": "bot-panel-runtime-prod@tiendalasmotos.iam.gserviceaccount.com"
             },
             "headers": [
                 {
@@ -110,7 +111,8 @@
                 "package-lock.json"
             ],
             "frameworksBackend": {
-                "region": "us-central1"
+                "region": "us-central1",
+                "serviceAccount": "bot-panel-runtime-beta@tiendalasmotos.iam.gserviceaccount.com"
             },
             "headers": [
                 {
