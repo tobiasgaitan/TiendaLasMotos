@@ -2257,3 +2257,47 @@ UAT runtime beta: /presupuesto, /buscador, /admin/prospectos y /admin/creditos/i
 OBS-WEB-SEC-MANUAL-DEPLOY-WIP-BETA-001: un deploy manual previo subió a beta el working tree con el fix grpc y WIP no commiteado; el deploy por pipeline sobre HEAD limpio reemplaza ese estado y el WIP permanece local sin stage ni commit.
 Commits: (A) fix(deps) package.json + package-lock.json; (B) docs(psd) v8.9.33 §34.52 + STATE/ROADMAP + pin atómico.
 Invariantes: NAMING LOCK intacto; ledger append-only intacto; cero purgas ni backfills; §34.51 y §1–§34.50 byte-idénticas; §34.52 aditiva conforme al precedente §25.A.
+
+§34.53 — Sesión de seguridad 2026-12-25 — Cierre de 4 tickets de hardening (GLOBAL-PARAMS, DEPENDENCIES-BATCH, ADMIN-V14, CHEERIO-DOMUTILS)
+Estado: CERRADO (2026-12-25); CI beta verde en los 4 commits; UAT runtime beta pendiente de certificación del Director para ADMIN-V14 y CHEERIO-DOMUTILS.
+Versión: v8.9.35 (bump documental anclado a línea de cabecera; NUNCA sed global, precedente §34.34.E.1). §1–§34.52 byte-idénticas.
+
+A. WEB-SEC-GLOBAL-PARAMS-PUBLIC-READ-001 — Lectura pública acotada de global_params
+Estado: CERRADO (2026-12-25); deploy de reglas a producción ejecutado.
+Causa raíz: regla comodín L106 en firestore.rules exigía request.auth != null, bloqueando lectura anónima de global_params y forzando fallbacks hardcodeados (2.3, 0.1126, 0.10) en /buscador, SmartQuotaSlider y QuoteGenerator.
+Fix: inserción de regla granular L107 `match /financial_config/general/global_params/global_params { allow read: if true; }` antes de la comodín; escrituras preservadas en `allow write: if esAdminActivo()`.
+Gates: emulador 11/11 PASS; tsc/lint/test:ci/build EXIT 0; deploy project-wide ejecutado (tiendalasmotos).
+Invariantes: src/** sin cambios; firestore.indexes.json/storage.rules/bot-tiendalasmotos sin tocar; ledger append-only intacto.
+Commit: f09716c (beta) → push + deploy.
+
+B. WEB-SEC-DEPENDENCIES-UPGRADE-001-BATCH — Consolidación de 5 sub-tickets de dependencias
+Estado: CERRADO (2026-12-25); CI beta verde; Trivy raíz 0C/0H, functions 0C/2H (domutils residual).
+Alcance: parse5@8.1.1 (cierra 1 HIGH Trivy), eslint-config-next@16.5.3, firebase-functions-test@4.0.0, overrides seguros (cross-spawn, js-yaml, browserslist, picomatch, minimatch@9).
+Residual documentado: domutils@3.2.2 (CVE-2026-145164/145165) no cerrable sin migrar cheerio en functions/src/**; ticket de seguimiento WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001.
+Gates: npm ci raíz/functions EXIT 0; tsc/lint/test:ci/build EXIT 0; Trivy raíz 0C/0H, functions 0C/2H.
+Invariantes: src/**, functions/src/**, firestore.rules, firestore.indexes.json, storage.rules, package.json raíz (excepto eslint-config-next) sin cambios.
+Commit: d1108e2 (beta) → push.
+
+C. WEB-SEC-FIREBASE-ADMIN-V14-MIGRATION-001 — Migración firebase-admin v13→v14 (API modular)
+Estado: CERRADO (2026-12-25); CI beta verde; UAT runtime beta pendiente.
+Alcance: firebase-admin@^14.7.0 en raíz y functions; migración de namespace admin.firestore()/admin.auth()/admin.storage() a API modular (getFirestore, getAuth, getStorage, initializeApp, FieldValue, getApps, deleteApp, applicationDefault) en functions/src/** (2 call sites) y scripts/** (7 call sites).
+Patrón idempotente: getApps()[0] ?? initializeApp() en functions/src/** para evitar duplicación de app.
+Gates: npm ci raíz/functions EXIT 0; tsc/lint/test:ci/build EXIT 0; grep exhaustivo de admin.* en functions/src/ y scripts/ vacío; getFirestore/getAuth/getStorage presentes en todos los archivos migrados.
+Invariantes: src/lib/firebase-admin.ts (God Node) sin cambios; src/** sin cambios; firestore.rules/firestore.indexes.json/storage.rules/firebase.json sin cambios; bot-tiendalasmotos sin tocar; lógica de negocio byte-for-byte intacta.
+Commit: 31c6c2b (beta) → push.
+
+D. WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 — Migración cheerio@1.2.0→jsdom@29.1.1 (cierre 2 HIGH domutils)
+Estado: CERRADO (2026-12-25); CI beta verde; Trivy functions 0C/0H.
+Causa raíz: cheerio@1.2.0 → cheerio-select@2.1.0 → css-select@5 → domutils@3.2.2; no existe cadena de overrides viable para cerrar domutils sin tocar functions/src/**.
+Solución: migración a jsdom@29.1.1 (usa css-select@7 + domutils@4.1.2 nativamente); reescritura de 23 call sites de cheerio a DOM API estándar (querySelector, querySelectorAll, textContent, getAttribute, nextElementSibling, parentElement) en functions/src/index.ts; smoke test de scraping PASS (meta price, fallback VTEX, fallback .price, specs tabla/dl, garantía h2+p, sin-match).
+Gates: npm ci functions EXIT 0; tsc/lint/test:ci/build EXIT 0; Trivy functions 0C/0H (CVE-2026-145164/145165 cerrados); grep cheerio en functions/src/ vacío; grep jsdom presente solo en index.ts.
+Invariantes: functions/src/usuryRateBot.ts/sendUserInvitation.ts/mailer.ts sin cambios; src/**, package.json raíz, package-lock.json raíz sin cambios; firestore.rules/firestore.indexes.json/storage.rules/firebase.json sin cambios; bot-tiendalasmotos sin tocar; lógica de scraping byte-for-byte intacta.
+Commit: 8af48c9 (beta) → push.
+
+E. Observaciones registradas
+OBS-PSD-ANCHOR-LINE-MISMATCH-001 (nueva, no bloqueante): el bump de versión del PSD falló como no-op en dos tickets consecutivos (ADMIN-V14 run #314 rojo, CHEERIO-DOMUTILS run #317 rojo) por anclar el sed a L1 asumiendo la versión en L1, cuando físicamente vive en L2 (STATE.md) y L3 (ROADMAP.md). Regla operativa futura: el head -3 pre-commit de los 3 docs debe ejecutarse antes de ordenar el sed, y el anclaje derivarse del output real (no asumido).
+
+F. Invariantes y cierre administrativo
+NAMING LOCK intacto; ledger append-only intacto; cero purgas ni backfills.
+§1–§34.52 byte-idénticas; §34.53 es aditiva conforme al precedente §25.A.
+Sin bump de versión en código (solo documental).
