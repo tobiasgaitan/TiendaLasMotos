@@ -21,7 +21,7 @@ interface InvitationData {
     role: 'superadmin' | 'admin' | 'asesor' | 'cobrador' | 'inversor' | 'auditor';
 }
 
-export const sendUserInvitation = onCall(async (request: CallableRequest<InvitationData>) => {
+export const sendUserInvitation = onCall({ serviceAccount: "bot-panel-fn-sendinvitation@tiendalasmotos.iam.gserviceaccount.com" }, async (request: CallableRequest<InvitationData>) => {
     const { data, auth } = request;
 
     // Security: Verify the caller is authenticated

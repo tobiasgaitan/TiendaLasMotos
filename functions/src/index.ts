@@ -296,6 +296,7 @@ export const scheduledSync = onSchedule(
         timeZone: "America/Bogota",
         memory: "1GiB",
         timeoutSeconds: 540,
+        serviceAccount: "bot-panel-fn-scheduledsync@tiendalasmotos.iam.gserviceaccount.com",
     },
     async () => {
         console.log("Starting scheduled price sync...");
@@ -311,7 +312,7 @@ export * from './usuryRateBot';
 export * from './sendUserInvitation';
 
 // 2. Manual HTTP Trigger
-export const manualSyncBot = onRequest({ memory: "1GiB", timeoutSeconds: 540, secrets: [cronSecret.name] }, async (req: Request, res: Response) => {
+export const manualSyncBot = onRequest({ memory: "1GiB", timeoutSeconds: 540, serviceAccount: "bot-panel-fn-manualsyncbot@tiendalasmotos.iam.gserviceaccount.com", secrets: [cronSecret.name] }, async (req: Request, res: Response) => {
     // Security: read the runtime secret; fail closed if absent.
     const validationToken = process.env.CRON_SECRET_TOKEN;
     if (!validationToken) {

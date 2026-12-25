@@ -49,6 +49,7 @@ export const updateUsuryRates = onSchedule(
         schedule: "0 3 1 * *", // Run at 3:00 AM on the 1st of every month
         timeZone: "America/Bogota",
         memory: "512MiB",
+        serviceAccount: "bot-panel-fn-updateusuryrates@tiendalasmotos.iam.gserviceaccount.com",
     },
     async () => {
         console.log("Starting Scheduled Usury Rate Update...");
