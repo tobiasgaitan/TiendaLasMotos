@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.35
+**Versión Canónica Vigente:** v8.9.36
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -459,3 +459,9 @@
 - [x] `DOCTRINA_QWEN_WEB.md`: sed global derogado; bump anclado a línea 2 y actualización atómica del pin obligatorios.
 - [x] PSD v8.9.31 §34.50; `.planning/web-doc-sync.pin.json` actualizado en el mismo commit (SSOT 262315 bytes, SHA-256 `f657bc5f003cd284c696124f2e61cb2bb1cba01643f7bff64926bcaab1e1c00e`).
 - [x] `web-ledger-pin.test.ts` PASS y `web_doc_sync check` PASS; 7 untracked preexistentes intactos.
+
+## PSD-OBS-PIN-STALE-POST-34.53-001 — Cierre documental del pin SSOT v8.9.36 (§34.54) (2026-12-24)
+- [x] Bump v8.9.36 anclado a la línea 2 del SSOT y addendum aditivo §34.54 (cierre + 2 OBS).
+- [x] Pin atómico: canonical_version, ssot.bytes, ssot.sha256, last_addendum y milestones corregidos.
+- [x] STATE y ROADMAP sincronizados en el mismo commit de 4 archivos.
+- [ ] OBS-PSD-PIN-LEDGERS-STALE-001: seguimiento dedicado de contadores de ledgers/colecciones (fuera de alcance; no se tocan collections).

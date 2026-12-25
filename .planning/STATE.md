@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.35
+**Versión Actual:** v8.9.36
 **Fecha:** 2026-12-24
 **Rama Activa:** beta
-**Última actividad:** 2026-12-24 — WEB-SEC-DOCTRINA-PIN-ATOMICITY-001 CERTIFICADO DOCUMENTAL: OBS-PSD-PIN-ATOMICITY-001 integrada en DOCTRINA_QWEN_WEB.md, sed global derogado, PSD v8.9.31 §34.50, pin actualizado atómicamente en el mismo commit.
+**Última actividad:** 2026-12-24 — PSD-OBS-PIN-STALE-POST-34.53-001 CERRADO DOCUMENTAL: SSOT v8.9.36 §34.54, pin atómico (bytes/sha256/last_addendum/milestones), STATE y ROADMAP sincronizados; OBS-PSD-PIN-LEDGERS-STALE-001 y OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001 registradas.
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -432,3 +432,9 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 Tras el cierre de WEB-SEC-AUDIT-INTEGRAL-001 (v8.9.26) y WEB-SEC-PRESUPUESTO-500-HOTFIX-001 (v8.9.28), quedan 10 tickets pendientes registrados en .planning/quick/ y .planning/ROADMAP.md.
 
 Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detalles.
+
+## Cierre PSD-OBS-PIN-STALE-POST-34.53-001 — Pin SSOT v8.9.36 §34.54 (2026-12-24)
+- **Estado:** CERRADO DOCUMENTAL; sin cambios de código; D1/D2 (`wc -c`/`shasum`) y pin PASS; `check --live` ejecutado (drift exclusivo de los 2 ledgers conocidos se registra como evidencia de OBS, no bloquea); web-ledger-pin.test PASS.
+- **Registro:** SSOT §34.54 · ROADMAP PSD-OBS-PIN-STALE-POST-34.53-001 · pin `.planning/web-doc-sync.pin.json` actualizado atómicamente (v8.9.36, 274063 bytes, SHA-256 `cd7a0272638b30f94aceb6fd27e4f45b92e71e0e38cc6e7996a65d09f0495c95`, last_addendum `§34.54`).
+- **OBS:** `OBS-PSD-PIN-LEDGERS-STALE-001` abierta (seguimiento dedicado de contadores de ledgers/colecciones fuera de este cierre; no se tocan collections); `OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001` cerrada por §34.54 y corrección del milestone CHEERIO a §34.53.
+- **Invariantes:** 4 archivos en un único commit atómico; NAMING LOCK y ledger append-only intactos; cero purgas/backfills; src/**, functions/**, reglas, índices, storage.rules, package*.json y bot-tiendalasmotos/** sin tocar.
