@@ -7,7 +7,7 @@ import { onRequest } from "firebase-functions/v2/https";
 import type { Request } from "firebase-functions/v2/https";
 import type { Response } from "express";
 import axios from "axios";
-import * as cheerio from "cheerio";
+import { JSDOM } from "jsdom";
 
 const app = getApps()[0] ?? initializeApp();
 const db = getFirestore(app);
@@ -29,7 +29,8 @@ async function fetchProductDetails(url: string): Promise<ProductMetadata> {
                     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
             },
         });
-        const $ = cheerio.load(data);
+        const { window } = new JSDOM(data, { contentType: "text/html" });
+        const document = window.document;
 
         let price: number | null = null;
         const specs: Record<string, string> = {};
@@ -120,14 +121,14 @@ async function fetchProductDetails(url: string): Promise<ProductMetadata> {
         // Fallback or override if not found above
         // --- 1. Price Extraction (Meta tags backup) ---
         if (!price) {
-            const metaPrice = $('meta[property="product:price:amount"]').attr("content");
+            const metaPrice = document.querySelector('meta[property="product:price:amount"]')?.getAttribute("content");
             if (metaPrice) {
                 price = parseFloat(metaPrice);
             }
         }
 
         if (!price || isNaN(price)) {
-            const vtexPrice = $(".vtex-product-price-1-x-currencyContainer").first().text();
+            const vtexPrice = document.querySelector(".vtex-product-price-1-x-currencyContainer")?.textContent ?? "";
             if (vtexPrice) {
                 const cleanString = vtexPrice.replace(/[^\d]/g, "");
                 price = parseFloat(cleanString);
@@ -135,7 +136,7 @@ async function fetchProductDetails(url: string): Promise<ProductMetadata> {
         }
 
         if (!price || isNaN(price)) {
-            const genericPrice = $(".price").first().text();
+            const genericPrice = document.querySelector(".price")?.textContent ?? "";
             if (genericPrice) {
                 const cleanString = genericPrice.replace(/[^\d]/g, "");
                 price = parseFloat(cleanString);
@@ -147,11 +148,11 @@ async function fetchProductDetails(url: string): Promise<ProductMetadata> {
         // This attempts to capture key-value pairs from common layout structures
 
         // Strategy A: Look for standard tables
-        $("table tr").each((_, el) => {
-            const tds = $(el).find("td, th");
+        Array.from(document.querySelectorAll("table tr")).forEach((el) => {
+            const tds = el.querySelectorAll("td, th");
             if (tds.length >= 2) {
-                const key = $(tds[0]).text().trim().replace(/:$/, "");
-                const value = $(tds[1]).text().trim();
+                const key = (tds[0].textContent ?? "").trim().replace(/:$/, "");
+                const value = (tds[1].textContent ?? "").trim();
                 if (key && value && key.length < 50 && value.length < 200) { // Safety checks
                     specs[key] = value;
                 }
@@ -159,13 +160,13 @@ async function fetchProductDetails(url: string): Promise<ProductMetadata> {
         });
 
         // Strategy B: Definition lists (dl, dt, dd)
-        $("dl").each((_, el) => {
-            const dts = $(el).find("dt");
-            const dds = $(el).find("dd");
+        Array.from(document.querySelectorAll("dl")).forEach((el) => {
+            const dts = el.querySelectorAll("dt");
+            const dds = el.querySelectorAll("dd");
             if (dts.length === dds.length) {
-                dts.each((i, dt) => {
-                    const key = $(dt).text().trim().replace(/:$/, "");
-                    const value = $(dds[i]).text().trim();
+                Array.from(dts).forEach((dt, i) => {
+                    const key = (dt.textContent ?? "").trim().replace(/:$/, "");
+                    const value = (dds[i].textContent ?? "").trim();
                     if (key && value) {
                         specs[key] = value;
                     }
@@ -179,18 +180,18 @@ async function fetchProductDetails(url: string): Promise<ProductMetadata> {
 
         // Strategy A: Check for headings or tabs with "Garantía"
         let warrantyText = "";
-        const warrantyHeader = $("h2, h3, h4, .tab-title, .accordion-title").filter((_, el) => {
-            return $(el).text().toLowerCase().includes("garantía");
-        }).first();
+        const warrantyHeader = Array.from(document.querySelectorAll("h2, h3, h4, .tab-title, .accordion-title")).find((el) => {
+            return (el.textContent ?? "").toLowerCase().includes("garantía");
+        }) ?? null;
 
-        if (warrantyHeader.length > 0) {
+        if (warrantyHeader) {
             // Get content immediately following the header
-            const nextElem = warrantyHeader.next();
-            if (nextElem.length > 0) {
-                warrantyText = nextElem.text().trim();
+            const nextElem = warrantyHeader.nextElementSibling;
+            if (nextElem) {
+                warrantyText = (nextElem.textContent ?? "").trim();
             } else {
                 // Or parent's sibling or similar structure depending on standard layouts
-                warrantyText = warrantyHeader.parent().text().replace(warrantyHeader.text(), "").trim();
+                warrantyText = (warrantyHeader.parentElement?.textContent ?? "").replace(warrantyHeader.textContent ?? "", "").trim();
             }
         }
 

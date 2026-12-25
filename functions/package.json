@@ -16,12 +16,13 @@
     "dependencies": {
         "@types/nodemailer": "^7.0.4",
         "axios": "^1.23.0",
-        "cheerio": "^1.2.0",
         "firebase-admin": "^14.7.0",
+        "jsdom": "29.1.1",
         "firebase-functions": "^4.9.0",
         "nodemailer": "^10.6.11"
     },
     "devDependencies": {
+        "@types/jsdom": "^30.0.0",
         "@types/markdown-it": "^14.1.2",
         "@types/node": "^18.19.130",
         "firebase-functions-test": "^4.0.0",
