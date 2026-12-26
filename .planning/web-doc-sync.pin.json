@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.38",
+  "canonical_version": "v8.9.39",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-26T03:49:30.000Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 288918,
-    "sha256": "e045d31e07ecfc86d66c1f5592cd22032bc76a664681b81b27bd97472c690edf"
+    "bytes": 292427,
+    "sha256": "0df983493f2ee06a72e45dbeead18bda1eda75465f281a7d7ad66f741517360a"
   },
-  "last_addendum": "§34.59",
+  "last_addendum": "§34.59.1",
   "genesis": false,
   "collections": [
     {
@@ -389,6 +389,16 @@
       "ticket": "WEB-SEC-BOT-KEY-EXPOSURE-001",
       "addendum": "§34.59",
       "title": "Puente server-side del bot y retiro de la clave pública (v8.9.38)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001",
+      "addendum": "§34.59.1",
+      "title": "Hotfix coerción legacy number→string en bot-bridge (v8.9.39)",
       "docs": [
         "SSOT",
         "STATE",

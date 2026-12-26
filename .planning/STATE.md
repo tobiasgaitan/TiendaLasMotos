@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.38
+**Versión Actual:** v8.9.39
 **Fecha:** 2026-12-26
 **Rama Activa:** beta
-**Última actividad:** 2026-12-26 — WEB-SEC-BOT-KEY-EXPOSURE-001 IMPLEMENTADO (§34.59): puente server-side `bot-bridge.ts` (orchestrateCampaign/resetBotHandoff con guard admin/superadmin activo + requirePermiso), `submitLead` dispara bot con `after()` para LeadForm/SmartQuotaSlider, 4 flujos admin migrados, `BOT_API_KEY` server-only y grep vacío en chunks cliente; baseline 528 unit + 106 render → 540 unit + 106 render, tsc/lint/build/diff --check EXIT 0; SSOT v8.9.38, pin atómico (288918 bytes, SHA-256 e045d31e…); UAT runtime beta 6 flujos PENDIENTE (Tobias).
+**Última actividad:** 2026-12-26 — WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 CERRADO EN CÓDIGO/TESTS/DOCS (§34.59.1): coerción legacy `number→string` en `bot-bridge.ts` (`telefonoCorto` con `z.preprocess` solo en `celular`/`phone`), tipos de entrada `string | number`, 3 tests de regresión en rojo primero y verde después; baseline 540 unit + 106 render → 543 unit + 106 render, tsc/build/diff --check EXIT 0; SSOT v8.9.39, pin atómico (292427 bytes, SHA-256 0df98349…); UAT runtime beta (toggle + WhatsApp) PENDIENTE de evidencia de Tobias.
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -15,6 +15,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 
 ## Decisiones Clave Recientes
 
+1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 (2026-12-26): regresión Zod cerrada (§34.59.1, v8.9.39). `telefonoCorto` coerce `number` finito → `string` solo en campos telefónicos (`targets[].celular`, `phone`); el resto conserva `textoCorto` estricto. Sin tocar clientes, guard ni NAMING LOCK. UAT runtime beta pendiente de Tobias.
 1. WEB-SEC-BOT-KEY-EXPOSURE-001 (2026-12-26): eliminada la exposición de la clave del bot en el bundle cliente (§34.59, v8.9.38). Server Actions `orchestrateCampaign`/`resetBotHandoff` con guard fail-closed admin/superadmin; flujos públicos vía `submitLead` + `after()`; `NEXT_PUBLIC_BOT_API_KEY` → `BOT_API_KEY` solo servidor; OBS abiertas: GITHUB-SECRETS, CLOUD-RUN, ROTATION, RENDER-COVERAGE.
 1. WEB-CLOSE-UAT-PRODUCCION-001 (2026-12-26): UAT runtime producción 5/5 PASS (Tobias) — §34.56, PSD v8.9.37, pin atómico; cierre definitivo de WEB-REDESIGN-MOBILE-CONVERSION-001, WEB-DESIGN-DIRECTION-003, WEB-DOC-SYNC-PSD-REMEDIO-001 y WEB-PROMOTE-V8.9.36-BETA-TO-MAIN-001. OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 abierta (no bloqueante).
 1. WEB-DESIGN-DIRECTION-003 (2026-12-26): Home mobile-first con dirección "Concesionario costero — tu moto a crédito". Paleta bandera de Colombia (amarillo acción, azul estructura, rojo <10% escasez). Tipografía Oswald (display) + Barlow (body). Banda diagonal tricolor como elemento firma. Hero con foto real del catálogo (imagen_url). Subcopy "7 de cada 10 motos se entregan a crédito". Copy conversacional ("Hablemos por WhatsApp", "Simular mi crédito"). Esqueleto de conversión 052 preservado (sticky táctil, fail-closed, éxito desacoplado, Lighthouse 100, NAMING LOCK).
@@ -450,3 +451,12 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **Registro:** SSOT §34.57 · ROADMAP OBS-PSD-PIN-LEDGERS-STALE-001 · pin `.planning/web-doc-sync.pin.json` actualizado atómicamente (v8.9.37, `last_addendum` §34.57, `ssot.bytes`/`sha256` físicos, milestone indexado).
 - **Validación:** `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos.
 - **Invariantes:** NAMING LOCK y ledger append-only intactos; cero purgas/backfills/migraciones; sin bump (v8.9.37); `src/**`, `functions/**`, `bot-tiendalasmotos/**`, reglas, índices y `package*.json` sin tocar.
+
+## Cierre WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 — Coerción legacy number→string en bot-bridge (§34.59.1, 2026-12-26)
+- **Estado:** CERRADO EN CÓDIGO/TESTS/DOCUMENTACIÓN; gates locales PASS; UAT runtime beta (toggle + WhatsApp) pendiente de evidencia de DevTools de Tobias.
+- **Causa raíz:** `prospectos.celular` numérico en documentos legacy BULK_IMPORT; `textoCorto` (`z.string()`) rechazaba `number` en `bot-bridge.ts` antes de llamar al bot.
+- **Fix:** `telefonoCorto(max)` con `z.preprocess` (number finito → `String`) aplicado solo a `targets[].celular` y `phone`; tipos de entrada `string | number`; salida validada string; resto de campos con `textoCorto` estricto.
+- **Tests:** 3 tests de regresión en `actions.test.ts` (rojo primero: 2 fallos; verde después): 543 unit + 106 render.
+- **Gates:** `test:ci`, `tsc --noEmit`, `build` y `diff --check` EXIT 0; `grep NEXT_PUBLIC_BOT_API_KEY src/` vacío; `web_doc_sync check` PASS v8.9.39; `web-ledger-pin.test.ts` PASS.
+- **Registro:** SSOT §34.59.1 · ROADMAP WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 · pin atómico (v8.9.39, 292427 bytes, SHA-256 `0df98349…`, `last_addendum` §34.59.1, milestone indexado).
+- **Invariantes:** NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); sin cambios en archivos prohibidos; ledgers append-only intactos; cero purgas/backfills/migraciones.

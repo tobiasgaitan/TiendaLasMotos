@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.38
+**Versión Canónica Vigente:** v8.9.39
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -513,3 +513,12 @@
 - [ ] **OBS (no bloqueantes):** `OBS-WEB-SEC-BOT-KEY-GITHUB-SECRETS-001`, `OBS-WEB-SEC-BOT-KEY-CLOUD-RUN-001`, `OBS-WEB-SEC-BOT-KEY-ROTATION-001` (rotación bloqueada hasta separar claves beta/prod), `OBS-WEB-SEC-BOT-KEY-RENDER-COVERAGE-001`.
 - [ ] **UAT runtime beta:** 6/6 flujos (orquestar individual, toggle bot, campaña masiva, reactivar bot modal, LeadForm, WhatsApp cotizador) — PENDIENTE de ejecución/certificación de Tobias tras secreto `BOT_API_KEY` repo-level y deploy beta.
 - [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `src/lib/offline/**`, admin inventario/users/credits, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; sin purgas/backfills; NAMING LOCK y ledgers append-only intactos.
+
+## WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 — Coerción legacy number→string en bot-bridge (CRITICAL; §34.59.1; v8.9.39)
+- [x] **Autopsia baseline:** `npx vitest run src/test/vitest/actions.test.ts` (12 tests del bloque bot, 129 total) y `npm run test:ci` EXIT 0 (540 unit + 106 render); `grep NEXT_PUBLIC_BOT_API_KEY src/` vacío; `web_doc_sync check` PASS v8.9.38.
+- [x] **Fix:** `telefonoCorto(max)` con `z.preprocess` (number finito → `String`) aplicado solo en `orchestrateIndividualSchema.targets[].celular` y `resetBotHandoffSchema.phone`; `template_a`/`template_b`/`phone_id`/`language` conservan `textoCorto` estricto; tipos `OrchestrateCampaignInput`/`ResetBotHandoffInput` con entrada `string | number` y salida validada string.
+- [x] **Tests (rojo primero):** 3 tests de regresión dentro del describe existente; con el código previo fallaban los 2 de coerción y pasaba el de no ampliación; después 15/15 del bloque, 543 unit + 106 render.
+- [x] **Gates:** `npx tsc --noEmit` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0; `grep -rn 'NEXT_PUBLIC_BOT_API_KEY' src/` vacío.
+- [x] **Docs/pin:** §34.59.1 en SSOT con bump anclado L2 a v8.9.39; pin atómico (292427 bytes, SHA-256 `0df98349…`, `last_addendum` §34.59.1, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [ ] **UAT runtime beta:** toggle de prospecto → toast «Modo Humano Activado»/«Bot Reactivado» sin error; botón WhatsApp → toast «Mensaje orquestado» sin error; Response tab `{"success":true,...}` — PENDIENTE de ejecución/evidencia de Tobias.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `src/lib/offline/**`, admin inventario/creditos/users/financial-parameters, `prospectos/page.tsx`, `LeadForm.tsx`, `SmartQuotaSlider.tsx`, `CampaignControl.tsx`, `ProspectModal.tsx`, `src/app/actions.ts`, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); ledgers append-only intactos.
