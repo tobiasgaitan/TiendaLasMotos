@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.40
+**Versión Actual:** v8.9.41
 **Fecha:** 2026-12-26
 **Rama Activa:** beta
-**Última actividad:** 2026-12-26 — WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 CERRADO EN CÓDIGO/TESTS/DOCS (§34.59.2): fallback al docId cuando `celular` es `undefined` (`lead.celular ?? lead.id` en `prospectos/page.tsx`; `prospect.celular ?? prospect.id` en `ProspectModal.tsx`), `bot-bridge.ts` intacto y schema sigue rechazando `undefined`, 3 tests de regresión en rojo primero y verde después; baseline 543 unit + 106 render → 546 unit + 106 render, tsc/build/diff --check EXIT 0; SSOT v8.9.40, pin atómico (296237 bytes, SHA-256 55ed53e1…); UAT runtime beta (toggle + WhatsApp) PENDIENTE de evidencia de Tobias.
+**Última actividad:** 2026-12-26 — WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003 CERRADO (§34.59.3): secreto `BOT_API_KEY` rotado a versión 2 con la `ADMIN_API_KEY` real del bot beta (64 chars, vía pipe sin exponer el valor; v2 ENABLED, `wc -c`=64, `cmp -s` exit 0), UAT runtime beta **6/6 CERTIFICADO** por Tobias (2:30–2:37 p.m. COT, 5 capturas); saga §34.59/§34.59.1/§34.59.2/§34.59.3 cerrada en código y runtime; SSOT v8.9.41, pin atómico (299655 bytes, SHA-256 8236c81c…); OBS-WEB-SEC-BOT-KEY-ROTATION-001 reafirmada abierta (rotación física bloqueada por §34.42 Fase 5).
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -15,6 +15,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 
 ## Decisiones Clave Recientes
 
+1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003 (2026-12-26): secreto `BOT_API_KEY` v1 era un placeholder de 26 chars; rotado a v2 con la `ADMIN_API_KEY` real (64 hex) del servicio `bot-tiendalasmotos-beta` vía pipe `gcloud→python3→gcloud` sin exponer el valor (§34.59.3, v8.9.41). UAT runtime beta 6/6 PASS (Tobias). `OBS-WEB-SEC-BOT-KEY-ROTATION-001` sigue ABIERTA: no se rotó físicamente la clave del bot; requiere ticket propio con claves beta/prod separadas.
 1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 (2026-12-26): `celular`/`phone` ausentes en documentos legacy se resuelven en el borde cliente con el docId de `prospectos` (celular normalizado 57 + 10 dígitos del bulk import): `lead.celular ?? lead.id` y `prospect.celular ?? prospect.id` (§34.59.2, v8.9.40). `bot-bridge.ts` intacto: el schema sigue rechazando `undefined`. UAT runtime beta pendiente de Tobias.
 1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 (2026-12-26): regresión Zod cerrada (§34.59.1, v8.9.39). `telefonoCorto` coerce `number` finito → `string` solo en campos telefónicos (`targets[].celular`, `phone`); el resto conserva `textoCorto` estricto. Sin tocar clientes, guard ni NAMING LOCK. UAT runtime beta pendiente de Tobias.
 1. WEB-SEC-BOT-KEY-EXPOSURE-001 (2026-12-26): eliminada la exposición de la clave del bot en el bundle cliente (§34.59, v8.9.38). Server Actions `orchestrateCampaign`/`resetBotHandoff` con guard fail-closed admin/superadmin; flujos públicos vía `submitLead` + `after()`; `NEXT_PUBLIC_BOT_API_KEY` → `BOT_API_KEY` solo servidor; OBS abiertas: GITHUB-SECRETS, CLOUD-RUN, ROTATION, RENDER-COVERAGE.

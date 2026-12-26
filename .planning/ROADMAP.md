@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.40
+**Versión Canónica Vigente:** v8.9.41
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -531,3 +531,12 @@
 - [x] **Docs/pin:** §34.59.2 en SSOT con bump anclado L2 a v8.9.40; pin atómico (296237 bytes, SHA-256 `55ed53e1…`, `last_addendum` §34.59.2, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
 - [ ] **UAT runtime beta:** toggle de prospecto → toast «Modo Humano Activado»/«Bot Reactivado» sin error; botón WhatsApp → toast «Mensaje orquestado» sin error; Carga útil con `celular`/`phone` string numérico (no `undefined`) y Response `{"success":true,...}` — PENDIENTE de ejecución/evidencia de Tobias.
 - [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `src/lib/offline/**`, admin inventario/creditos/users/financial-parameters, `LeadForm.tsx`, `SmartQuotaSlider.tsx`, `CampaignControl.tsx`, `src/app/actions.ts`, `src/app/actions/bot-bridge.ts`, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); ledgers append-only intactos.
+
+## WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003 — Rotación de BOT_API_KEY con la clave real del bot beta (CRITICAL; §34.59.3; v8.9.41)
+- [x] **Autopsia:** secreto `BOT_API_KEY` v1 = placeholder de 26 chars; `bot-tiendalasmotos-beta` valida contra `ADMIN_API_KEY` de 64 hex; Response 401 `{"detail":"Invalid API key"}`; payloads cliente y `bot-bridge.ts` correctos.
+- [x] **Rotación v2:** versión 2 creada 2026-12-26T19:16:11Z por pipe `gcloud→python3→gcloud` desde `ADMIN_API_KEY` del bot, sin exponer el valor; v1 histórica intacta; `ssrtiendalasmotosbeta` por `secretKeyRef latest`.
+- [x] **Verificación:** v2 ENABLED; `wc -c` = 64 (≠ 26); `cmp -s` exit 0 (igualdad con el bot, sin imprimir valor).
+- [x] **UAT runtime beta 6/6 PASS** (Tobias, 2:30–2:37 p.m. COT, 5 capturas): CampaignControl `{limit:1,...}`, ProspectModal «Modo Humano Activado»/«Bot Reactivado», LeadForm «¡MENSAJE ENVIADO!», SmartQuotaSlider «Cotización registrada», + toggle y WhatsApp individual del turno 1:12 p.m.
+- [x] **Docs/pin:** §34.59.3 en SSOT con bump anclado L2 a v8.9.41; pin atómico (299655 bytes, SHA-256 `8236c81c…`, `last_addendum` §34.59.3, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [x] **OBS reafirmada:** `OBS-WEB-SEC-BOT-KEY-ROTATION-001` ABIERTA (no se rotó físicamente la clave del bot; bloqueada por §34.42 Fase 5 hasta separar claves beta/prod; ticket propio).
+- [x] **Invariantes:** cero cambios en `src/**`, `functions/**`, `bot-tiendalasmotos/**`, reglas/índices/storage/firebase.json, `package*.json`, workflows, God Nodes, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); valor de la clave ausente de diff/commit/chat; ledgers append-only intactos.

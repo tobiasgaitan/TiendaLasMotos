@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.40",
+  "canonical_version": "v8.9.41",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-26T03:49:30.000Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 296237,
-    "sha256": "55ed53e12f3fa8523686165c67d7381a8611648162ce567ff56e35aaa00ba08e"
+    "bytes": 299655,
+    "sha256": "8236c81c6f3c10be8dfae788dc997cf6bbdd4b9611f4cf6756f71c8a6fcd73d9"
   },
-  "last_addendum": "§34.59.2",
+  "last_addendum": "§34.59.3",
   "genesis": false,
   "collections": [
     {
@@ -409,6 +409,16 @@
       "ticket": "WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002",
       "addendum": "§34.59.2",
       "title": "Hotfix fallback al docId cuando celular es undefined (v8.9.40)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003",
+      "addendum": "§34.59.3",
+      "title": "Hotfix rotación de BOT_API_KEY con la clave real del bot beta (v8.9.41)",
       "docs": [
         "SSOT",
         "STATE",
