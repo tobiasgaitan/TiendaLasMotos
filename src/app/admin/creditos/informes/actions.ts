@@ -63,9 +63,7 @@ import type {
     XlsxResult,
 } from './contrato';
 
-// ==========================================
 // 1. Validación de entrada
-// ==========================================
 
 const diaSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const diaOpcional = z
@@ -86,9 +84,7 @@ function mensajeError(error: unknown): string {
     return 'No se pudo generar el informe. Verifica tu sesión e inténtalo de nuevo.';
 }
 
-// ==========================================
 // 2. Normalización de documentos
-// ==========================================
 
 function aFecha(valor: unknown): Date | null {
     if (valor === null || valor === undefined || valor === '') return null;
@@ -176,9 +172,7 @@ function leerAsignaciones(data: Record<string, unknown>): {
     };
 }
 
-// ==========================================
 // 3. Lecturas
-// ==========================================
 
 function lotes<T>(items: T[], tamaño: number): T[][] {
     const salida: T[][] = [];
@@ -321,9 +315,7 @@ async function autorizarAlcance(actor: unknown): Promise<AlcanceInforme> {
     return resultado.alcance;
 }
 
-// ==========================================
 // 4. Server Actions
-// ==========================================
 
 export async function generarInformeCreditos(
     input: unknown,
@@ -412,9 +404,7 @@ export async function exportarDetalleCreditosCsv(
     }
 }
 
-// ==========================================
 // 5. Dashboard self-service (052)
-// ==========================================
 
 /**
  * Presupuesto del dashboard:

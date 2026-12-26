@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.42
+**Versión Canónica Vigente:** v8.9.43
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -547,3 +547,12 @@
 - [x] **Gates:** `npx eslint src/app/layout.tsx src/components/SmartFooter.tsx` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0.
 - [x] **Docs/pin:** §34.60 en SSOT; pin atómico (301846 bytes, SHA-256 `4712974f…`, `last_addendum` §34.60, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
 - [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `src/context/**`, Providers, reglas/índices/storage/firebase.json, `package*.json`, God Nodes.
+
+## WEB-ANTI-SLOP-001 — Anti-slop OpenCode, política Thermos y consolidación PSD (HIGH; §34.61; v8.9.43)
+- [x] **/antislop:** skills `antislop`, `antislop-code` y `antislop-human` vendorizadas verbatim desde el tag `v4.1.9` (commit `bf84720b…`) en `.opencode/skills/`; pointer en `AGENTS.md` y whitelist Chesterton (God Node intacto).
+- [x] **Thermos:** sin configuración nativa (plugin de revisión de Cursor); política ejecutable en `.planning/tooling/thermos-policy.json` (exención PSD ≥2000, cascada de hotfix a 24h, gate de 1000 líneas con bypass por UAT) y gate propio `scripts/slop_policy_gate.ts` (`check`, `scan-hotfix`, `gate`); documentación en `.planning/tooling/THERMOS_POLICY.md`.
+- [x] **src/:** 78 separadores decorativos eliminados en 9 archivos (solo comentarios; cero cambios ejecutables). Sitemap intacto por C2 → `OBS-ANTI-SLOP-SITEMAP-TODO-001` registrada.
+- [x] **PSD:** header L4–L5 conciso con histórico íntegro en §34.61.A; índice OBS consolidado en §34.61.B; §1–§34.60 byte-idénticos.
+- [x] **Gates:** `test:ci` EXIT 0 (551 unit + 106 render); `tsc --noEmit` EXIT 0; `lint` EXIT 0 (4 warnings preexistentes); `build` EXIT 0; `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` + `slop-policy.test.ts` PASS; `slop_policy_gate check` PASS; `scan-hotfix` 9 avisos no bloqueantes; `gate` PASS.
+- [x] **Docs/pin:** §34.61 en SSOT; pin atómico (v8.9.43, `last_addendum` §34.61, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/src/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto.

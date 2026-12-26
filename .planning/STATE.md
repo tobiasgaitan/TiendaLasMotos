@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.42
+**Versión Actual:** v8.9.43
 **Fecha:** 2026-12-26
 **Rama Activa:** beta
-**Última actividad:** 2026-12-26 — WEB-A11Y-90 CERRADO (§34.60): viewport global sin `maximumScale`/`userScalable` (WCAG 2.1 SC 1.4.4) y copyright de SmartFooter de `text-blue-400` a `text-blue-100` sobre `bg-brand-blue` #003893 (contraste ≈ 8.6:1, WCAG AA/AAA); gates locales en verde (eslint EXIT 0, build EXIT 0); SSOT v8.9.42, pin atómico (301846 bytes, SHA-256 4712974f…).
+**Última actividad:** 2026-12-26 — WEB-ANTI-SLOP-001 CERRADO (§34.61): /antislop v4.1.9 vendorizado en `.opencode/skills` (core + code + human) con pointer en `AGENTS.md`; política Thermos ejecutable (`.planning/tooling/thermos-policy.json` + `scripts/slop_policy_gate.ts`); limpieza mínima de `src/` (78 separadores decorativos, cero cambios ejecutables); PSD con header conciso y §34.61; v8.9.43.
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -15,6 +15,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 
 ## Decisiones Clave Recientes
 
+1. WEB-ANTI-SLOP-001 (2026-12-26): herramientas de prevención de slop integradas (§34.61, v8.9.43). antislop v4.1.9 vendorizado desde tag fijado en `.opencode/skills` (core, code, human) con pointer en `AGENTS.md` y whitelist Chesterton; Thermos no tiene configuración nativa, así que la política vive en `.planning/tooling/thermos-policy.json` y se ejecuta con `scripts/slop_policy_gate.ts` (exención PSD, aviso de hotfix en cascada, gate de 1000 líneas con bypass por UAT); limpieza mínima de 78 separadores en `src/` sin cambios ejecutables; header PSD consolidado con histórico en §34.61.A.
 1. WEB-A11Y-90 (2026-12-26): deuda a11y saldada (§34.60, v8.9.42). `viewport` de `layout.tsx` sin `maximumScale`/`userScalable` (permite zoom, WCAG 2.1 SC 1.4.4); copyright de `SmartFooter` con `text-blue-100` sobre `bg-brand-blue` #003893 (contraste ≈ 8.6:1, WCAG AA/AAA). Sin cambios en estructura, imports ni Providers.
 1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003 (2026-12-26): secreto `BOT_API_KEY` v1 era un placeholder de 26 chars; rotado a v2 con la `ADMIN_API_KEY` real (64 hex) del servicio `bot-tiendalasmotos-beta` vía pipe `gcloud→python3→gcloud` sin exponer el valor (§34.59.3, v8.9.41). UAT runtime beta 6/6 PASS (Tobias). `OBS-WEB-SEC-BOT-KEY-ROTATION-001` sigue ABIERTA: no se rotó físicamente la clave del bot; requiere ticket propio con claves beta/prod separadas.
 1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 (2026-12-26): `celular`/`phone` ausentes en documentos legacy se resuelven en el borde cliente con el docId de `prospectos` (celular normalizado 57 + 10 dígitos del bulk import): `lead.celular ?? lead.id` y `prospect.celular ?? prospect.id` (§34.59.2, v8.9.40). `bot-bridge.ts` intacto: el schema sigue rechazando `undefined`. UAT runtime beta pendiente de Tobias.
@@ -480,3 +481,13 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **Gates:** `npx eslint src/app/layout.tsx src/components/SmartFooter.tsx` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0; `web_doc_sync check` PASS; `web-ledger-pin.test.ts` PASS.
 - **Registro:** SSOT §34.60 · ROADMAP WEB-A11Y-90 · pin atómico (v8.9.42, 301846 bytes, SHA-256 `4712974f…`, `last_addendum` §34.60, milestone indexado).
 - **Invariantes:** cero cambios en `bot-tiendalasmotos/**`, `src/context/**`, Providers, reglas/índices/storage/firebase.json, `package*.json`, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; ledgers append-only intactos.
+
+## Cierre WEB-ANTI-SLOP-001 — Anti-slop OpenCode, política Thermos y consolidación PSD (§34.61, 2026-12-26)
+- **Estado:** CERRADO; gates locales PASS.
+- **/antislop:** antislop v4.1.9 vendorizado verbatim desde el tag `v4.1.9` (commit `bf84720b…`) en `.opencode/skills/` (`antislop`, `antislop-code`, `antislop-human`), pointer en `AGENTS.md` y whitelist Chesterton. El instalador no se usó (exige TTY).
+- **Thermos:** plugin de Cursor sin configuración nativa; política ejecutable en `.planning/tooling/thermos-policy.json` + `scripts/slop_policy_gate.ts` (`check`, `scan-hotfix`, `gate`) y documentación en `.planning/tooling/THERMOS_POLICY.md`.
+- **src/:** 78 separadores decorativos eliminados en 9 archivos (solo comentarios; cero cambios ejecutables). `src/app/sitemap.xml/route.ts` intacto por C2: `OBS-ANTI-SLOP-SITEMAP-TODO-001` registrada.
+- **PSD:** header L4–L5 conciso con histórico íntegro en §34.61.A; índice OBS consolidado en §34.61.B; `§1–§34.60` byte-idénticos.
+- **Gates:** `test:ci` EXIT 0 (551 unit + 106 render); `tsc --noEmit` EXIT 0; `lint` EXIT 0 (4 warnings preexistentes); `build` EXIT 0; `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` + `slop-policy.test.ts` PASS; `slop_policy_gate check` PASS; `scan-hotfix` 9 avisos no bloqueantes; `gate` PASS.
+- **Registro:** SSOT §34.61 · ROADMAP WEB-ANTI-SLOP-001 · pin atómico (v8.9.43, `last_addendum` §34.61, milestone indexado).
+- **Invariantes:** cero cambios en `bot-tiendalasmotos/**`, `functions/src/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto.
