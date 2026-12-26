@@ -169,7 +169,7 @@ export default function SmartFooter() {
 
                 {/* Bottom Copyright */}
                 <div className="border-t border-blue-900/50 pt-8 text-center">
-                    <p className="text-xs text-blue-400">
+                    <p className="text-xs text-blue-100">
                         &copy; {year} TiendaLasMotos SAS. Todos los derechos reservados. Nit. 900581684
                     </p>
                 </div>

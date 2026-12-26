@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.41
+**Versión Canónica Vigente:** v8.9.42
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -540,3 +540,10 @@
 - [x] **Docs/pin:** §34.59.3 en SSOT con bump anclado L2 a v8.9.41; pin atómico (299655 bytes, SHA-256 `8236c81c…`, `last_addendum` §34.59.3, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
 - [x] **OBS reafirmada:** `OBS-WEB-SEC-BOT-KEY-ROTATION-001` ABIERTA (no se rotó físicamente la clave del bot; bloqueada por §34.42 Fase 5 hasta separar claves beta/prod; ticket propio).
 - [x] **Invariantes:** cero cambios en `src/**`, `functions/**`, `bot-tiendalasmotos/**`, reglas/índices/storage/firebase.json, `package*.json`, workflows, God Nodes, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); valor de la clave ausente de diff/commit/chat; ledgers append-only intactos.
+
+## WEB-A11Y-90 — Viewport sin restricción de zoom y contraste AA del copyright (HIGH; §34.60; v8.9.42)
+- [x] **Fix viewport:** eliminadas `maximumScale` y `userScalable` de `src/app/layout.tsx` (WCAG 2.1 SC 1.4.4); `width`, `initialScale` y `themeColor` intactos.
+- [x] **Fix contraste:** copyright de `SmartFooter` de `text-blue-400` a `text-blue-100` sobre `bg-brand-blue` (#003893), ratio aproximado 8.6:1 (WCAG AA/AAA).
+- [x] **Gates:** `npx eslint src/app/layout.tsx src/components/SmartFooter.tsx` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0.
+- [x] **Docs/pin:** §34.60 en SSOT; pin atómico (301846 bytes, SHA-256 `4712974f…`, `last_addendum` §34.60, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `src/context/**`, Providers, reglas/índices/storage/firebase.json, `package*.json`, God Nodes.
