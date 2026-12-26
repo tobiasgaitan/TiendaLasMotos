@@ -1,5 +1,40 @@
 @import "tailwindcss";
 
+/* WEB-DESIGN-DIRECTION-003 — tipografía autohospedada (subset latin, SIL OFL).
+   Sin next/font/google: layout.tsx es God Node y no se toca; las utilidades
+   font-display/font-body se aplican solo en home y LeadForm (alcance del ticket). */
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/oswald-latin-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/barlow-400-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/barlow-600-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/barlow-700-latin.woff2") format("woff2");
+}
+
 @theme {
   /* Paleta de marca — fuente única en CSS para Tailwind v4 */
   --color-brand-blue: #003893;
@@ -17,6 +52,16 @@
   /* Tamaños táctiles mínimos (48 px y 56 px) */
   --spacing-touch-min: 3rem;
   --spacing-cta-mobile: 3.5rem;
+
+  /* WEB-DESIGN-DIRECTION-003 — dirección tipográfica y neutros cálidos costeros.
+     Display condensada (cartel de concesionario) ≠ body humanista. */
+  --font-display: "Oswald", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+  --font-body: "Barlow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+  --color-coste-arena: #f6efdc;
+  --color-coste-papel: #fffaf0;
+  --color-coste-tinta: #101c33;
+  --color-coste-azul-profundo: #002a66;
 }
 
 :root {
@@ -58,6 +103,34 @@ body {
 @media (max-width: 767px) {
   body:has([data-mobile-conversion-bar]) {
     padding-bottom: var(--sticky-conversion-offset);
+  }
+}
+
+/* WEB-DESIGN-DIRECTION-003 — elemento firma: banda diagonal tricolor.
+   Dispositivo recurrente (borde del hero, subrayado del CTA, divisor de
+   secciones). El rojo ocupa 1/3 de una banda delgada: <10% de la pantalla. */
+.banda-tricolor {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-brand-yellow) 0 0.875rem,
+    var(--color-brand-blue) 0.875rem 1.75rem,
+    var(--color-brand-red) 1.75rem 2.625rem
+  );
+}
+
+.banda-tricolor-cta {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-brand-yellow) 0 0.5rem,
+    var(--color-brand-blue) 0.5rem 1rem,
+    var(--color-brand-red) 1rem 1.5rem
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banda-tricolor,
+  .banda-tricolor-cta {
+    background: var(--color-brand-yellow);
   }
 }
 
