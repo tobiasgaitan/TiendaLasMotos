@@ -7,10 +7,10 @@
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 274063,
-    "sha256": "cd7a0272638b30f94aceb6fd27e4f45b92e71e0e38cc6e7996a65d09f0495c95"
+    "bytes": 276792,
+    "sha256": "30cec965912a39100b147342d43f08b840b7e317454206c662931898bfec16b1"
   },
-  "last_addendum": "§34.54",
+  "last_addendum": "§34.55",
   "genesis": false,
   "collections": [
     {
@@ -336,6 +336,16 @@
       "ticket": "PSD-OBS-PIN-STALE-POST-34.53-001",
       "addendum": "§34.54",
       "title": "Cierre documental del pin SSOT post-§34.53 y OBS derivadas",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-DESIGN-DIRECTION-003",
+      "addendum": "§34.55",
+      "title": "WEB-DESIGN-DIRECTION-003 y WEB-REDESIGN-MOBILE-CONVERSION-001 — Cierre PSD v8.9.36 (dirección concesionario costero)",
       "docs": [
         "SSOT",
         "STATE",

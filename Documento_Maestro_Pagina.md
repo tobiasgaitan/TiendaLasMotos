@@ -2313,3 +2313,17 @@ OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001 (nueva, cerrada por este addendum): el m
 Sincronización: Documento_Maestro_Pagina.md + .planning/web-doc-sync.pin.json + .planning/STATE.md + .planning/ROADMAP.md en un único commit atómico.
 Validación: web_doc_sync check --live EXIT 0; web-ledger-pin.test PASS; git diff --name-only = 4 archivos.
 Invariantes: NAMING LOCK intacto; ledger append-only intacto; cero purgas ni backfills; src/**, functions/**, reglas, índices, storage.rules, package*.json y bot-tiendalasmotos/** sin tocar; §1–§34.53 byte-idénticas; §34.54 aditiva conforme al precedente §25.A.
+
+§34.55 — WEB-DESIGN-DIRECTION-003 y WEB-REDESIGN-MOBILE-CONVERSION-001 — Cierre PSD v8.9.36 (2026-12-26)
+Estado: CERRADO (2026-12-26); dirección de diseño «Concesionario costero — tu moto a crédito» aplicada sobre el esqueleto de conversión 052, con esqueleto preservado (sticky táctil, fail-closed, éxito desacoplado del bot, NAMING LOCK intacto).
+Versión: v8.9.36 (bump del tri-header anclado a línea física: SSOT L2, STATE L2, ROADMAP L3; NUNCA sed global, precedente §34.50). §1–§34.52 byte-idénticas; §34.55 aditiva conforme al precedente §25.A.
+Dirección: concesionario AUTECO en la Costa Caribe donde vender a crédito es lo normal (7 de cada 10 ventas); «distribuidor oficial» como mención factual, nunca como identidad visual.
+Paleta: bandera de Colombia jerarquizada — amarillo #FCD116 (acción/sol), azul #003893 (estructura/confianza), rojo #CE1126 (escasez/dato 7/10, <10% de la pantalla, medido ≈1%).
+Tipografía: Oswald (display condensada, cartel de concesionario) ≠ Barlow (body humanista), autohospedadas en public/fonts con licencias SIL OFL; prohibido font-sans único en la superficie 053.
+Elemento firma: banda diagonal tricolor (borde del hero, divisor de secciones, subrayado/atención del CTA), visible en hero.
+Hero: H1 «Financia tu moto» (intacto desde 052), subcopy «7 de cada 10 motos se entregan a crédito», foto real del catálogo (campo imagen_url de Firestore; VICTORY ADVANCE R 125, Firebase Storage; sin imagen válida no hay foto ni placeholder).
+Copy: «Hablemos por WhatsApp» con microcopy «Respuesta inmediata»; «Simular mi crédito» → /presupuesto; LeadForm conversacional («Cuéntanos qué moto te gusta», «Respuesta en minutos»); lógica de conversión 052 preservada carácter por carácter (fail-closed, sizes táctiles 56/48 px, éxito sin esperar al bot).
+Gates: baseline y cierre con 106 render + 528 unit verdes (105+528 en 052; +1 test «sin imagen válida no hay foto»), tsc EXIT 0, lint 0 errores; Lighthouse Performance 100 local (052) / 91 beta remoto (053, JSON en .lighthouseci/lhr-beta-003.json), CLS 0, target-size 100; cero Hydration Mismatch en hard reload.
+Pipeline: PR #112 merge 4d028a4 (--merge, sin squash); deploy beta run 51871214297 success. UAT runtime beta 5/5 PASS (Tobias 2026-12-26, registrado en STATE/ROADMAP).
+Commits: 63d556f (tokens/fuentes/banda), b845489 (hero foto real), 9d8b6e5 (copy conversacional), 1f3f4c4 (reserva sticky) + merge PR #112.
+Invariantes: NAMING LOCK intacto (moto_interest, habeas_data, motivo_inscripcion, origen); cero cambios en archivos prohibidos (bot, firebase-admin, reglas, package.json, next.config.ts, whatsapp.ts, God Nodes) ni en src/** en el remedio documental.
