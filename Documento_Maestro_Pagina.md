@@ -2333,7 +2333,7 @@ Estado: CERRADO (2026-12-26); UAT runtime en producción 5/5 PASS certificada po
 Versión: v8.9.37 (bump del tri-header anclado a línea física: SSOT L2, STATE L2, ROADMAP L3; NUNCA sed global, precedente §34.50). §1–§34.55 byte-idénticas; §34.56 aditiva conforme al precedente §25.A. Precedente de bump propio para certificación runtime: §34.44.
 UAT producción: https://tiendalasmotos.com/ sirve la home v8.9.36 — H1 «Financia tu moto», subcopy «7 de cada 10 motos se entregan a crédito», foto real del catálogo, banda diagonal tricolor, WhatsApp wa.me/573214338358 y «Simular mi crédito». Verificación de despliegue del Builder (presencia servida HTTP 200) + certificación UAT del Director 5/5 PASS.
 Cierre de tickets padre: (i) WEB-REDESIGN-MOBILE-CONVERSION-001 — esqueleto de conversión mobile-first (PR #111 merge 3103cb3, deploy beta). (ii) WEB-DESIGN-DIRECTION-003 — dirección «Concesionario costero» (PR #112 merge 4d028a4, deploy beta run 51871214297 success; Lighthouse beta Performance 91, JSON .lighthouseci/lhr-beta-003.json). (iii) WEB-DOC-SYNC-PSD-REMEDIO-001 — tri-header y pin restaurados (commit aa80e17, CI beta run 51878765410 success). (iv) WEB-PROMOTE-V8.9.36-BETA-TO-MAIN-001 — promoción beta→main (PR #115 merge df0acc6, deploy prod run 51880835780 success; checkbox ROADMAP d13f406, redeploy run 51881436342 success; pin v8.9.36 de 276792 bytes sha256 30cec965912a39100b147342d43f08b840b7e317454206c662931898bfec16b1).
-OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 (nueva, abierta, no bloqueante): el teléfono de la configuración pública (general_info) se observa vacío en la superficie (TopBar muestra «Contacto no disponible»); seguimiento en Fase 1 con hot reload del Director. No bloquea el cierre 053/052.
+OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 CERRADA (2026-12-26; §34.58; hot reload Firestore Console; runtime producción PASS).
 OBS reafirmadas abiertas: OBS-PSD-PIN-LEDGERS-STALE-001 (deriva de contadores live sobre el pin hermético; D3 hermético PASS, --live no bloqueante); deuda a11y de viewport/SmartFooter; deuda de clave de bot con prefijo público.
 Gates de este cierre: web-ledger-pin.test.ts PASS; web_doc_sync check D1/D2/D3 PASS; npm run test:ci EXIT 0; tsc/lint/build/diff --check EXIT 0; cero cambios en src/**, functions/**, bot-tiendalasmotos/**, reglas ni package*.json.
 Invariantes: NAMING LOCK intacto; ledger append-only intacto; cero purgas ni backfills; §34.56 aditiva conforme al precedente §25.A.
@@ -2349,3 +2349,22 @@ Cierre de OBS: `OBS-PSD-PIN-LEDGERS-STALE-001` CERRADA (2026-12-26; §34.57); se
 Sincronización: Documento_Maestro_Pagina.md + .planning/web-doc-sync.pin.json + .planning/STATE.md + .planning/ROADMAP.md en un único commit atómico (4 archivos).
 Validación: `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos; `git diff --check` EXIT 0.
 Invariantes: NAMING LOCK intacto; ledger append-only intacto; cero purgas, backfills ni migraciones; cero cambios de código; sin bump de versión (v8.9.37 vigente); src/**, functions/**, bot-tiendalasmotos/**, firestore.rules, firestore.indexes.json, storage.rules, firebase.json y package*.json sin tocar; §34.57 aditiva conforme al precedente §25.A.
+
+## §34.58 — OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 — Cierre de teléfono en TopBar por hot reload de datos (2026-12-26)
+
+Estado: CERRADA (2026-12-26); hot reload de datos en Firestore Console; cero código, cero deploy, cero PR.
+Versión: v8.9.37 (sin bump; canon fijado en §34.56). §1–§34.57 byte-idénticas; §34.58 aditiva conforme al precedente §25.A.
+Origen: el campo `phone` de `configuracion/general_info` en Firestore estaba vacío (string vacío o ausente). El componente TopBar consume este dato y, al no encontrar un valor válido, renderiza el fallback «Contacto no disponible». Esto contradecía el CTA principal «Hablemos por WhatsApp — Respuesta inmediata» del rediseño 053, rompiendo la promesa de conversión en el canal crítico (7/10 ventas a crédito).
+Causa raíz: defecto de datos, no de código. El TopBar limpia no-dígitos y formatea el teléfono; no requiere deploy ni cambio de lógica.
+Remediación: el Director (Tobias) editó el campo `phone` en Firebase Console → Firestore → colección `configuracion` → documento `general_info` → campo `phone = "573214338358"`. Hot reload inmediato; el TopBar consume el dato en el siguiente render.
+Evidencia runtime (producción incógnito, 2026-12-26):
+- TopBar renderiza «Escríbenos a WhatsApp: 573214338358» (fallback «Contacto no disponible» desaparecido).
+- Anchor resuelve a `https://wa.me/573214338358` con `target="_blank" rel="noopener noreferrer"`.
+- Span interno `<span class="text-blue-100">573214338358</span>` visible en DevTools.
+- CTA «Hablemos por WhatsApp» (botón amarillo) operativo; enlace `wa.me/573214338358` confirmado.
+- Consola limpia en filtro `grpc|firestore|hydrate`: «No hay problema».
+Evidencia Firestore: captura de Firebase Console mostrando `phone: "573214338358"` (string) en `configuracion/general_info`, proyecto `tiendalasmotos`, base `(default)`.
+Cierre de OBS: `OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001` CERRADA (2026-12-26; §34.58); se preserva el registro histórico de §34.56 y §34.57.
+Sincronización: Documento_Maestro_Pagina.md + .planning/web-doc-sync.pin.json + .planning/STATE.md + .planning/ROADMAP.md en un único commit atómico (4 archivos).
+Validación: `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos; `git diff --check` EXIT 0.
+Invariantes: NAMING LOCK intacto; ledger append-only intacto; cero purgas, backfills ni migraciones; cero cambios de código; sin bump de versión (v8.9.37 vigente); src/**, functions/**, bot-tiendalasmotos/**, firestore.rules, firestore.indexes.json, storage.rules, firebase.json y package*.json sin tocar; §34.58 aditiva conforme al precedente §25.A.

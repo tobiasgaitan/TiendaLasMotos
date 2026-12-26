@@ -2,7 +2,7 @@
 **Versión Actual:** v8.9.37
 **Fecha:** 2026-12-26
 **Rama Activa:** beta
-**Última actividad:** 2026-12-26 — OBS-PSD-PIN-LEDGERS-STALE-001 CERRADA DOCUMENTAL: reconciliación de contadores append-only (historial_auditoria_inventario 21289→21337, Δ +48; historial_auditoria 21→28, Δ +7), SSOT v8.9.37 §34.57, pin atómico (bytes/sha256/last_addendum/milestone), STATE y ROADMAP sincronizados; D1/D2/D3/LIVE PASS.
+**Última actividad:** 2026-12-26 — OBS-PSD-PIN-LEDGERS-STALE-001 CERRADA DOCUMENTAL (§34.57) + OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 CERRADA RUNTIME (§34.58, hot reload Firestore, producción PASS); SSOT v8.9.37, pin atómico (284697 bytes, SHA-256 076b668b…), STATE y ROADMAP sincronizados; D1/D2/D3/LIVE PASS.
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 

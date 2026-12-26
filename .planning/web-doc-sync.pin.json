@@ -3,14 +3,14 @@
   "ticket": "WEB-DOC-SYNC-001",
   "canonical_version": "v8.9.37",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-26T03:08:39.000Z",
+  "live_verified_at": "2026-12-26T03:16:49.000Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 282139,
-    "sha256": "8c372780ab8a4b0ccb25a7d0499967aad1ec00c134d3eb6da0cb4dd9c72d19f6"
+    "bytes": 284697,
+    "sha256": "076b668bc46166c8d41c2a778bbdef1e0f3e88bd4d731e726ca17743556ab807"
   },
-  "last_addendum": "§34.57",
+  "last_addendum": "§34.58",
   "genesis": false,
   "collections": [
     {
@@ -369,6 +369,16 @@
       "ticket": "OBS-PSD-PIN-LEDGERS-STALE-001",
       "addendum": "§34.57",
       "title": "Reconciliación documental de contadores append-only del pin SSOT (historial_auditoria_inventario 21337; historial_auditoria 28)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001",
+      "addendum": "§34.58",
+      "title": "Cierre de teléfono en TopBar por hot reload de datos (2026-12-26)",
       "docs": [
         "SSOT",
         "STATE",

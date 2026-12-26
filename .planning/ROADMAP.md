@@ -465,6 +465,7 @@
 - [x] Pin atómico: canonical_version, ssot.bytes, ssot.sha256, last_addendum y milestones corregidos.
 - [x] STATE y ROADMAP sincronizados en el mismo commit de 4 archivos.
 - [x] OBS-PSD-PIN-LEDGERS-STALE-001: seguimiento dedicado de contadores de ledgers/colecciones (fuera de alcance; no se tocan collections). CERRADA (2026-12-26; §34.57).
+- [x] OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001: teléfono vacío en configuracion/general_info; hot reload Firestore Console por el Director; runtime producción PASS (TopBar muestra 573214338358, anchor wa.me/573214338358). CERRADA (2026-12-26; §34.58).
 
 ## WEB-DESIGN-DIRECTION-003 — Home mobile-first "Concesionario costero" (2026-12-26)
 
@@ -488,3 +489,14 @@
 - [x] Pin atómico v8.9.37: `canonical_version` intacta, `last_addendum` §34.57, `ssot.bytes`/`sha256` físicos, `live_verified_at` real y milestone indexado.
 - [x] Validación: `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos.
 - [x] Invariantes: NAMING LOCK y ledger append-only intactos; sin bump; cero cambios de código, reglas, índices o dependencias.
+
+## OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 — Cierre de teléfono en TopBar por hot reload de datos (CERRADA 2026-12-26; §34.58)
+- [x] Campo `phone` de `configuracion/general_info` en Firestore editado por el Director (Tobias) a `"573214338358"` vía Firebase Console.
+- [x] Hot reload inmediato: TopBar producción renderiza «Escríbenos a WhatsApp: 573214338358» (fallback «Contacto no disponible» desaparecido).
+- [x] Anchor verificado en DevTools: `href="https://wa.me/573214338358"` con `target="_blank" rel="noopener noreferrer"`.
+- [x] Span interno `<span class="text-blue-100">573214338358</span>` visible; CTA «Hablemos por WhatsApp» operativo.
+- [x] Consola limpia en filtro `grpc|firestore|hydrate`: «No hay problema».
+- [x] Causa raíz: defecto de datos, no de código. TopBar limpia no-dígitos y formatea; cero deploy, cero PR, cero cambios en `src/**`.
+- [x] Evidencia: capturas de Firebase Console (phone: "573214338358") y DevTools producción incógnito (2026-12-26).
+- [x] Validación: `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos.
+- [x] Invariantes: NAMING LOCK y ledger append-only intactos; sin bump (v8.9.37); cero cambios de código, reglas, índices o dependencias.
