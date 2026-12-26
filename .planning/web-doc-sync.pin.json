@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.35",
+  "canonical_version": "v8.9.36",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 266964,
-    "sha256": "b6142fe398bf9b620d68be1f246c6b4d9d94f922d42556c1380ad7ddb8ff73dc"
+    "bytes": 269693,
+    "sha256": "82cc26af4dc2b763b7b6c696963f52f299dfc3d3f31fb6bee4eb5e17fdda92a6"
   },
-  "last_addendum": "§34.54",
+  "last_addendum": "§34.55",
   "genesis": false,
   "collections": [
     {
@@ -326,6 +326,16 @@
       "ticket": "WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001",
       "addendum": "§34.54",
       "title": "Migración cheerio@1.2.0→jsdom@29.1.1 (cierre 2 HIGH domutils CVE-2026-145164/145165)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-DESIGN-DIRECTION-003",
+      "addendum": "§34.55",
+      "title": "WEB-DESIGN-DIRECTION-003 y WEB-REDESIGN-MOBILE-CONVERSION-001 — Cierre PSD v8.9.36 (dirección concesionario costero)",
       "docs": [
         "SSOT",
         "STATE",
