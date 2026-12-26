@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.39
+**Versión Actual:** v8.9.40
 **Fecha:** 2026-12-26
 **Rama Activa:** beta
-**Última actividad:** 2026-12-26 — WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 CERRADO EN CÓDIGO/TESTS/DOCS (§34.59.1): coerción legacy `number→string` en `bot-bridge.ts` (`telefonoCorto` con `z.preprocess` solo en `celular`/`phone`), tipos de entrada `string | number`, 3 tests de regresión en rojo primero y verde después; baseline 540 unit + 106 render → 543 unit + 106 render, tsc/build/diff --check EXIT 0; SSOT v8.9.39, pin atómico (292427 bytes, SHA-256 0df98349…); UAT runtime beta (toggle + WhatsApp) PENDIENTE de evidencia de Tobias.
+**Última actividad:** 2026-12-26 — WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 CERRADO EN CÓDIGO/TESTS/DOCS (§34.59.2): fallback al docId cuando `celular` es `undefined` (`lead.celular ?? lead.id` en `prospectos/page.tsx`; `prospect.celular ?? prospect.id` en `ProspectModal.tsx`), `bot-bridge.ts` intacto y schema sigue rechazando `undefined`, 3 tests de regresión en rojo primero y verde después; baseline 543 unit + 106 render → 546 unit + 106 render, tsc/build/diff --check EXIT 0; SSOT v8.9.40, pin atómico (296237 bytes, SHA-256 55ed53e1…); UAT runtime beta (toggle + WhatsApp) PENDIENTE de evidencia de Tobias.
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -15,6 +15,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 
 ## Decisiones Clave Recientes
 
+1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 (2026-12-26): `celular`/`phone` ausentes en documentos legacy se resuelven en el borde cliente con el docId de `prospectos` (celular normalizado 57 + 10 dígitos del bulk import): `lead.celular ?? lead.id` y `prospect.celular ?? prospect.id` (§34.59.2, v8.9.40). `bot-bridge.ts` intacto: el schema sigue rechazando `undefined`. UAT runtime beta pendiente de Tobias.
 1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 (2026-12-26): regresión Zod cerrada (§34.59.1, v8.9.39). `telefonoCorto` coerce `number` finito → `string` solo en campos telefónicos (`targets[].celular`, `phone`); el resto conserva `textoCorto` estricto. Sin tocar clientes, guard ni NAMING LOCK. UAT runtime beta pendiente de Tobias.
 1. WEB-SEC-BOT-KEY-EXPOSURE-001 (2026-12-26): eliminada la exposición de la clave del bot en el bundle cliente (§34.59, v8.9.38). Server Actions `orchestrateCampaign`/`resetBotHandoff` con guard fail-closed admin/superadmin; flujos públicos vía `submitLead` + `after()`; `NEXT_PUBLIC_BOT_API_KEY` → `BOT_API_KEY` solo servidor; OBS abiertas: GITHUB-SECRETS, CLOUD-RUN, ROTATION, RENDER-COVERAGE.
 1. WEB-CLOSE-UAT-PRODUCCION-001 (2026-12-26): UAT runtime producción 5/5 PASS (Tobias) — §34.56, PSD v8.9.37, pin atómico; cierre definitivo de WEB-REDESIGN-MOBILE-CONVERSION-001, WEB-DESIGN-DIRECTION-003, WEB-DOC-SYNC-PSD-REMEDIO-001 y WEB-PROMOTE-V8.9.36-BETA-TO-MAIN-001. OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 abierta (no bloqueante).
@@ -460,3 +461,12 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **Gates:** `test:ci`, `tsc --noEmit`, `build` y `diff --check` EXIT 0; `grep NEXT_PUBLIC_BOT_API_KEY src/` vacío; `web_doc_sync check` PASS v8.9.39; `web-ledger-pin.test.ts` PASS.
 - **Registro:** SSOT §34.59.1 · ROADMAP WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 · pin atómico (v8.9.39, 292427 bytes, SHA-256 `0df98349…`, `last_addendum` §34.59.1, milestone indexado).
 - **Invariantes:** NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); sin cambios en archivos prohibidos; ledgers append-only intactos; cero purgas/backfills/migraciones.
+
+## Cierre WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 — Fallback al docId cuando celular es undefined (§34.59.2, 2026-12-26)
+- **Estado:** CERRADO EN CÓDIGO/TESTS/DOCUMENTACIÓN; gates locales PASS; UAT runtime beta (toggle + WhatsApp) pendiente de evidencia de DevTools de Tobias.
+- **Causa raíz real:** `prospectos.celular` ausente en documentos legacy (`undefined`); el docId ES el celular normalizado (57 + 10 dígitos) del bulk import; `textoCorto` rechaza `undefined` (la coerción number→string de §34.59.1 no aplica).
+- **Fix:** `lead.celular ?? lead.id` en `handleOrchestrate`/`handleBotToggle` (`prospectos/page.tsx`) y `prospect.celular ?? prospect.id` en `handleBotReactivation` (`ProspectModal.tsx`); `bot-bridge.ts` intacto, el schema sigue rechazando `undefined`.
+- **Tests:** 3 tests de regresión en `actions.test.ts` (rojo primero: 2 fallos de contrato de fuente; verde después): 132 PASS (18 del bloque bot), 546 unit + 106 render.
+- **Gates:** `test:ci`, `tsc --noEmit`, `build` y `diff --check` EXIT 0; `grep NEXT_PUBLIC_BOT_API_KEY src/` vacío; `web_doc_sync check` PASS v8.9.40; `web-ledger-pin.test.ts` PASS.
+- **Registro:** SSOT §34.59.2 · ROADMAP WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 · pin atómico (v8.9.40, 296237 bytes, SHA-256 `55ed53e1…`, `last_addendum` §34.59.2, milestone indexado).
+- **Invariantes:** NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); `bot-bridge.ts` y resto de archivos prohibidos sin tocar; ledgers append-only intactos; cero purgas/backfills/migraciones.

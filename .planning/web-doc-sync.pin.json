@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.39",
+  "canonical_version": "v8.9.40",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-26T03:49:30.000Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 292427,
-    "sha256": "0df983493f2ee06a72e45dbeead18bda1eda75465f281a7d7ad66f741517360a"
+    "bytes": 296237,
+    "sha256": "55ed53e12f3fa8523686165c67d7381a8611648162ce567ff56e35aaa00ba08e"
   },
-  "last_addendum": "§34.59.1",
+  "last_addendum": "§34.59.2",
   "genesis": false,
   "collections": [
     {
@@ -399,6 +399,16 @@
       "ticket": "WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001",
       "addendum": "§34.59.1",
       "title": "Hotfix coerción legacy number→string en bot-bridge (v8.9.39)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002",
+      "addendum": "§34.59.2",
+      "title": "Hotfix fallback al docId cuando celular es undefined (v8.9.40)",
       "docs": [
         "SSOT",
         "STATE",

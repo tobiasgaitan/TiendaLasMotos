@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.39
+**Versión Canónica Vigente:** v8.9.40
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -522,3 +522,12 @@
 - [x] **Docs/pin:** §34.59.1 en SSOT con bump anclado L2 a v8.9.39; pin atómico (292427 bytes, SHA-256 `0df98349…`, `last_addendum` §34.59.1, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
 - [ ] **UAT runtime beta:** toggle de prospecto → toast «Modo Humano Activado»/«Bot Reactivado» sin error; botón WhatsApp → toast «Mensaje orquestado» sin error; Response tab `{"success":true,...}` — PENDIENTE de ejecución/evidencia de Tobias.
 - [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `src/lib/offline/**`, admin inventario/creditos/users/financial-parameters, `prospectos/page.tsx`, `LeadForm.tsx`, `SmartQuotaSlider.tsx`, `CampaignControl.tsx`, `ProspectModal.tsx`, `src/app/actions.ts`, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); ledgers append-only intactos.
+
+## WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 — Fallback al docId cuando celular es undefined (CRITICAL; §34.59.2; v8.9.40)
+- [x] **Autopsia baseline:** `npx vitest run src/test/vitest/actions.test.ts` (15 tests del bloque bot, 129 total) y `npm run test:ci` EXIT 0 (543 unit + 106 render); `grep NEXT_PUBLIC_BOT_API_KEY src/` vacío; `web_doc_sync check` PASS v8.9.39; contrato del bulk import confirmado (`docId` = celular normalizado 57 + 10 dígitos).
+- [x] **Fix:** `targets: [{ celular: lead.celular ?? lead.id }]` y `phone: lead.celular ?? lead.id` en `prospectos/page.tsx`; `phone: prospect.celular ?? prospect.id` en `ProspectModal.tsx`; `bot-bridge.ts` intacto (el schema sigue rechazando `undefined`).
+- [x] **Tests (rojo primero):** 3 tests de regresión en el describe existente (contrato de fuente ×2 + simulación de fallback con docId normalizado y rechazo de `undefined` directo); con el código previo fallaban los 2 de contrato de fuente; después 132 PASS (18 del bloque), 546 unit + 106 render.
+- [x] **Gates:** `npx tsc --noEmit` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0; `grep -rn 'NEXT_PUBLIC_BOT_API_KEY' src/` vacío.
+- [x] **Docs/pin:** §34.59.2 en SSOT con bump anclado L2 a v8.9.40; pin atómico (296237 bytes, SHA-256 `55ed53e1…`, `last_addendum` §34.59.2, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [ ] **UAT runtime beta:** toggle de prospecto → toast «Modo Humano Activado»/«Bot Reactivado» sin error; botón WhatsApp → toast «Mensaje orquestado» sin error; Carga útil con `celular`/`phone` string numérico (no `undefined`) y Response `{"success":true,...}` — PENDIENTE de ejecución/evidencia de Tobias.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `src/lib/offline/**`, admin inventario/creditos/users/financial-parameters, `LeadForm.tsx`, `SmartQuotaSlider.tsx`, `CampaignControl.tsx`, `src/app/actions.ts`, `src/app/actions/bot-bridge.ts`, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); ledgers append-only intactos.
