@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { orchestrateCampaign } from '@/app/actions/bot-bridge';
 
 // --- Tipos y Contratos ---
 
@@ -45,12 +46,6 @@ interface PhoneOption {
 const PHONE_OPTIONS: PhoneOption[] = [
     { label: 'Línea Principal (1021779847693778)', phone_id: '1021779847693778' },
 ];
-
-// Endpoint del orquestador de campañas — Cloud Run Beta
-const CAMPAIGN_API_URL = process.env.NEXT_PUBLIC_API_URL + '/api/admin/campaign/start';
-
-// Llave de administrador — guardada por contrato
-const ADMIN_API_KEY = process.env.NEXT_PUBLIC_BOT_API_KEY;
 
 // --- Estilos (Bypass Nuclear — sin Tailwind arbitrario) ---
 
@@ -253,7 +248,7 @@ export default function CampaignControl() {
 
         try {
             appendLog(
-                `📤 POST → ${CAMPAIGN_API_URL}`,
+                '📤 POST → /api/admin/campaign/start (puente server-side)',
                 'connecting'
             );
             appendLog(
@@ -261,33 +256,29 @@ export default function CampaignControl() {
                 'connecting'
             );
 
-            const response = await fetch(CAMPAIGN_API_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Admin-API-Key': ADMIN_API_KEY as string,
-                },
-                body: JSON.stringify(requestBody),
-            });
+            // WEB-SEC-BOT-KEY-EXPOSURE-001: Server Action con guard admin;
+            // la clave del bot permanece en el servidor.
+            const result = await orchestrateCampaign(requestBody);
 
             // Blindaje de Observabilidad HTTP (Zero-Silent-Failures)
-            // Si el servidor devuelve un status !== 2xx, extraemos el body crudo del error.
-            if (!response.ok) {
-                const errorBody = await response.text();
+            // Si el servidor devuelve un status !== 2xx, mostramos el body crudo.
+            if (!result.success) {
                 appendLog(
-                    `❌ HTTP ${response.status} ${response.statusText}`,
+                    `❌ HTTP ${result.status ?? 'sin estado'}`,
                     'error'
                 );
-                appendLog(`📋 Cuerpo del error: ${errorBody}`, 'error');
+                appendLog(
+                    `📋 Cuerpo del error: ${result.errorBody ?? result.message ?? 'sin detalle'}`,
+                    'error'
+                );
                 return;
             }
 
-            const data = await response.json();
             appendLog('✅ Respuesta del servidor:', 'success');
-            appendLog(JSON.stringify(data, null, 2), 'success');
+            appendLog(JSON.stringify(result.data, null, 2), 'success');
 
         } catch (err: unknown) {
-            // Captura errores de red (sin conexión, CORS, timeout)
+            // Captura errores de red (sin conexión, timeout)
             const message = err instanceof Error ? err.message : String(err);
             appendLog(`❌ Error de red: ${message}`, 'error');
         } finally {
