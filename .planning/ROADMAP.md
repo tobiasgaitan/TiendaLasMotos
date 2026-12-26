@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.36
+**Versión Canónica Vigente:** v8.9.37
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -478,5 +478,6 @@
 - [x] **Tests:** 106 render + 528 unit (baseline 105+528, +1 test "sin imagen válida no hay foto").
 - [x] **Pipeline:** feature/web-design-direction-003 → beta (PR #112 merge 4d028a4) → deploy beta run 51871214297.
 - [x] **UAT runtime beta:** 5/5 PASS (Tobias 2026-12-26).
+- [x] **UAT runtime producción:** 5/5 PASS (2026-12-26) — §34.56, PSD v8.9.37.
 - [x] **PSD:** v8.9.36, pin atómico actualizado (276792 bytes, SHA-256 30cec965...).
 - [x] **Promoción beta → main:** PROMOCIONADO 2026-12-26 — PR #115 merge df0acc6 (--merge --admin), deploy prod run 51880835780 success.
