@@ -3,7 +3,7 @@
   "ticket": "WEB-DOC-SYNC-001",
   "canonical_version": "v8.9.41",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-26T03:49:30.000Z",
+  "live_verified_at": "2026-12-26T19:51:26.259Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
@@ -25,47 +25,38 @@
     {
       "name": "conteos_pendientes_repuestos",
       "append_only": false,
-      "n_previo": 51,
+      "n_previo": 49,
       "altas_gobernadas": 0,
-      "exclusiones": 2,
+      "exclusiones": 0,
       "n_actual": 49,
-      "evidence": [
-        "QWEN-WEB-20261222-001"
-      ]
+      "evidence": []
     },
     {
       "name": "fotos_inventario",
       "append_only": false,
-      "n_previo": 51,
+      "n_previo": 49,
       "altas_gobernadas": 0,
-      "exclusiones": 2,
+      "exclusiones": 0,
       "n_actual": 49,
-      "evidence": [
-        "QWEN-WEB-20261222-001"
-      ]
+      "evidence": []
     },
     {
       "name": "historial_auditoria_inventario",
       "append_only": true,
-      "n_previo": 21289,
-      "altas_gobernadas": 48,
+      "n_previo": 21337,
+      "altas_gobernadas": 0,
       "exclusiones": 0,
       "n_actual": 21337,
-      "evidence": [
-        "QWEN-WEB-20261222-001",
-        "OBS-PSD-PIN-LEDGERS-STALE-001"
-      ]
+      "evidence": []
     },
     {
       "name": "historial_auditoria",
       "append_only": true,
-      "n_previo": 21,
-      "altas_gobernadas": 7,
+      "n_previo": 28,
+      "altas_gobernadas": 0,
       "exclusiones": 0,
       "n_actual": 28,
-      "evidence": [
-        "OBS-PSD-PIN-LEDGERS-STALE-001"
-      ]
+      "evidence": []
     },
     {
       "name": "auditoria_matching_visual",
@@ -152,10 +143,12 @@
       "name": "prospectos",
       "append_only": false,
       "n_previo": 36,
-      "altas_gobernadas": 0,
+      "altas_gobernadas": 1,
       "exclusiones": 0,
-      "n_actual": 36,
-      "evidence": []
+      "n_actual": 37,
+      "evidence": [
+        "WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003-UAT"
+      ]
     },
     {
       "name": "anomalias",
