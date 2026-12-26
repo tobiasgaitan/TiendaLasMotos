@@ -68,7 +68,7 @@
   --background: #ffffff;
   --foreground: #171717;
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --sticky-conversion-height: 5rem;
+  --sticky-conversion-height: 5.5rem;
   --sticky-conversion-offset: calc(var(--sticky-conversion-height) + var(--safe-area-bottom));
   --z-sticky-conversion: 45;
   /* Version: Vitrina Colombia 1.0 - Force Refresh */
