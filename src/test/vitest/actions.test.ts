@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { Workbook } from 'exceljs';
 
 const mockState = vi.hoisted(() => {
@@ -3782,5 +3783,86 @@ describe('WEB-SEC-BOT-KEY-EXPOSURE-001 puente server-side del bot', () => {
         expect(result.success).toBe(false);
         expect(result.message).toBe('Datos de campaña inválidos.');
         expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('prospectos/page.tsx usa fallback al docId cuando celular es undefined', () => {
+        const fuente = readFileSync('src/app/admin/prospectos/page.tsx', 'utf8');
+
+        expect(fuente).toContain(
+            'targets: [{ celular: lead.celular ?? lead.id }]'
+        );
+        expect(fuente).toContain('phone: lead.celular ?? lead.id');
+        expect(fuente).not.toContain('celular: lead.celular }');
+        expect(fuente).not.toContain('phone: lead.celular,');
+    });
+
+    it('ProspectModal.tsx usa fallback al docId cuando celular es undefined', () => {
+        const fuente = readFileSync(
+            'src/components/admin/ProspectModal.tsx',
+            'utf8'
+        );
+
+        expect(fuente).toContain('phone: prospect.celular ?? prospect.id');
+        expect(fuente).not.toContain('phone: prospect.celular,');
+    });
+
+    it('el fallback al docId normalizado produce payload válido y undefined directo sigue rechazado', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        // Response nueva por llamada: el body de una Response se consume una vez.
+        const fetchSpy = vi
+            .spyOn(globalThis, 'fetch')
+            .mockImplementation(
+                async () =>
+                    new Response(JSON.stringify({ ok: true }), {
+                        status: 200,
+                        headers: { 'Content-Type': 'application/json' },
+                    })
+            );
+
+        // El docId de prospectos ES el celular normalizado (57 + 10 dígitos).
+        const lead = {
+            id: '573001234567',
+            celular: undefined as unknown as string,
+        };
+        const telefonoResuelto = lead.celular ?? lead.id;
+        expect(telefonoResuelto).toBe('573001234567');
+
+        const handoff = await resetBotHandoff({
+            phone: telefonoResuelto,
+            status: true,
+        });
+        expect(handoff.success).toBe(true);
+
+        const campaign = await orchestrateCampaign({
+            targets: [{ celular: telefonoResuelto }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+        expect(campaign.success).toBe(true);
+
+        expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual({
+            phone: '573001234567',
+            status: true,
+        });
+        expect(JSON.parse(String(fetchSpy.mock.calls[1][1]?.body))).toEqual({
+            targets: [{ celular: '573001234567' }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+
+        const llamadasPrevias = fetchSpy.mock.calls.length;
+        const directo = await resetBotHandoff({
+            phone: undefined as unknown as string,
+            status: true,
+        });
+        expect(directo.success).toBe(false);
+        expect(directo.message).toBe('Datos de handoff inválidos.');
+        expect(fetchSpy.mock.calls).toHaveLength(llamadasPrevias);
     });
 });

@@ -233,7 +233,9 @@ export default function ProspectModal({ isOpen, onClose, prospect }: ProspectMod
             // 1. Call Backend API to reset handoff — puente server-side
             // (WEB-SEC-BOT-KEY-EXPOSURE-001): sin clave en el cliente.
             const resultBot = await resetBotHandoff({
-                phone: prospect.celular,
+                // HOTFIX-002: fallback al docId (celular normalizado del
+                // bulk import) cuando el campo legacy celular está ausente.
+                phone: prospect.celular ?? prospect.id,
                 status: newHelpStatus,
             });
 

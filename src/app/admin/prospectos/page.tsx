@@ -202,7 +202,10 @@ export default function ProspectsPage() {
             // WEB-SEC-BOT-KEY-EXPOSURE-001: puente server-side; la clave del
             // bot nunca llega al cliente.
             const result = await orchestrateCampaign({
-                targets: [{ celular: lead.celular }],
+                // HOTFIX-002: el docId de prospectos ES el celular
+                // normalizado (57 + 10 dígitos) del bulk import; documentos
+                // legacy pueden no tener el campo celular poblado.
+                targets: [{ celular: lead.celular ?? lead.id }],
                 template_a: 'envio_mensaje_prospectos',
                 template_b: 'envio_mensaje_prospectos',
                 phone_id: '1021779847693778',
@@ -253,7 +256,7 @@ export default function ProspectsPage() {
             // 1. Backend API sync (runtime bot state) — puente server-side
             // (WEB-SEC-BOT-KEY-EXPOSURE-001): sin clave en el cliente.
             const result = await resetBotHandoff({
-                phone: lead.celular,
+                phone: lead.celular ?? lead.id,
                 status: newHelpStatus,
             });
 
