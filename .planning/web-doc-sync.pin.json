@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.36",
+  "canonical_version": "v8.9.37",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-21T20:25:31.821Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 269693,
-    "sha256": "82cc26af4dc2b763b7b6c696963f52f299dfc3d3f31fb6bee4eb5e17fdda92a6"
+    "bytes": 279584,
+    "sha256": "958e1625b34569125cf26aee34642bd8660ca16ea218ff996f490247e9d7b6bf"
   },
-  "last_addendum": "§34.55",
+  "last_addendum": "§34.56",
   "genesis": false,
   "collections": [
     {
@@ -324,8 +324,18 @@
     },
     {
       "ticket": "WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001",
-      "addendum": "§34.54",
+      "addendum": "§34.53",
       "title": "Migración cheerio@1.2.0→jsdom@29.1.1 (cierre 2 HIGH domutils CVE-2026-145164/145165)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "PSD-OBS-PIN-STALE-POST-34.53-001",
+      "addendum": "§34.54",
+      "title": "Cierre documental del pin SSOT post-§34.53 y OBS derivadas",
       "docs": [
         "SSOT",
         "STATE",
@@ -336,6 +346,16 @@
       "ticket": "WEB-DESIGN-DIRECTION-003",
       "addendum": "§34.55",
       "title": "WEB-DESIGN-DIRECTION-003 y WEB-REDESIGN-MOBILE-CONVERSION-001 — Cierre PSD v8.9.36 (dirección concesionario costero)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-CLOSE-UAT-PRODUCCION-001",
+      "addendum": "§34.56",
+      "title": "Cierre UAT runtime producción 5/5 PASS y cierre de tickets padre (PSD v8.9.37)",
       "docs": [
         "SSOT",
         "STATE",

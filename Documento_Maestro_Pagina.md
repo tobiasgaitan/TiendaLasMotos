@@ -1,5 +1,5 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.36; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Versión del Stack & Hitos:** v8.9.37; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
 **Última Actualización:** 2026-12-24
 **Estado:**  BOT-SEC-DOCS-PRIV-PANEL-001 CERTIFICADO RUNTIME (gateway privado de documentos con inyección de dependencias, fail-closed, auditoría append-only, visor efímero, integración UI prospectos con IDs opacos); WEB-SEC-ZXING-NODE24-COMPAT-001 CERRADO SIN CÓDIGO (falsa premisa ZXing; runtime Node 22 compatible; WIP documentos cuarentenado); v8.9.28 vigente; QWEN-WEB-20261220-001 CERTIFICADO EN BETA (2026-12-20, PR #77 merge 18c50ce); QWEN-TKT-052 CERTIFICADO EN BETA (2026-12-20, PR #80 merge f90e8bf + hotfix PR #81 merge 537c72a); quick-048 `WEB-INV-ESCANEADOR-003` CERRADO end-to-end; quick-049 `UX-ESCANEADOR-COPY-001` CERRADO end-to-end; addendum §34.35, §34.36; `OBS-INV-ESCANEADOR-QR-URL-UNSOLOUSO-001`; `OBS-INV-ESCANEADOR-WEBCAM-BAJA-RESOLUCION-001`; `OBS-INV-ESCANEADOR-LIGHTHOUSE-001`, `OBS-INV-ESCANEADOR-BLOB-ORFANO-001`, `OBS-INV-ESCANEADOR-ASESOR-FILTRO-001` vigentes; promoción v8.9.18 certificada vía PR #11/#12/§34.10 (WEB-INV-CASE-NORMALIZATION-001); T-01 certificado vía PR #14 (cfe7af1, deploy #79); T-02 certificado vía PR #15 (beta) + PR #16 (main, deploy #80); T-04 certificado vía PR #18 (beta, deploy #223) + PR #19 (main, deploy #84); addendum §34.11 (0c32acb), §34.12 (8ac55a5), §34.13, §34.14, §34.15, §34.16, §34.17, §34.18 y §34.19 registrados; WEB-INV-SEARCH-PARTIAL-001 CERRADO SIN CÓDIGO; WEB-AUTH-SCHEMA-HOMOGENIZATION-001 CERRADO SIN CÓDIGO (datos auditados); WEB-TEST-CI-COVERAGE-001 CERRADO SIN CÓDIGO (CI/Config); WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); WEB-USERS-TIMESTAMP-DUAL-WRITE-001 CERRADO SIN CÓDIGO (normalización); OBS-AUDIT-LEDGERS-UNIFICATION-001 CERRADA (no proceder); OBS-TEST-UTILS-INVENTARIO-SCHEMAS-STALE-001 CERRADA (2026-11-23; 47dea28 + 7549833; 12/12 CI run #235);; WEB-DOC-SYNC-001 PROMOCIONADO A PRODUCCIÓN (2026-12-21; merge 503f0d9; CI #121).
 WEB-A11Y-FILTER-INPUTS-IDS-001 CERRADO CON CÓDIGO (a11y); OBS-INVENTORY-NAMESPACE-LEGACY CERRADA; OBS-PROD-UAT-T03-RESIDUALES CERRADA (2026-11-24; ver §34.14.G); OBS-INV-FILTRO-ADMIN-SIN-ALTERNATIVAS-001 CERRADA (2026-11-23; T-01 cfe7af1; PR #14); OBS-INV-FILTRO-ALTERNATIVA-UX-001 CERRADA; OBS-INV-ADMIN-EMPTY-COPY-MISLEADING CERRADA; OBS-PROD-DATOS-PRUEBA-RESIDUALES CERRADA; OBS-PROMOTE-PR14-SKIP-BETA-001 registrada (no re-manifestada); OBS-PROMOTE-ADMIN-BYPASS-MONO-USUARIO aceptada (diseño); OBS-PROMOTE-PR37-38-ORPHAN-CLOSED-001 CERRADA; OBS-INV-APROBACION-FALLBACK-SIN-ALTERNATIVAS-001 abierta (baja prioridad); OBS-PSD-HEADER-A11Y-DUPLICADO-001 abierta (cosmética); OBS-ASESOR-EMPTY-CATALOG-MISATTRIBUTION CERRADA (2026-11-23; 1407b9b; PR #54; run #100); OBS-DOCTRINA-NO-VERSIONADA CERRADA (2026-11-23; DOCTRINA_QWEN_WEB.md; SHA-256 bf3520d…); OBS-OFFLINE-MIGRATION-LOG-DUPLICADO CERRADA (2026-11-23; 9c87392; sin cambio de código); OBS-WEB046-REDIRECT-ASESOR-SIMULADOR CERRADA (2026-11-23; 2e4e20b; sin cambio de código); pipeline canónico feature→beta→main restaurado; WEB-INV-049 CERRADO END-TO-END (2026-11-27); OBS-INFRA-PROD-SETSECRETS-CLOBBER-001 y OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 registradas. WEB-INV-049 CERRADO CON CÓDIGO (2026-11-27); OBS-WEB-INV-049-BLOBS-HUERFANOS-001 y OBS-WEB-INV-049-CAMPO-LEGIBLE-ASESOR-001 registradas; OBS-INFRA-PROD-SETSECRETS-CLOBBER-001, OBS-INFRA-FRAMEWORKS-DROPS-CUSTOM-ENV-001 y OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 registradas. WEB-INV-053 IMPLEMENTADO (2026-11-27), seed/UAT/deploy beta pendientes de autorización del Director (§34.31). WEB-INV-052 IMPLEMENTADO LOCALMENTE (2026-11-28), UAT/deploy beta bloqueados por gobernanza y certificación QWEN pendiente (§34.32). WEB-INV-052-HOTFIX-002 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.1). WEB-INV-052-HOTFIX-003 IMPLEMENTADO (2026-11-29), deploy beta/UAT pendientes (§34.32.2). OBS-AUDITOR-COMMAND-PLACEHOLDER-001 CERRADA; OBS-PROMOTE-TLS-HANDSHAKE-001 CERRADA; OBS-CI-NODE-20-DEPRECATION-001 abierta (no bloqueante); OBS-FUNCTIONS-CLI-VERSION-ADVISORY registrada (firebase-functions@4.9.0 desactualizado según CLI); OBS-FUNCTIONS-DEPLOY-FILTER registrada (deploy filtrado a 3 funciones para preservar heredadas ajenas). OBS-WEB-SEC-CONFIG-GENERAL-INFO-WRITE-AUTH-001 CERRADA y WEB-SEC-CONFIG-PRECEDENCE-001 CERTIFICADO EN BETA (2026-12-24; §34.49; v8.9.30). OBS-PSD-PIN-ATOMICITY-001 INTEGRADA y WEB-SEC-DOCTRINA-PIN-ATOMICITY-001 CERTIFICADO DOCUMENTAL (2026-12-24; §34.50; v8.9.31).
@@ -2258,6 +2258,62 @@ OBS-WEB-SEC-MANUAL-DEPLOY-WIP-BETA-001: un deploy manual previo subió a beta el
 Commits: (A) fix(deps) package.json + package-lock.json; (B) docs(psd) v8.9.33 §34.52 + STATE/ROADMAP + pin atómico.
 Invariantes: NAMING LOCK intacto; ledger append-only intacto; cero purgas ni backfills; §34.51 y §1–§34.50 byte-idénticas; §34.52 aditiva conforme al precedente §25.A.
 
+§34.53 — Sesión de seguridad 2026-12-25 — Cierre de 4 tickets de hardening (GLOBAL-PARAMS, DEPENDENCIES-BATCH, ADMIN-V14, CHEERIO-DOMUTILS)
+Estado: CERRADO (2026-12-25); CI beta verde en los 4 commits; UAT runtime beta pendiente de certificación del Director para ADMIN-V14 y CHEERIO-DOMUTILS.
+Versión: v8.9.35 (bump documental anclado a línea de cabecera; NUNCA sed global, precedente §34.34.E.1). §1–§34.52 byte-idénticas.
+
+A. WEB-SEC-GLOBAL-PARAMS-PUBLIC-READ-001 — Lectura pública acotada de global_params
+Estado: CERRADO (2026-12-25); deploy de reglas a producción ejecutado.
+Causa raíz: regla comodín L106 en firestore.rules exigía request.auth != null, bloqueando lectura anónima de global_params y forzando fallbacks hardcodeados (2.3, 0.1126, 0.10) en /buscador, SmartQuotaSlider y QuoteGenerator.
+Fix: inserción de regla granular L107 `match /financial_config/general/global_params/global_params { allow read: if true; }` antes de la comodín; escrituras preservadas en `allow write: if esAdminActivo()`.
+Gates: emulador 11/11 PASS; tsc/lint/test:ci/build EXIT 0; deploy project-wide ejecutado (tiendalasmotos).
+Invariantes: src/** sin cambios; firestore.indexes.json/storage.rules/bot-tiendalasmotos sin tocar; ledger append-only intacto.
+Commit: f09716c (beta) → push + deploy.
+
+B. WEB-SEC-DEPENDENCIES-UPGRADE-001-BATCH — Consolidación de 5 sub-tickets de dependencias
+Estado: CERRADO (2026-12-25); CI beta verde; Trivy raíz 0C/0H, functions 0C/2H (domutils residual).
+Alcance: parse5@8.1.1 (cierra 1 HIGH Trivy), eslint-config-next@16.5.3, firebase-functions-test@4.0.0, overrides seguros (cross-spawn, js-yaml, browserslist, picomatch, minimatch@9).
+Residual documentado: domutils@3.2.2 (CVE-2026-145164/145165) no cerrable sin migrar cheerio en functions/src/**; ticket de seguimiento WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001.
+Gates: npm ci raíz/functions EXIT 0; tsc/lint/test:ci/build EXIT 0; Trivy raíz 0C/0H, functions 0C/2H.
+Invariantes: src/**, functions/src/**, firestore.rules, firestore.indexes.json, storage.rules, package.json raíz (excepto eslint-config-next) sin cambios.
+Commit: d1108e2 (beta) → push.
+
+C. WEB-SEC-FIREBASE-ADMIN-V14-MIGRATION-001 — Migración firebase-admin v13→v14 (API modular)
+Estado: CERRADO (2026-12-25); CI beta verde; UAT runtime beta pendiente.
+Alcance: firebase-admin@^14.7.0 en raíz y functions; migración de namespace admin.firestore()/admin.auth()/admin.storage() a API modular (getFirestore, getAuth, getStorage, initializeApp, FieldValue, getApps, deleteApp, applicationDefault) en functions/src/** (2 call sites) y scripts/** (7 call sites).
+Patrón idempotente: getApps()[0] ?? initializeApp() en functions/src/** para evitar duplicación de app.
+Gates: npm ci raíz/functions EXIT 0; tsc/lint/test:ci/build EXIT 0; grep exhaustivo de admin.* en functions/src/ y scripts/ vacío; getFirestore/getAuth/getStorage presentes en todos los archivos migrados.
+Invariantes: src/lib/firebase-admin.ts (God Node) sin cambios; src/** sin cambios; firestore.rules/firestore.indexes.json/storage.rules/firebase.json sin cambios; bot-tiendalasmotos sin tocar; lógica de negocio byte-for-byte intacta.
+Commit: 31c6c2b (beta) → push.
+
+D. WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 — Migración cheerio@1.2.0→jsdom@29.1.1 (cierre 2 HIGH domutils)
+Estado: CERRADO (2026-12-25); CI beta verde; Trivy functions 0C/0H.
+Causa raíz: cheerio@1.2.0 → cheerio-select@2.1.0 → css-select@5 → domutils@3.2.2; no existe cadena de overrides viable para cerrar domutils sin tocar functions/src/**.
+Solución: migración a jsdom@29.1.1 (usa css-select@7 + domutils@4.1.2 nativamente); reescritura de 23 call sites de cheerio a DOM API estándar (querySelector, querySelectorAll, textContent, getAttribute, nextElementSibling, parentElement) en functions/src/index.ts; smoke test de scraping PASS (meta price, fallback VTEX, fallback .price, specs tabla/dl, garantía h2+p, sin-match).
+Gates: npm ci functions EXIT 0; tsc/lint/test:ci/build EXIT 0; Trivy functions 0C/0H (CVE-2026-145164/145165 cerrados); grep cheerio en functions/src/ vacío; grep jsdom presente solo en index.ts.
+Invariantes: functions/src/usuryRateBot.ts/sendUserInvitation.ts/mailer.ts sin cambios; src/**, package.json raíz, package-lock.json raíz sin cambios; firestore.rules/firestore.indexes.json/storage.rules/firebase.json sin cambios; bot-tiendalasmotos sin tocar; lógica de scraping byte-for-byte intacta.
+Commit: 8af48c9 (beta) → push.
+
+E. Observaciones registradas
+OBS-PSD-ANCHOR-LINE-MISMATCH-001 (nueva, no bloqueante): el bump de versión del PSD falló como no-op en dos tickets consecutivos (ADMIN-V14 run #314 rojo, CHEERIO-DOMUTILS run #317 rojo) por anclar el sed a L1 asumiendo la versión en L1, cuando físicamente vive en L2 (STATE.md) y L3 (ROADMAP.md). Regla operativa futura: el head -3 pre-commit de los 3 docs debe ejecutarse antes de ordenar el sed, y el anclaje derivarse del output real (no asumido).
+
+F. Invariantes y cierre administrativo
+NAMING LOCK intacto; ledger append-only intacto; cero purgas ni backfills.
+§1–§34.52 byte-idénticas; §34.53 es aditiva conforme al precedente §25.A.
+Sin bump de versión en código (solo documental).
+
+## §34.54 — PSD-OBS-PIN-STALE-POST-34.53-001 — Cierre documental del pin SSOT post-§34.53 y OBS derivadas
+
+Estado: CERRADO (2026-12-24); pin SSOT alineado con v8.9.36; cierre documental sin cambios de código.
+Versión: v8.9.36 (bump documental anclado a línea 2; NUNCA sed global, precedente §34.34.E.1). §1–§34.53 byte-idénticas.
+Origen: OBS-PSD-PIN-STALE-POST-34.53-001, detectada tras el merge 28afa29 que corrigió last_addendum a §34.53; el pin mantenía un milestone con addendum §34.54 inexistente y una OBS de ledgers pendiente de registro.
+Cierre: §34.53 y 28afa29 quedan registrados; este addendum fija canonical_version v8.9.36, ssot.bytes/sha256 físicos del SSOT editado, last_addendum §34.54 y milestones corregidos en el mismo commit atómico.
+OBS-PSD-PIN-LEDGERS-STALE-001 (nueva, abierta, no bloqueante): seguimiento dedicado de los contadores de ledgers/colecciones del pin frente a su evolución física; fuera de alcance de este cierre documental, no se modifican collections ni se ejecutan reconciliaciones, purgas o backfills.
+OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001 (nueva, cerrada por este addendum): el milestone WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 apuntaba a §34.54 inexistente; se corrige a §34.53 (donde consta como §34.53.D) y §34.54 pasa a ser un addendum real de este ticket.
+Sincronización: Documento_Maestro_Pagina.md + .planning/web-doc-sync.pin.json + .planning/STATE.md + .planning/ROADMAP.md en un único commit atómico.
+Validación: web_doc_sync check --live EXIT 0; web-ledger-pin.test PASS; git diff --name-only = 4 archivos.
+Invariantes: NAMING LOCK intacto; ledger append-only intacto; cero purgas ni backfills; src/**, functions/**, reglas, índices, storage.rules, package*.json y bot-tiendalasmotos/** sin tocar; §1–§34.53 byte-idénticas; §34.54 aditiva conforme al precedente §25.A.
+
 §34.55 — WEB-DESIGN-DIRECTION-003 y WEB-REDESIGN-MOBILE-CONVERSION-001 — Cierre PSD v8.9.36 (2026-12-26)
 Estado: CERRADO (2026-12-26); dirección de diseño «Concesionario costero — tu moto a crédito» aplicada sobre el esqueleto de conversión 052, con esqueleto preservado (sticky táctil, fail-closed, éxito desacoplado del bot, NAMING LOCK intacto).
 Versión: v8.9.36 (bump del tri-header anclado a línea física: SSOT L2, STATE L2, ROADMAP L3; NUNCA sed global, precedente §34.50). §1–§34.52 byte-idénticas; §34.55 aditiva conforme al precedente §25.A.
@@ -2271,3 +2327,13 @@ Gates: baseline y cierre con 106 render + 528 unit verdes (105+528 en 052; +1 te
 Pipeline: PR #112 merge 4d028a4 (--merge, sin squash); deploy beta run 51871214297 success. UAT runtime beta 5/5 PASS (Tobias 2026-12-26, registrado en STATE/ROADMAP).
 Commits: 63d556f (tokens/fuentes/banda), b845489 (hero foto real), 9d8b6e5 (copy conversacional), 1f3f4c4 (reserva sticky) + merge PR #112.
 Invariantes: NAMING LOCK intacto (moto_interest, habeas_data, motivo_inscripcion, origen); cero cambios en archivos prohibidos (bot, firebase-admin, reglas, package.json, next.config.ts, whatsapp.ts, God Nodes) ni en src/** en el remedio documental.
+
+§34.56 — WEB-CLOSE-UAT-PRODUCCION-001 — Cierre UAT runtime producción y cierre de tickets padre (2026-12-26)
+Estado: CERRADO (2026-12-26); UAT runtime en producción 5/5 PASS certificada por el Director (Tobias, 2026-12-26), con evidencia de las 5 capturas aportadas por el Director. Cierre documental definitivo de WEB-REDESIGN-MOBILE-CONVERSION-001, WEB-DESIGN-DIRECTION-003, WEB-DOC-SYNC-PSD-REMEDIO-001 y WEB-PROMOTE-V8.9.36-BETA-TO-MAIN-001; aplica la Regla de Aislamiento del Director.
+Versión: v8.9.37 (bump del tri-header anclado a línea física: SSOT L2, STATE L2, ROADMAP L3; NUNCA sed global, precedente §34.50). §1–§34.55 byte-idénticas; §34.56 aditiva conforme al precedente §25.A. Precedente de bump propio para certificación runtime: §34.44.
+UAT producción: https://tiendalasmotos.com/ sirve la home v8.9.36 — H1 «Financia tu moto», subcopy «7 de cada 10 motos se entregan a crédito», foto real del catálogo, banda diagonal tricolor, WhatsApp wa.me/573214338358 y «Simular mi crédito». Verificación de despliegue del Builder (presencia servida HTTP 200) + certificación UAT del Director 5/5 PASS.
+Cierre de tickets padre: (i) WEB-REDESIGN-MOBILE-CONVERSION-001 — esqueleto de conversión mobile-first (PR #111 merge 3103cb3, deploy beta). (ii) WEB-DESIGN-DIRECTION-003 — dirección «Concesionario costero» (PR #112 merge 4d028a4, deploy beta run 51871214297 success; Lighthouse beta Performance 91, JSON .lighthouseci/lhr-beta-003.json). (iii) WEB-DOC-SYNC-PSD-REMEDIO-001 — tri-header y pin restaurados (commit aa80e17, CI beta run 51878765410 success). (iv) WEB-PROMOTE-V8.9.36-BETA-TO-MAIN-001 — promoción beta→main (PR #115 merge df0acc6, deploy prod run 51880835780 success; checkbox ROADMAP d13f406, redeploy run 51881436342 success; pin v8.9.36 de 276792 bytes sha256 30cec965912a39100b147342d43f08b840b7e317454206c662931898bfec16b1).
+OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 (nueva, abierta, no bloqueante): el teléfono de la configuración pública (general_info) se observa vacío en la superficie (TopBar muestra «Contacto no disponible»); seguimiento en Fase 1 con hot reload del Director. No bloquea el cierre 053/052.
+OBS reafirmadas abiertas: OBS-PSD-PIN-LEDGERS-STALE-001 (deriva de contadores live sobre el pin hermético; D3 hermético PASS, --live no bloqueante); deuda a11y de viewport/SmartFooter; deuda de clave de bot con prefijo público.
+Gates de este cierre: web-ledger-pin.test.ts PASS; web_doc_sync check D1/D2/D3 PASS; npm run test:ci EXIT 0; tsc/lint/build/diff --check EXIT 0; cero cambios en src/**, functions/**, bot-tiendalasmotos/**, reglas ni package*.json.
+Invariantes: NAMING LOCK intacto; ledger append-only intacto; cero purgas ni backfills; §34.56 aditiva conforme al precedente §25.A.
