@@ -464,7 +464,7 @@
 - [x] Bump v8.9.36 anclado a la línea 2 del SSOT y addendum aditivo §34.54 (cierre + 2 OBS).
 - [x] Pin atómico: canonical_version, ssot.bytes, ssot.sha256, last_addendum y milestones corregidos.
 - [x] STATE y ROADMAP sincronizados en el mismo commit de 4 archivos.
-- [ ] OBS-PSD-PIN-LEDGERS-STALE-001: seguimiento dedicado de contadores de ledgers/colecciones (fuera de alcance; no se tocan collections).
+- [x] OBS-PSD-PIN-LEDGERS-STALE-001: seguimiento dedicado de contadores de ledgers/colecciones (fuera de alcance; no se tocan collections). CERRADA (2026-12-26; §34.57).
 
 ## WEB-DESIGN-DIRECTION-003 — Home mobile-first "Concesionario costero" (2026-12-26)
 
@@ -481,3 +481,10 @@
 - [x] **UAT runtime producción:** 5/5 PASS (2026-12-26) — §34.56, PSD v8.9.37.
 - [x] **PSD:** v8.9.36, pin atómico actualizado (276792 bytes, SHA-256 30cec965...).
 - [x] **Promoción beta → main:** PROMOCIONADO 2026-12-26 — PR #115 merge df0acc6 (--merge --admin), deploy prod run 51880835780 success.
+
+## OBS-PSD-PIN-LEDGERS-STALE-001 — Reconciliación documental de contadores append-only del pin SSOT (CERRADA 2026-12-26; §34.57)
+- [x] `historial_auditoria_inventario`: 21289 → 21337 (altas_gobernadas 48, exclusiones 0); `historial_auditoria`: 21 → 28 (altas_gobernadas 7, exclusiones 0); 15 colecciones restantes intactas.
+- [x] Origen documentado en §34.57: operaciones legítimas append-only 2026-12-21→2026-12-26; sin purga, corrupción ni defecto de código.
+- [x] Pin atómico v8.9.37: `canonical_version` intacta, `last_addendum` §34.57, `ssot.bytes`/`sha256` físicos, `live_verified_at` real y milestone indexado.
+- [x] Validación: `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos.
+- [x] Invariantes: NAMING LOCK y ledger append-only intactos; sin bump; cero cambios de código, reglas, índices o dependencias.
