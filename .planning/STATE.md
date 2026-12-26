@@ -14,6 +14,8 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
   - Observaciones registradas: O-15 a O-38 (no bloqueantes). O-37 (borrador no purgado post-sync) y O-38 (revisado_por con email vs UID) descubiertas en E2E runtime 2026-11-09.
 
 ## Decisiones Clave Recientes
+
+1. WEB-DESIGN-DIRECTION-003 (2026-12-26): Home mobile-first con dirección "Concesionario costero — tu moto a crédito". Paleta bandera de Colombia (amarillo acción, azul estructura, rojo <10% escasez). Tipografía Oswald (display) + Barlow (body). Banda diagonal tricolor como elemento firma. Hero con foto real del catálogo (imagen_url). Subcopy "7 de cada 10 motos se entregan a crédito". Copy conversacional ("Hablemos por WhatsApp", "Simular mi crédito"). Esqueleto de conversión 052 preservado (sticky táctil, fail-closed, éxito desacoplado, Lighthouse 100, NAMING LOCK).
 1. Separación estricta de `/admin/inventory` (motos legacy) y `/admin/inventario-repuestos` (repuestos).
 2. Guard de rol fail-closed: solo `admin` y `superadmin` pueden acceder y editar el catálogo de repuestos.
 3. Edición transaccional con comparación server-side para evitar asientos de ledger innecesarios (no-op).

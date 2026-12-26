@@ -459,3 +459,18 @@
 - [x] `DOCTRINA_QWEN_WEB.md`: sed global derogado; bump anclado a línea 2 y actualización atómica del pin obligatorios.
 - [x] PSD v8.9.31 §34.50; `.planning/web-doc-sync.pin.json` actualizado en el mismo commit (SSOT 262315 bytes, SHA-256 `f657bc5f003cd284c696124f2e61cb2bb1cba01643f7bff64926bcaab1e1c00e`).
 - [x] `web-ledger-pin.test.ts` PASS y `web_doc_sync check` PASS; 7 untracked preexistentes intactos.
+
+## WEB-DESIGN-DIRECTION-003 — Home mobile-first "Concesionario costero" (2026-12-26)
+
+- [x] **Dirección de diseño:** "Concesionario costero — tu moto a crédito" (AUTECO distribuidor, 7/10 a crédito, venta emocional desde redes).
+- [x] **Paleta bandera de Colombia:** amarillo (#FCD116) acción, azul (#003893) estructura, rojo (#CE1126) escasez <10%.
+- [x] **Tipografía:** Oswald (display condensada) + Barlow (body humanista); autohospedadas en public/fonts con licencias SIL OFL.
+- [x] **Elemento firma:** banda diagonal tricolor en hero, divisores y subrayado de CTA.
+- [x] **Hero:** foto real del catálogo (campo imagen_url, VICTORY ADVANCE R 125), H1 "Financia tu moto", subcopy "7 de cada 10 motos se entregan a crédito".
+- [x] **Copy conversacional:** "Hablemos por WhatsApp", "Simular mi crédito", "Respuesta inmediata", labels y submit de LeadForm conversacionales.
+- [x] **Esqueleto 052 preservado:** sticky táctil (56/48px), fail-closed, éxito desacoplado del bot, Lighthouse 100 local / 91 beta, NAMING LOCK intacto.
+- [x] **Tests:** 106 render + 528 unit (baseline 105+528, +1 test "sin imagen válida no hay foto").
+- [x] **Pipeline:** feature/web-design-direction-003 → beta (PR #112 merge 4d028a4) → deploy beta run 51871214297.
+- [x] **UAT runtime beta:** 5/5 PASS (Tobias 2026-12-26).
+- [x] **PSD:** v8.9.36, pin atómico actualizado (266964 bytes, SHA-256 66ae2d64...).
+- [ ] **Promoción beta → main:** pendiente de PR estricto.
