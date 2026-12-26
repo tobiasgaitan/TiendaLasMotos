@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.37
+**Versión Actual:** v8.9.38
 **Fecha:** 2026-12-26
 **Rama Activa:** beta
-**Última actividad:** 2026-12-26 — OBS-PSD-PIN-LEDGERS-STALE-001 CERRADA DOCUMENTAL (§34.57) + OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 CERRADA RUNTIME (§34.58, hot reload Firestore, producción PASS); SSOT v8.9.37, pin atómico (284697 bytes, SHA-256 076b668b…), STATE y ROADMAP sincronizados; D1/D2/D3/LIVE PASS.
+**Última actividad:** 2026-12-26 — WEB-SEC-BOT-KEY-EXPOSURE-001 IMPLEMENTADO (§34.59): puente server-side `bot-bridge.ts` (orchestrateCampaign/resetBotHandoff con guard admin/superadmin activo + requirePermiso), `submitLead` dispara bot con `after()` para LeadForm/SmartQuotaSlider, 4 flujos admin migrados, `BOT_API_KEY` server-only y grep vacío en chunks cliente; baseline 528 unit + 106 render → 540 unit + 106 render, tsc/lint/build/diff --check EXIT 0; SSOT v8.9.38, pin atómico (288918 bytes, SHA-256 e045d31e…); UAT runtime beta 6 flujos PENDIENTE (Tobias).
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -15,6 +15,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 
 ## Decisiones Clave Recientes
 
+1. WEB-SEC-BOT-KEY-EXPOSURE-001 (2026-12-26): eliminada la exposición de la clave del bot en el bundle cliente (§34.59, v8.9.38). Server Actions `orchestrateCampaign`/`resetBotHandoff` con guard fail-closed admin/superadmin; flujos públicos vía `submitLead` + `after()`; `NEXT_PUBLIC_BOT_API_KEY` → `BOT_API_KEY` solo servidor; OBS abiertas: GITHUB-SECRETS, CLOUD-RUN, ROTATION, RENDER-COVERAGE.
 1. WEB-CLOSE-UAT-PRODUCCION-001 (2026-12-26): UAT runtime producción 5/5 PASS (Tobias) — §34.56, PSD v8.9.37, pin atómico; cierre definitivo de WEB-REDESIGN-MOBILE-CONVERSION-001, WEB-DESIGN-DIRECTION-003, WEB-DOC-SYNC-PSD-REMEDIO-001 y WEB-PROMOTE-V8.9.36-BETA-TO-MAIN-001. OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 abierta (no bloqueante).
 1. WEB-DESIGN-DIRECTION-003 (2026-12-26): Home mobile-first con dirección "Concesionario costero — tu moto a crédito". Paleta bandera de Colombia (amarillo acción, azul estructura, rojo <10% escasez). Tipografía Oswald (display) + Barlow (body). Banda diagonal tricolor como elemento firma. Hero con foto real del catálogo (imagen_url). Subcopy "7 de cada 10 motos se entregan a crédito". Copy conversacional ("Hablemos por WhatsApp", "Simular mi crédito"). Esqueleto de conversión 052 preservado (sticky táctil, fail-closed, éxito desacoplado, Lighthouse 100, NAMING LOCK).
 1. Separación estricta de `/admin/inventory` (motos legacy) y `/admin/inventario-repuestos` (repuestos).

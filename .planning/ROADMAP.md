@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.37
+**Versión Canónica Vigente:** v8.9.38
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -500,3 +500,16 @@
 - [x] Evidencia: capturas de Firebase Console (phone: "573214338358") y DevTools producción incógnito (2026-12-26).
 - [x] Validación: `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos.
 - [x] Invariantes: NAMING LOCK y ledger append-only intactos; sin bump (v8.9.37); cero cambios de código, reglas, índices o dependencias.
+
+## WEB-SEC-BOT-KEY-EXPOSURE-001 — Puente server-side del bot y retiro de la clave pública (CRITICAL; §34.59; v8.9.38)
+- [x] **Autopsia baseline:** `npm run test:ci` EXIT 0 (smoke/utils PASS, unit 528, render 106); 6 call sites de clave pública en 5 componentes cliente; `LeadForm` único con render test.
+- [x] **Server Actions:** `src/app/actions/bot-bridge.ts` con `orchestrateCampaign` y `resetBotHandoff`, guard fail-closed (`__session` + `verifySessionCookie` + `sys_admin_users/{email}` + `admin`/`superadmin` activo + `requirePermiso`), `BOT_API_KEY` server-only en `X-Admin-API-Key`.
+- [x] **Flujos públicos:** `submitLead` dispara el bot server-side con `after()` para `WEB_COTIZADOR_MODAL` (payload LeadForm) y `WEB_COTIZADOR_PRO` (payload SmartQuotaSlider), fallos aislados.
+- [x] **Flujos admin:** `prospectos/page.tsx` (handleOrchestrate, handleBotToggle), `CampaignControl.tsx` y `ProspectModal.tsx` migrados a Server Actions.
+- [x] **Entorno/workflow:** `.env.local` → `BOT_API_KEY`; `.env.example` con placeholder; `deploy-beta.yml` Build y Deploy con `BOT_API_KEY`; `.env.production` ausente por diseño; `deploy-prod.yml` sin cambios.
+- [x] **Tests:** `LeadForm.render.test.tsx` sin stub público ni fetch cliente; 12 pruebas nuevas en `actions.test.ts` (submitLead/after, payloads, guard, fail-closed, header, errores); test:ci post 540 unit + 106 render EXIT 0.
+- [x] **Gates:** `npx tsc --noEmit` EXIT 0; `npm run lint` EXIT 0 (4 warnings preexistentes); `npm run build` EXIT 0; `git diff --check` EXIT 0; grep `NEXT_PUBLIC_BOT_API_KEY` en `src/` vacío; grep `BOT_API_KEY` en `.next/static/chunks/` vacío y valor real ausente; `X-Admin-API-Key` solo server-side.
+- [x] **Docs/pin:** §34.59 en SSOT v8.9.38; pin atómico (bytes/sha256 físicos); STATE y ROADMAP sincronizados.
+- [ ] **OBS (no bloqueantes):** `OBS-WEB-SEC-BOT-KEY-GITHUB-SECRETS-001`, `OBS-WEB-SEC-BOT-KEY-CLOUD-RUN-001`, `OBS-WEB-SEC-BOT-KEY-ROTATION-001` (rotación bloqueada hasta separar claves beta/prod), `OBS-WEB-SEC-BOT-KEY-RENDER-COVERAGE-001`.
+- [ ] **UAT runtime beta:** 6/6 flujos (orquestar individual, toggle bot, campaña masiva, reactivar bot modal, LeadForm, WhatsApp cotizador) — PENDIENTE de ejecución/certificación de Tobias tras secreto `BOT_API_KEY` repo-level y deploy beta.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `src/lib/offline/**`, admin inventario/users/credits, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; sin purgas/backfills; NAMING LOCK y ledgers append-only intactos.
