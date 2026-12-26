@@ -10,9 +10,7 @@ import { after } from "next/server";
 // Tipos básicos
 import { Lead } from "@/types";
 
-// ==========================================
 // 1. GESTIÓN DE LEADS (Formulario Web)
-// ==========================================
 /**
  * BOT-SEC-PROSPECTS-RULES-IMPL-001 — submitLead es un Server Action público.
  *
@@ -285,9 +283,7 @@ export async function submitLead(prevState: LeadState, formData: FormData): Prom
     }
 }
 
-// ==========================================
 // 2. GESTIÓN DE INVENTARIO (Admin V2)
-// ==========================================
 
 // Schema completo para la edición del producto
 // Incluye la CORRECCIÓN DE IMAGEN (Estándar: imagen_url)
@@ -389,9 +385,7 @@ export async function saveProduct(data: z.infer<typeof productSchema>) {
     }
 }
 
-// ==========================================
 // 3. AUTENTICACIÓN (Login Beta)
-// ==========================================
 
 export async function loginAction(prevState: any, formData: FormData) {
     const email = formData.get("email");
@@ -414,9 +408,7 @@ export async function loginAction(prevState: any, formData: FormData) {
 
     return { success: false, message: "Credenciales incorrectas. Intenta de nuevo." };
 }
-// ==========================================
 // 4. CONFIGURACIÓN FINANCIERA (Matrículas)
-// ==========================================
 
 const matrixRowSchema = z.object({
     id: z.string(),
@@ -531,9 +523,7 @@ export async function saveFinancialParams(data: any) {
         };
     }
 }
-// ==========================================
 // 5. GESTIÓN DE PROSPECTOS (UNE v7.0.0)
-// ==========================================
 
 const prospectUpdateSchema = z.object({
     document_id: z.string(),
@@ -625,9 +615,7 @@ export async function updateProspectAction(data: any) {
     }
 }
 
-// ==========================================
 // 6. CARGA MASIVA (Bulk Import v1.1)
-// ==========================================
 
 export async function bulkImportProspectsAction(
     prospects: any[],

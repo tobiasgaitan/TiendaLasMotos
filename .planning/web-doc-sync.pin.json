@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.42",
+  "canonical_version": "v8.9.43",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-26T19:51:26.259Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 301846,
-    "sha256": "4712974f9342becd2391c42a5ba02e56fa3872550a9184f5645cd191be0d42e1"
+    "bytes": 309762,
+    "sha256": "2c3817da3d5872a6dd8545ab10bc68e2fceff989fc3a08ad3d39331931854066"
   },
-  "last_addendum": "§34.60",
+  "last_addendum": "§34.61",
   "genesis": false,
   "collections": [
     {
@@ -422,6 +422,16 @@
       "ticket": "WEB-A11Y-90",
       "addendum": "§34.60",
       "title": "Viewport sin restricción de zoom y contraste AA del copyright",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-ANTI-SLOP-001",
+      "addendum": "§34.61",
+      "title": "Anti-slop OpenCode, política Thermos y consolidación PSD",
       "docs": [
         "SSOT",
         "STATE",

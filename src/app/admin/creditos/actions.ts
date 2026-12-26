@@ -16,14 +16,10 @@ import type { ActionResult } from "@/lib/actions/result";
  * - Prohibido `delete()` físico en todas las colecciones (baja lógica).
  */
 
-// ==========================================
 // 0. Tipos y núcleo compartido (movido a src/lib/actions)
-// ==========================================
 
 
-// ==========================================
 // 2. Utilidades
-// ==========================================
 
 function normalizarCelular(raw: string): string | null {
     const digits = String(raw ?? '').replace(/\D/g, '');
@@ -70,9 +66,7 @@ async function getNextNumeroCredito(): Promise<string> {
     return numero as string;
 }
 
-// ==========================================
 // 3. CRUD creditos
-// ==========================================
 
 const vehiculoSchema = z.object({
     placa: z.string().min(1).transform((s) => s.trim().toUpperCase()),
@@ -390,9 +384,7 @@ export async function softDeleteCredito(id: string, motivo: string, actor: unkno
     );
 }
 
-// ==========================================
 // 4. Alta/edición/baja de clientes_credito (NAMING LOCK)
-// ==========================================
 
 const clienteSchema = z.object({
     cedula: z.string().min(1).transform((s) => s.trim()),

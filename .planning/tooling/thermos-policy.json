@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "ticket": "WEB-ANTI-SLOP-001",
+  "note": "Thermos (cursor/plugins) no tiene configuración nativa: es un plugin de revisión de Cursor. Esta política versionada es la fuente ejecutable de las prevenciones acordadas y la consume scripts/slop_policy_gate.ts.",
+  "fileOverrides": [
+    {
+      "match": "Documento_Maestro_Pagina.md",
+      "rule": "file-size-1000",
+      "exempt": true,
+      "threshold": 2000
+    },
+    {
+      "match": "Documento_*.md",
+      "scope": "root",
+      "rule": "file-size-1000",
+      "exempt": true
+    },
+    {
+      "match": ".planning/**/*.md",
+      "rule": "file-size-1000",
+      "exempt": true
+    }
+  ],
+  "hotfixCascade": {
+    "enabled": true,
+    "windowHours": 24,
+    "minCommitsPerFile": 2,
+    "scope": "src/**",
+    "severity": "warning",
+    "requireInterveningUatMarker": true
+  },
+  "chestertonWhitelist": [
+    "Valla de Chesterton",
+    "WEB-029",
+    "QUICK-023",
+    "eval(require",
+    "eval(\"require"
+  ],
+  "betaGating": {
+    "enabled": true,
+    "scope": "src/**",
+    "maxAddedLines": 1000,
+    "action": "block",
+    "bypassWithUatCertified": true,
+    "warningWhenBypassed": true
+  }
+}

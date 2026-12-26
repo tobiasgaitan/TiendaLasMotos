@@ -46,9 +46,7 @@ export type DetalleCsvResult =
       }
     | { success: false; message: string };
 
-// ==========================================
 // Dashboard 052
-// ==========================================
 
 /** Fila de detalle ya enmascarada en el servidor (PII nunca sale cruda). */
 export interface FilaDetalleDashboardSalida {
