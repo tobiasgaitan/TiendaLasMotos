@@ -3718,4 +3718,69 @@ describe('WEB-SEC-BOT-KEY-EXPOSURE-001 puente server-side del bot', () => {
         expect(error.errorBody).toBe('bad gateway');
         expect(JSON.stringify(error)).not.toContain(SECRETO);
     });
+
+    it('resetBotHandoff coerciona phone numérico legacy (BULK_IMPORT) a string antes de la red', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await resetBotHandoff({
+            phone: 573001234567,
+            status: true,
+        });
+
+        expect(result.success).toBe(true);
+        const [url, init] = fetchSpy.mock.calls[0];
+        expect(url).toBe('https://bot.example.test/api/admin/reset-handoff');
+        expect(JSON.parse(String(init?.body))).toEqual({
+            phone: '573001234567',
+            status: true,
+        });
+    });
+
+    it('orchestrateCampaign individual coerciona celular numérico legacy (BULK_IMPORT) a string', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await orchestrateCampaign({
+            targets: [{ celular: 3001234567 }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+
+        expect(result.success).toBe(true);
+        const [url, init] = fetchSpy.mock.calls[0];
+        expect(url).toBe('https://bot.example.test/api/admin/campaign/start');
+        expect(JSON.parse(String(init?.body))).toEqual({
+            targets: [{ celular: '3001234567' }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+    });
+
+    it('la coerción no se amplía a campos no telefónicos: language numérico se rechaza', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await orchestrateCampaign({
+            targets: [{ celular: '573001234567' }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 123 as unknown as string,
+        });
+
+        expect(result.success).toBe(false);
+        expect(result.message).toBe('Datos de campaña inválidos.');
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
 });

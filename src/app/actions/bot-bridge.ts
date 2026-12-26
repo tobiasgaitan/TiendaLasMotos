@@ -154,6 +154,21 @@ async function postBotJson(
 const textoCorto = (max: number) => z.string().trim().min(1).max(max);
 
 /**
+ * WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001: los documentos legacy del pipeline
+ * BULK_IMPORT persisten `prospectos.celular` como number. Solo los campos
+ * telefónicos coercen number finito → string antes de validar; el resto de
+ * campos conserva `textoCorto` estricto. La salida validada es siempre string.
+ */
+const telefonoCorto = (max: number) =>
+    z.preprocess(
+        (value) =>
+            typeof value === 'number' && Number.isFinite(value)
+                ? String(value)
+                : value,
+        textoCorto(max)
+    );
+
+/**
  * Contrato individual (prospectos/page.tsx handleOrchestrate) y contrato
  * masivo por límite (CampaignControl.tsx handleLaunch). Se preservan ambos
  * bodies exactos: el backend no está en este repo y no se normalizan formas.
@@ -161,7 +176,7 @@ const textoCorto = (max: number) => z.string().trim().min(1).max(max);
 const orchestrateIndividualSchema = z
     .object({
         targets: z
-            .array(z.object({ celular: textoCorto(32) }).strict())
+            .array(z.object({ celular: telefonoCorto(32) }).strict())
             .min(1)
             .max(500),
         template_a: textoCorto(120),
@@ -186,8 +201,17 @@ const orchestrateCampaignSchema = z.union([
     orchestrateBulkSchema,
 ]);
 
+type TelefonoEntrada = string | number;
+
+type OrchestrateIndividualInput = Omit<
+    z.infer<typeof orchestrateIndividualSchema>,
+    'targets'
+> & {
+    targets: Array<{ celular: TelefonoEntrada }>;
+};
+
 export type OrchestrateCampaignInput =
-    | z.infer<typeof orchestrateIndividualSchema>
+    | OrchestrateIndividualInput
     | z.infer<typeof orchestrateBulkSchema>;
 
 /**
@@ -218,12 +242,17 @@ export async function orchestrateCampaign(
 
 const resetBotHandoffSchema = z
     .object({
-        phone: textoCorto(32),
+        phone: telefonoCorto(32),
         status: z.boolean(),
     })
     .strict();
 
-export type ResetBotHandoffInput = z.infer<typeof resetBotHandoffSchema>;
+export type ResetBotHandoffInput = Omit<
+    z.infer<typeof resetBotHandoffSchema>,
+    'phone'
+> & {
+    phone: TelefonoEntrada;
+};
 
 /**
  * Sincroniza el estado de handoff humano/bot del prospecto en el backend.
