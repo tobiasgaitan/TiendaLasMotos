@@ -5,15 +5,29 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { LeadModalProvider } from "@/context/LeadModalContext";
+import { getCatalogoMotos } from "@/lib/firestore";
+
+vi.mock("@/lib/firestore", () => ({
+    getCatalogoMotos: vi.fn(),
+}));
+
+type MotoCatalogo = Awaited<ReturnType<typeof getCatalogoMotos>>[number];
+
+const MOTO_HERO = {
+    referencia: "TVS Sport 100",
+    marca: "TVS",
+    imagen_url: "https://res.cloudinary.com/demo/image/upload/moto.jpg",
+} as MotoCatalogo;
 
 const NUMERO_VALIDO = "3001234567";
 const URL_ESPERADA =
     "https://wa.me/573001234567?text=Hola%2C%20quiero%20cotizar%20una%20moto.%20Vengo%20desde%20la%20p%C3%A1gina%20de%20inicio.";
 
-function renderHome() {
+async function renderHome() {
+    const ui = await Home();
     return render(
         <LeadModalProvider>
-            <Home />
+            {ui}
         </LeadModalProvider>
     );
 }
@@ -21,6 +35,7 @@ function renderHome() {
 describe("Home render", () => {
     beforeEach(() => {
         vi.stubEnv("NEXT_PUBLIC_WHATSAPP_NUMBER", NUMERO_VALIDO);
+        vi.mocked(getCatalogoMotos).mockResolvedValue([MOTO_HERO]);
     });
 
     afterEach(() => {
@@ -28,18 +43,28 @@ describe("Home render", () => {
         vi.restoreAllMocks();
     });
 
-    it("renderiza H1 aprobado, CTAs y sticky sin ejecutar fetch", () => {
+    it("renderiza H1 aprobado, CTAs y sticky sin ejecutar fetch", async () => {
         const fetchSpy = vi.spyOn(globalThis, "fetch");
 
-        renderHome();
+        await renderHome();
 
         expect(
             screen.getByRole("heading", { level: 1, name: "Financia tu moto" })
         ).toBeVisible();
-        expect(screen.getByText(/Santa Marta, Riohacha y Zona Bananera/i)).toBeVisible();
+        expect(screen.getByText(/Santa Marta · Riohacha · Zona Bananera/i)).toBeVisible();
+        expect(
+            screen.getByText("7 de cada 10 motos se entregan a crédito")
+        ).toBeVisible();
+        expect(document.querySelector(".banda-tricolor")).not.toBeNull();
+
+        const fotoHero = screen.getByRole("img", { name: /TVS Sport 100/ });
+        expect(fotoHero).toHaveAttribute(
+            "src",
+            "https://res.cloudinary.com/demo/image/upload/moto.jpg"
+        );
 
         const whatsappLinks = screen.getAllByRole("link", {
-            name: /cotizar por whatsapp/i,
+            name: /hablemos por whatsapp/i,
         });
         expect(whatsappLinks).toHaveLength(3);
         for (const link of whatsappLinks) {
@@ -61,18 +86,29 @@ describe("Home render", () => {
         expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it("elimina placeholders de asesor y testimonios falsos", () => {
-        renderHome();
+    it("elimina placeholders de asesor y testimonios falsos", async () => {
+        await renderHome();
 
         expect(screen.queryByText(/Imagen placeholder/i)).not.toBeInTheDocument();
         expect(screen.queryByText(/Video testimonial/i)).not.toBeInTheDocument();
         expect(screen.queryByText(/Cliente Feliz/i)).not.toBeInTheDocument();
     });
 
-    it("falla cerrado al formulario cuando el número no está configurado", () => {
+    it("sin moto con imagen válida no renderiza foto ni placeholder", async () => {
+        vi.mocked(getCatalogoMotos).mockResolvedValue([]);
+
+        await renderHome();
+
+        expect(screen.queryByRole("img")).toBeNull();
+        expect(
+            screen.getByText("7 de cada 10 motos se entregan a crédito")
+        ).toBeVisible();
+    });
+
+    it("falla cerrado al formulario cuando el número no está configurado", async () => {
         vi.stubEnv("NEXT_PUBLIC_WHATSAPP_NUMBER", "");
 
-        renderHome();
+        await renderHome();
 
         expect(document.querySelector('a[href^="https://wa.me/"]')).toBeNull();
         expect(
@@ -88,24 +124,28 @@ describe("Home render", () => {
         }
     });
 
-    it("incluye el CTA sticky y el enlace WhatsApp en el HTML inicial", () => {
+    it("incluye el CTA sticky y el enlace WhatsApp en el HTML inicial", async () => {
+        const ui = await Home();
         const html = renderToString(
             <LeadModalProvider>
-                <Home />
+                {ui}
             </LeadModalProvider>
         );
 
         expect(html).toContain("data-mobile-conversion-bar");
         expect(html).toContain("https://wa.me/573001234567");
         expect(html).toContain("Financia tu moto");
+        expect(html).toContain("7 de cada 10 motos se entregan a crédito");
+        expect(html).toContain("https://res.cloudinary.com/demo/image/upload/moto.jpg");
     });
 
     it("hidrata la home sin errores de consola", async () => {
         const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        const ui = await Home();
         const container = document.createElement("div");
         container.innerHTML = renderToString(
             <LeadModalProvider>
-                <Home />
+                {ui}
             </LeadModalProvider>
         );
         document.body.appendChild(container);
@@ -115,7 +155,7 @@ describe("Home render", () => {
             root = hydrateRoot(
                 container,
                 <LeadModalProvider>
-                    <Home />
+                    {ui}
                 </LeadModalProvider>
             );
         });
