@@ -479,4 +479,4 @@
 - [x] **Pipeline:** feature/web-design-direction-003 → beta (PR #112 merge 4d028a4) → deploy beta run 51871214297.
 - [x] **UAT runtime beta:** 5/5 PASS (Tobias 2026-12-26).
 - [x] **PSD:** v8.9.36, pin atómico actualizado (276792 bytes, SHA-256 30cec965...).
-- [ ] **Promoción beta → main:** pendiente de PR estricto.
+- [x] **Promoción beta → main:** PROMOCIONADO 2026-12-26 — PR #115 merge df0acc6 (--merge --admin), deploy prod run 51880835780 success.
