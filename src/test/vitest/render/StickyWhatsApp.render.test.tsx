@@ -25,7 +25,7 @@ describe("StickyWhatsApp render", () => {
     it("muestra WhatsApp primario y Simular mi crédito hacia /presupuesto", () => {
         renderSticky(URL_WHATSAPP);
 
-        const whatsappLink = screen.getByRole("link", { name: "Cotizar por WhatsApp" });
+        const whatsappLink = screen.getByRole("link", { name: "Hablemos por WhatsApp" });
         expect(whatsappLink).toHaveAttribute("href", URL_WHATSAPP);
         expect(whatsappLink).toHaveAttribute("target", "_blank");
         expect(whatsappLink).toHaveAttribute("rel", "noopener noreferrer");

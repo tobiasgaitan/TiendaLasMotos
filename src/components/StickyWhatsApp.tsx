@@ -13,7 +13,7 @@ interface StickyWhatsAppProps {
  *
  * - Se renderiza desde el servidor (la isla solo hidrata el fallback del formulario).
  * - No ejecuta red en el primer render.
- * - Secundario: "Simular mi crédito" hacia /presupuesto.
+ * - Primario conversacional: "Hablemos por WhatsApp"; secundario: "Simular mi crédito" hacia /presupuesto.
  * - Si no hay URL válida de WhatsApp falla cerrado hacia el simulador y el formulario.
  */
 export default function StickyWhatsApp({ whatsappUrl }: StickyWhatsAppProps) {
@@ -29,18 +29,19 @@ export default function StickyWhatsApp({ whatsappUrl }: StickyWhatsAppProps) {
         <aside
             data-mobile-conversion-bar
             aria-label="Acciones rápidas de contacto"
-            className="fixed inset-x-0 bottom-0 z-[var(--z-sticky-conversion)] border-t border-slate-200 bg-white/95 px-3 pt-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.14)] backdrop-blur md:hidden"
+            className="fixed inset-x-0 bottom-0 z-[var(--z-sticky-conversion)] border-t border-slate-200 bg-white/95 px-3 shadow-[0_-8px_24px_rgba(15,23,42,0.14)] backdrop-blur md:hidden"
             style={{ paddingBottom: "calc(0.625rem + var(--safe-area-bottom))" }}
         >
-            <div className="mx-auto flex max-w-lg items-center gap-2">
+            <div aria-hidden="true" className="banda-tricolor-cta -mx-3 h-2.5" />
+            <div className="mx-auto flex max-w-lg items-center gap-2 pt-2.5">
                 {whatsappUrl ? (
                     <>
                         <WhatsAppCta
                             href={whatsappUrl}
-                            ariaLabel="Cotizar por WhatsApp"
+                            ariaLabel="Hablemos por WhatsApp"
                             className={primaryActionClasses}
                         >
-                            WhatsApp
+                            Hablemos por WhatsApp
                         </WhatsAppCta>
                         <Link href="/presupuesto" className={secondaryLinkClasses}>
                             Simular mi crédito

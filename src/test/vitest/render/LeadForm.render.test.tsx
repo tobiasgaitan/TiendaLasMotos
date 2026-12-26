@@ -49,10 +49,10 @@ async function completarFormulario(
     user: ReturnType<typeof userEvent.setup>,
     celular = "300 123 4567"
 ) {
-    await user.type(screen.getByLabelText("Nombre completo"), "Juan Pérez");
-    await user.type(screen.getByLabelText("Número celular"), celular);
+    await user.type(screen.getByLabelText("¿Cómo te llamas?"), "Juan Pérez");
+    await user.type(screen.getByLabelText("Tu celular (WhatsApp)"), celular);
     await user.selectOptions(
-        screen.getByLabelText("Motivo de contacto"),
+        screen.getByLabelText("¿Qué buscas?"),
         "Solicitud de Crédito"
     );
     await user.click(screen.getByRole("checkbox"));
@@ -86,7 +86,7 @@ describe("LeadForm render", () => {
         const dialog = await abrirFormulario(user);
 
         expect(dialog).toHaveAttribute("aria-modal", "true");
-        expect(dialog).toHaveAccessibleName("Habla con un asesor");
+        expect(dialog).toHaveAccessibleName("Hablemos de tu moto");
 
         await user.keyboard("{Escape}");
 
@@ -102,8 +102,8 @@ describe("LeadForm render", () => {
         const user = userEvent.setup();
         await abrirFormulario(user);
 
-        await user.type(screen.getByLabelText("Nombre completo"), "Juan Pérez");
-        const celular = screen.getByLabelText("Número celular");
+        await user.type(screen.getByLabelText("¿Cómo te llamas?"), "Juan Pérez");
+        const celular = screen.getByLabelText("Tu celular (WhatsApp)");
         await user.type(celular, "12345");
         await user.tab();
 
@@ -114,7 +114,7 @@ describe("LeadForm render", () => {
         ).toBeVisible();
         expect(celular).toHaveAttribute("aria-invalid", "true");
         expect(
-            screen.getByRole("button", { name: "Solicitar información" })
+            screen.getByRole("button", { name: "Cuéntanos qué moto te gusta" })
         ).toBeDisabled();
         expect(submitLead).not.toHaveBeenCalled();
     });
@@ -131,7 +131,7 @@ describe("LeadForm render", () => {
         await completarFormulario(user);
 
         const submit = screen.getByRole("button", {
-            name: "Solicitar información",
+            name: "Cuéntanos qué moto te gusta",
         });
         await waitFor(() => expect(submit).toBeEnabled());
         await user.click(submit);
@@ -179,7 +179,7 @@ describe("LeadForm render", () => {
         await completarFormulario(user);
 
         const submit = screen.getByRole("button", {
-            name: "Solicitar información",
+            name: "Cuéntanos qué moto te gusta",
         });
         await waitFor(() => expect(submit).toBeEnabled());
         await user.click(submit);

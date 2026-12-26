@@ -64,7 +64,7 @@ describe("Home render", () => {
         );
 
         const whatsappLinks = screen.getAllByRole("link", {
-            name: /cotizar por whatsapp/i,
+            name: /hablemos por whatsapp/i,
         });
         expect(whatsappLinks).toHaveLength(3);
         for (const link of whatsappLinks) {

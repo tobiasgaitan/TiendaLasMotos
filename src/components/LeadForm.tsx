@@ -233,16 +233,16 @@ export default function LeadForm() {
                 aria-modal="true"
                 aria-labelledby="lead-form-title"
                 tabIndex={-1}
-                className="relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-slate-700 bg-slate-900 text-white shadow-2xl outline-none sm:max-h-[90dvh] sm:rounded-2xl"
+                className="relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-slate-700 bg-slate-900 font-body text-white shadow-2xl outline-none sm:max-h-[90dvh] sm:rounded-2xl"
                 style={{ paddingBottom: "var(--safe-area-bottom)" }}
             >
                 <div className="flex items-start justify-between gap-3 border-b border-slate-800 p-5 sm:p-6">
                     <div>
-                        <h2 id="lead-form-title" className="text-xl font-bold text-white">
-                            {selectedMoto ? `Cotiza tu ${selectedMoto.referencia}` : "Habla con un asesor"}
+                        <h2 id="lead-form-title" className="font-display text-2xl font-semibold uppercase tracking-wide text-white">
+                            {selectedMoto ? `Hablemos de tu ${selectedMoto.referencia}` : "Hablemos de tu moto"}
                         </h2>
                         <p className="mt-1 text-sm text-slate-400">
-                            Déjanos tus datos y te contactamos hoy mismo.
+                            Déjanos tus datos y te respondemos en minutos.
                         </p>
                     </div>
                     <button
@@ -265,9 +265,9 @@ export default function LeadForm() {
                             <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-green-600 shadow-lg shadow-green-900/50">
                                 <CheckCircle2 aria-hidden="true" className="h-6 w-6 text-white" />
                             </div>
-                            <h3 className="mb-2 text-lg font-bold text-white">¡Mensaje enviado!</h3>
+                            <h3 className="mb-2 font-display text-xl font-semibold uppercase tracking-wide text-white">¡Mensaje enviado!</h3>
                             <p className="text-slate-300">
-                                Un asesor te escribirá al WhatsApp en breve.
+                                Un asesor te escribe por WhatsApp en minutos.
                             </p>
                         </div>
                     ) : (
@@ -282,7 +282,7 @@ export default function LeadForm() {
                                     htmlFor="nombre"
                                     className="mb-1.5 block text-sm font-medium text-slate-200"
                                 >
-                                    Nombre completo
+                                    ¿Cómo te llamas?
                                 </label>
                                 <input
                                     {...register("nombre")}
@@ -309,7 +309,7 @@ export default function LeadForm() {
                                     htmlFor="celular"
                                     className="mb-1.5 block text-sm font-medium text-slate-200"
                                 >
-                                    Número celular
+                                    Tu celular (WhatsApp)
                                 </label>
                                 <input
                                     {...register("celular")}
@@ -337,7 +337,7 @@ export default function LeadForm() {
                                     htmlFor="motivo_inscripcion"
                                     className="mb-1.5 block text-sm font-medium text-slate-200"
                                 >
-                                    Motivo de contacto
+                                    ¿Qué buscas?
                                 </label>
                                 <select
                                     {...register("motivo_inscripcion")}
@@ -417,7 +417,7 @@ export default function LeadForm() {
                             <button
                                 type="submit"
                                 disabled={isSubmitting || !isValid}
-                                className="inline-flex min-h-[var(--spacing-cta-mobile)] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-4 py-4 text-base font-bold text-white shadow-lg shadow-orange-900/20 transition-all hover:from-orange-400 hover:to-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex min-h-[var(--spacing-cta-mobile)] w-full items-center justify-center gap-2 rounded-xl bg-conversion-primary px-4 py-4 font-display text-lg font-semibold uppercase tracking-wide text-conversion-ink shadow-lg shadow-black/30 transition-colors hover:bg-conversion-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {isSubmitting ? (
                                     <>
@@ -425,13 +425,12 @@ export default function LeadForm() {
                                         Enviando...
                                     </>
                                 ) : (
-                                    "Solicitar información"
+                                    "Cuéntanos qué moto te gusta"
                                 )}
                             </button>
 
                             <p className="text-center text-xs leading-relaxed text-slate-400">
-                                Tus datos están seguros. Solo te contactaremos para brindarte la información
-                                solicitada.
+                                Respuesta en minutos. Tus datos se usan solo para contactarte.
                             </p>
                         </form>
                     )}

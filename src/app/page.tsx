@@ -106,7 +106,7 @@ export default async function Home() {
                                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                                     {whatsappUrl ? (
                                         <WhatsAppCta href={whatsappUrl} className="w-full sm:w-auto">
-                                            Cotizar por WhatsApp
+                                            Hablemos por WhatsApp
                                         </WhatsAppCta>
                                     ) : null}
                                     <Link href="/presupuesto" className={`${secondaryLinkClasses} w-full sm:w-auto`}>
@@ -217,7 +217,7 @@ export default async function Home() {
                             <div aria-hidden="true" className="banda-tricolor h-2.5 w-full sm:h-3" />
                             <div className="px-6 py-9 text-center md:px-10 md:py-12">
                                 <h2 className="font-display text-3xl font-semibold uppercase tracking-tight md:text-4xl">
-                                    ¿Listo para cotizar tu moto?
+                                    Hablemos de tu moto
                                 </h2>
                                 <p className="mx-auto mt-3 max-w-xl text-blue-100">
                                     Escríbenos por WhatsApp o simula tu crédito ahora. Un asesor te ayuda a continuar.
@@ -225,7 +225,7 @@ export default async function Home() {
                                 <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                                     {whatsappUrl ? (
                                         <WhatsAppCta href={whatsappUrl} className="w-full sm:w-auto">
-                                            Cotizar por WhatsApp
+                                            Hablemos por WhatsApp
                                         </WhatsAppCta>
                                     ) : null}
                                     <Link href="/presupuesto" className={`${secondaryLinkClasses} w-full sm:w-auto`}>
