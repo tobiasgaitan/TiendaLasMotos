@@ -465,3 +465,18 @@
 - [x] Pin atómico: canonical_version, ssot.bytes, ssot.sha256, last_addendum y milestones corregidos.
 - [x] STATE y ROADMAP sincronizados en el mismo commit de 4 archivos.
 - [ ] OBS-PSD-PIN-LEDGERS-STALE-001: seguimiento dedicado de contadores de ledgers/colecciones (fuera de alcance; no se tocan collections).
+
+## WEB-DESIGN-DIRECTION-003 — Home mobile-first "Concesionario costero" (2026-12-26)
+
+- [x] **Dirección de diseño:** "Concesionario costero — tu moto a crédito" (AUTECO distribuidor, 7/10 a crédito, venta emocional desde redes).
+- [x] **Paleta bandera de Colombia:** amarillo (#FCD116) acción, azul (#003893) estructura, rojo (#CE1126) escasez <10%.
+- [x] **Tipografía:** Oswald (display condensada) + Barlow (body humanista); autohospedadas en public/fonts con licencias SIL OFL.
+- [x] **Elemento firma:** banda diagonal tricolor en hero, divisores y subrayado de CTA.
+- [x] **Hero:** foto real del catálogo (campo imagen_url, VICTORY ADVANCE R 125), H1 "Financia tu moto", subcopy "7 de cada 10 motos se entregan a crédito".
+- [x] **Copy conversacional:** "Hablemos por WhatsApp", "Simular mi crédito", "Respuesta inmediata", labels y submit de LeadForm conversacionales.
+- [x] **Esqueleto 052 preservado:** sticky táctil (56/48px), fail-closed, éxito desacoplado del bot, Lighthouse 100 local / 91 beta, NAMING LOCK intacto.
+- [x] **Tests:** 106 render + 528 unit (baseline 105+528, +1 test "sin imagen válida no hay foto").
+- [x] **Pipeline:** feature/web-design-direction-003 → beta (PR #112 merge 4d028a4) → deploy beta run 51871214297.
+- [x] **UAT runtime beta:** 5/5 PASS (Tobias 2026-12-26).
+- [x] **PSD:** v8.9.36, pin atómico actualizado (276792 bytes, SHA-256 30cec965...).
+- [ ] **Promoción beta → main:** pendiente de PR estricto.
