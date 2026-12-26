@@ -5,6 +5,7 @@ import { getAdminAuth, getDb } from "@/lib/firebase-admin";
 import { resolverRol } from "@/lib/auth/resolve-rol";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { after } from "next/server";
 
 // Tipos básicos
 import { Lead } from "@/types";
@@ -121,6 +122,62 @@ export type LeadState = {
     message?: string;
 }
 
+/**
+ * WEB-SEC-BOT-KEY-EXPOSURE-001 — Disparo al bot para flujos públicos.
+ *
+ * LeadForm (WEB_COTIZADOR_MODAL) y SmartQuotaSlider (WEB_COTIZADOR_PRO) son
+ * visitantes sin sesión admin: no pueden usar `orchestrateCampaign`
+ * (admin/superadmin). Por eso el aviso al bot vive aquí, server-side, tras
+ * persistir el lead, y se preservan los payloads exactos que antes viajaban
+ * desde el cliente. La clave es server-only (`BOT_API_KEY`) y se inyecta en
+ * el header canónico `X-Admin-API-Key`. Cualquier fallo se loguea sin
+ * secretos y jamás altera el resultado de `submitLead`.
+ */
+async function dispararBotLeadPublico(params: {
+    origen: string;
+    phone: string;
+    name: string;
+    moto: string;
+}): Promise<void> {
+    const isLeadForm = params.origen === 'WEB_COTIZADOR_MODAL';
+    const isSlider = params.origen === 'WEB_COTIZADOR_PRO';
+    if (!isLeadForm && !isSlider) return;
+
+    const apiKey = process.env.BOT_API_KEY;
+    const baseUrl = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+    if (!apiKey || !baseUrl) {
+        console.error(
+            '[submitLead] Puente al bot abortado: variables del servidor ausentes.'
+        );
+        return;
+    }
+
+    const body = isLeadForm
+        ? {
+              phone: params.phone,
+              name: params.name,
+              moto: params.moto,
+              template_name: 'contactos_impulsa',
+          }
+        : {
+              campaign_id: 'contactos_impulsa',
+              phones: [params.phone],
+          };
+
+    try {
+        await fetch(`${baseUrl}/api/admin/campaign/start`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Admin-API-Key': apiKey,
+            },
+            body: JSON.stringify(body),
+        });
+    } catch (botError) {
+        console.error('Error disparando el webhook del bot:', botError);
+    }
+}
+
 export async function submitLead(prevState: LeadState, formData: FormData): Promise<LeadState> {
     // 1. Allowlist estricta: claves desconocidas o valores no textuales se rechazan.
     const rawData = extraerLeadFormData(formData);
@@ -191,6 +248,32 @@ export async function submitLead(prevState: LeadState, formData: FormData): Prom
             soloFaltantes.updated_at = ahora;
             tx.set(docRef, soloFaltantes, { merge: true });
         });
+
+        // WEB-SEC-BOT-KEY-EXPOSURE-001: aviso al bot server-side, sin bloquear
+        // la confirmación. Solo los dos orígenes públicos con contrato de bot;
+        // el resto (p. ej. ADMIN_QUOTE_GENERATOR) no detona nada.
+        if (
+            validated.data.origen === 'WEB_COTIZADOR_MODAL' ||
+            validated.data.origen === 'WEB_COTIZADOR_PRO'
+        ) {
+            const botParams = {
+                origen: validated.data.origen,
+                phone: validated.data.celular.replace(/\D/g, ''),
+                name: validated.data.nombre,
+                moto: validated.data.moto_interes,
+            };
+            try {
+                after(async () => {
+                    await dispararBotLeadPublico(botParams);
+                });
+            } catch (afterError) {
+                console.error(
+                    'after() no disponible; disparo al bot en segundo plano:',
+                    afterError
+                );
+                void dispararBotLeadPublico(botParams);
+            }
+        }
 
         return { success: true, message: "¡Gracias! Un asesor te contactará pronto." };
     } catch (error: any) {

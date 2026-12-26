@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.37
-**Fecha:** 2026-12-24
+**Versión Actual:** v8.9.38
+**Fecha:** 2026-12-26
 **Rama Activa:** beta
-**Última actividad:** 2026-12-24 — PSD-OBS-PIN-STALE-POST-34.53-001 CERRADO DOCUMENTAL: SSOT v8.9.36 §34.54, pin atómico (bytes/sha256/last_addendum/milestones), STATE y ROADMAP sincronizados; OBS-PSD-PIN-LEDGERS-STALE-001 y OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001 registradas.
+**Última actividad:** 2026-12-26 — WEB-SEC-BOT-KEY-EXPOSURE-001 IMPLEMENTADO (§34.59): puente server-side `bot-bridge.ts` (orchestrateCampaign/resetBotHandoff con guard admin/superadmin activo + requirePermiso), `submitLead` dispara bot con `after()` para LeadForm/SmartQuotaSlider, 4 flujos admin migrados, `BOT_API_KEY` server-only y grep vacío en chunks cliente; baseline 528 unit + 106 render → 540 unit + 106 render, tsc/lint/build/diff --check EXIT 0; SSOT v8.9.38, pin atómico (288918 bytes, SHA-256 e045d31e…); UAT runtime beta 6 flujos PENDIENTE (Tobias).
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -15,6 +15,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 
 ## Decisiones Clave Recientes
 
+1. WEB-SEC-BOT-KEY-EXPOSURE-001 (2026-12-26): eliminada la exposición de la clave del bot en el bundle cliente (§34.59, v8.9.38). Server Actions `orchestrateCampaign`/`resetBotHandoff` con guard fail-closed admin/superadmin; flujos públicos vía `submitLead` + `after()`; `NEXT_PUBLIC_BOT_API_KEY` → `BOT_API_KEY` solo servidor; OBS abiertas: GITHUB-SECRETS, CLOUD-RUN, ROTATION, RENDER-COVERAGE.
 1. WEB-CLOSE-UAT-PRODUCCION-001 (2026-12-26): UAT runtime producción 5/5 PASS (Tobias) — §34.56, PSD v8.9.37, pin atómico; cierre definitivo de WEB-REDESIGN-MOBILE-CONVERSION-001, WEB-DESIGN-DIRECTION-003, WEB-DOC-SYNC-PSD-REMEDIO-001 y WEB-PROMOTE-V8.9.36-BETA-TO-MAIN-001. OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 abierta (no bloqueante).
 1. WEB-DESIGN-DIRECTION-003 (2026-12-26): Home mobile-first con dirección "Concesionario costero — tu moto a crédito". Paleta bandera de Colombia (amarillo acción, azul estructura, rojo <10% escasez). Tipografía Oswald (display) + Barlow (body). Banda diagonal tricolor como elemento firma. Hero con foto real del catálogo (imagen_url). Subcopy "7 de cada 10 motos se entregan a crédito". Copy conversacional ("Hablemos por WhatsApp", "Simular mi crédito"). Esqueleto de conversión 052 preservado (sticky táctil, fail-closed, éxito desacoplado, Lighthouse 100, NAMING LOCK).
 1. Separación estricta de `/admin/inventory` (motos legacy) y `/admin/inventario-repuestos` (repuestos).
@@ -439,5 +440,13 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 ## Cierre PSD-OBS-PIN-STALE-POST-34.53-001 — Pin SSOT v8.9.36 §34.54 (2026-12-24)
 - **Estado:** CERRADO DOCUMENTAL; sin cambios de código; D1/D2 (`wc -c`/`shasum`) y pin PASS; `check --live` ejecutado (drift exclusivo de los 2 ledgers conocidos se registra como evidencia de OBS, no bloquea); web-ledger-pin.test PASS.
 - **Registro:** SSOT §34.54 · ROADMAP PSD-OBS-PIN-STALE-POST-34.53-001 · pin `.planning/web-doc-sync.pin.json` actualizado atómicamente (v8.9.36, 274063 bytes, SHA-256 `cd7a0272638b30f94aceb6fd27e4f45b92e71e0e38cc6e7996a65d09f0495c95`, last_addendum `§34.54`).
-- **OBS:** `OBS-PSD-PIN-LEDGERS-STALE-001` abierta (seguimiento dedicado de contadores de ledgers/colecciones fuera de este cierre; no se tocan collections); `OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001` cerrada por §34.54 y corrección del milestone CHEERIO a §34.53.
+- **OBS:** `OBS-PSD-PIN-LEDGERS-STALE-001` abierta (seguimiento dedicado de contadores de ledgers/colecciones fuera de este cierre; no se tocan collections); `OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001` cerrada por §34.54 y corrección del milestone CHEERIO a §34.53. CERRADA (2026-12-26; §34.57).
 - **Invariantes:** 4 archivos en un único commit atómico; NAMING LOCK y ledger append-only intactos; cero purgas/backfills; src/**, functions/**, reglas, índices, storage.rules, package*.json y bot-tiendalasmotos/** sin tocar.
+
+## Cierre OBS-PSD-PIN-LEDGERS-STALE-001 — Reconciliación documental del pin SSOT v8.9.37 (§34.57, 2026-12-26)
+- **Estado:** CERRADO DOCUMENTAL; sin cambios de código; contadores live reconciliados con evidencia.
+- **Contadores:** `historial_auditoria_inventario` 21289 → 21337 (altas_gobernadas 48, exclusiones 0); `historial_auditoria` 21 → 28 (altas_gobernadas 7, exclusiones 0); 17/17 colecciones live == pin.
+- **Origen:** operaciones legítimas append-only entre 2026-12-21 y 2026-12-26 (altas de repuestos, aprobaciones/rechazos de conteos, ediciones de `sys_admin_users`, operaciones de créditos); sin purga, corrupción ni defecto de código.
+- **Registro:** SSOT §34.57 · ROADMAP OBS-PSD-PIN-LEDGERS-STALE-001 · pin `.planning/web-doc-sync.pin.json` actualizado atómicamente (v8.9.37, `last_addendum` §34.57, `ssot.bytes`/`sha256` físicos, milestone indexado).
+- **Validación:** `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos.
+- **Invariantes:** NAMING LOCK y ledger append-only intactos; cero purgas/backfills/migraciones; sin bump (v8.9.37); `src/**`, `functions/**`, `bot-tiendalasmotos/**`, reglas, índices y `package*.json` sin tocar.

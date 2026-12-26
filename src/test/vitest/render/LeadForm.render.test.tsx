@@ -61,8 +61,6 @@ async function completarFormulario(
 describe("LeadForm render", () => {
     beforeEach(() => {
         vi.mocked(submitLead).mockReset();
-        vi.stubEnv("NEXT_PUBLIC_API_URL", "https://bot.example.test");
-        vi.stubEnv("NEXT_PUBLIC_BOT_API_KEY", "clave-prueba");
     });
 
     afterEach(() => {
@@ -119,12 +117,9 @@ describe("LeadForm render", () => {
         expect(submitLead).not.toHaveBeenCalled();
     });
 
-    it("muestra éxito sin esperar al bot y conserva el contrato FormData", async () => {
+    it("muestra éxito y conserva el contrato FormData sin fetches cliente (puente server-side)", async () => {
         vi.mocked(submitLead).mockResolvedValue({ success: true });
-        const fetchPendiente = new Promise<Response>(() => {});
-        const fetchSpy = vi
-            .spyOn(globalThis, "fetch")
-            .mockImplementation(() => fetchPendiente);
+        const fetchSpy = vi.spyOn(globalThis, "fetch");
 
         const user = userEvent.setup();
         await abrirFormulario(user, MOTO_PRUEBA);
@@ -137,8 +132,6 @@ describe("LeadForm render", () => {
         await user.click(submit);
 
         expect(await screen.findByText("¡Mensaje enviado!")).toBeVisible();
-
-        await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
         expect(submitLead).toHaveBeenCalledTimes(1);
 
         const [, formData] = vi.mocked(submitLead).mock.calls[0];
@@ -151,19 +144,9 @@ describe("LeadForm render", () => {
         expect(formData.get("chatbot_status")).toBe("ACTIVE");
         expect(formData.get("human_help_requested")).toBe("false");
 
-        const [url, init] = fetchSpy.mock.calls[0];
-        expect(url).toBe("https://bot.example.test/api/admin/campaign/start");
-        expect(init?.method).toBe("POST");
-        expect(init?.headers).toEqual({
-            "Content-Type": "application/json",
-            "X-Admin-API-Key": "clave-prueba",
-        });
-        expect(JSON.parse(String(init?.body))).toEqual({
-            phone: "3001234567",
-            name: "Juan Pérez",
-            moto: "TVS Sport 100",
-            template_name: "contactos_impulsa",
-        });
+        // WEB-SEC-BOT-KEY-EXPOSURE-001: el navegador ya no llama al bot ni
+        // conoce la clave; el disparo ocurre server-side en submitLead.
+        expect(fetchSpy).not.toHaveBeenCalled();
     });
 
     it("muestra error del servidor sin disparar el bot", async () => {

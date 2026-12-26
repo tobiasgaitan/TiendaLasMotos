@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Timestamp, arrayUnion } from 'firebase/firestore';
 import { toast } from 'sonner';
 import { updateProspectAction } from '@/app/actions';
+import { resetBotHandoff } from '@/app/actions/bot-bridge';
 import DocumentoPrivado from '@/components/admin/DocumentoPrivado';
 
 /**
@@ -229,21 +230,17 @@ export default function ProspectModal({ isOpen, onClose, prospect }: ProspectMod
         setIsSaving(true);
 
         try {
-            // 1. Call Backend API to reset handoff
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/reset-handoff`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Admin-API-Key': process.env.NEXT_PUBLIC_BOT_API_KEY as string
-                },
-                body: JSON.stringify({
-                    phone: prospect.celular,
-                    status: newHelpStatus
-                })
+            // 1. Call Backend API to reset handoff — puente server-side
+            // (WEB-SEC-BOT-KEY-EXPOSURE-001): sin clave en el cliente.
+            const resultBot = await resetBotHandoff({
+                phone: prospect.celular,
+                status: newHelpStatus,
             });
 
-            if (!response.ok) {
-                throw new Error(`API Error: ${response.status} ${response.statusText}`);
+            if (!resultBot.success) {
+                throw new Error(
+                    resultBot.message || `API Error: ${resultBot.status ?? 'sin estado'}`
+                );
             }
 
             // 2. Update via Server Action (v7.0.1)

@@ -269,25 +269,8 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
                 throw new Error(result.message || "Error al procesar el registro");
             }
 
-            // 3. Detonación del Orquestador IA (Puente de Red HTTP)
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-            const apiKey = process.env.NEXT_PUBLIC_BOT_API_KEY;
-
-            if (apiUrl && apiKey) {
-                await fetch(`${apiUrl}/api/admin/campaign/start`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Admin-API-Key': apiKey
-                    },
-                    body: JSON.stringify({
-                        campaign_id: "contactos_impulsa",
-                        phones: [cleanPhone] // Transferencia del número objetivo al worker
-                    })
-                });
-            } else {
-                console.error("[AUDITORÍA RED] Variables de entorno (NEXT_PUBLIC_API_URL / NEXT_PUBLIC_BOT_API_KEY) ausentes. Puente a Cloud Run abortado.");
-            }
+            // 3. El orquestador IA se detona server-side dentro de submitLead
+            // (after()) — WEB-SEC-BOT-KEY-EXPOSURE-001: sin clave en el cliente.
 
             // 4. Feedback Interfaz de Usuario
             alert("✅ Cotización registrada. El Asesor IA enviará la información a tu WhatsApp en segundos.");

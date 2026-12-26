@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.37",
+  "canonical_version": "v8.9.38",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-21T20:25:31.821Z",
+  "live_verified_at": "2026-12-26T03:49:30.000Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 279584,
-    "sha256": "958e1625b34569125cf26aee34642bd8660ca16ea218ff996f490247e9d7b6bf"
+    "bytes": 288918,
+    "sha256": "e045d31e07ecfc86d66c1f5592cd22032bc76a664681b81b27bd97472c690edf"
   },
-  "last_addendum": "§34.56",
+  "last_addendum": "§34.59",
   "genesis": false,
   "collections": [
     {
@@ -47,22 +47,25 @@
     {
       "name": "historial_auditoria_inventario",
       "append_only": true,
-      "n_previo": 21288,
-      "altas_gobernadas": 1,
+      "n_previo": 21289,
+      "altas_gobernadas": 48,
       "exclusiones": 0,
-      "n_actual": 21289,
+      "n_actual": 21337,
       "evidence": [
-        "QWEN-WEB-20261222-001"
+        "QWEN-WEB-20261222-001",
+        "OBS-PSD-PIN-LEDGERS-STALE-001"
       ]
     },
     {
       "name": "historial_auditoria",
       "append_only": true,
       "n_previo": 21,
-      "altas_gobernadas": 0,
+      "altas_gobernadas": 7,
       "exclusiones": 0,
-      "n_actual": 21,
-      "evidence": []
+      "n_actual": 28,
+      "evidence": [
+        "OBS-PSD-PIN-LEDGERS-STALE-001"
+      ]
     },
     {
       "name": "auditoria_matching_visual",
@@ -356,6 +359,36 @@
       "ticket": "WEB-CLOSE-UAT-PRODUCCION-001",
       "addendum": "§34.56",
       "title": "Cierre UAT runtime producción 5/5 PASS y cierre de tickets padre (PSD v8.9.37)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-PSD-PIN-LEDGERS-STALE-001",
+      "addendum": "§34.57",
+      "title": "Reconciliación documental de contadores append-only del pin SSOT (historial_auditoria_inventario 21337; historial_auditoria 28)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001",
+      "addendum": "§34.58",
+      "title": "Cierre de teléfono en TopBar por hot reload de datos (2026-12-26)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-SEC-BOT-KEY-EXPOSURE-001",
+      "addendum": "§34.59",
+      "title": "Puente server-side del bot y retiro de la clave pública (v8.9.38)",
       "docs": [
         "SSOT",
         "STATE",

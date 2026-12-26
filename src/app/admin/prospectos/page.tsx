@@ -11,6 +11,7 @@ import BulkImportModal from '@/components/admin/BulkImportModal';
 import CampaignControl from '@/components/admin/CampaignControl';
 import AnomaliesBanner, { Anomaly } from '@/components/admin/AnomaliesBanner';
 import { useAuth } from '@/context/AuthContext';
+import { orchestrateCampaign, resetBotHandoff } from '@/app/actions/bot-bridge';
 
 // Status Configuration Map (Must match Modal)
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
@@ -197,29 +198,22 @@ export default function ProspectsPage() {
         if (orchestratingId) return; // Prevenir disparos concurrentes
         setOrchestratingId(lead.id);
 
-        const BACKEND_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/admin/campaign/start`;
-        const ADMIN_API_KEY = process.env.NEXT_PUBLIC_BOT_API_KEY;
-
         try {
-            const response = await fetch(BACKEND_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Admin-API-Key': ADMIN_API_KEY as string,
-                },
-                body: JSON.stringify({
-                    targets: [{ celular: lead.celular }],
-                    template_a: 'envio_mensaje_prospectos',
-                    template_b: 'envio_mensaje_prospectos',
-                    phone_id: '1021779847693778',
-                    language: 'es_CO',
-                }),
+            // WEB-SEC-BOT-KEY-EXPOSURE-001: puente server-side; la clave del
+            // bot nunca llega al cliente.
+            const result = await orchestrateCampaign({
+                targets: [{ celular: lead.celular }],
+                template_a: 'envio_mensaje_prospectos',
+                template_b: 'envio_mensaje_prospectos',
+                phone_id: '1021779847693778',
+                language: 'es_CO',
             });
 
             // [Zero-Silent-Failures] Captura del payload nativo del proveedor
-            if (!response.ok) {
-                const errorBody = await response.text();
-                throw new Error(`Orquestador respondió ${response.status}: ${errorBody}`);
+            if (!result.success) {
+                throw new Error(
+                    result.message || `Orquestador respondió ${result.status ?? 'sin estado'}`
+                );
             }
 
             toast.success('📤 Mensaje orquestado', {
@@ -256,24 +250,17 @@ export default function ProspectsPage() {
         setTogglingId(lead.id);
 
         try {
-            // 1. Backend API sync (runtime bot state)
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/admin/reset-handoff`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Admin-API-Key': process.env.NEXT_PUBLIC_BOT_API_KEY as string
-                    },
-                    body: JSON.stringify({
-                        phone: lead.celular,
-                        status: newHelpStatus
-                    })
-                }
-            );
+            // 1. Backend API sync (runtime bot state) — puente server-side
+            // (WEB-SEC-BOT-KEY-EXPOSURE-001): sin clave en el cliente.
+            const result = await resetBotHandoff({
+                phone: lead.celular,
+                status: newHelpStatus,
+            });
 
-            if (!response.ok) {
-                throw new Error(`API Error: ${response.status} ${response.statusText}`);
+            if (!result.success) {
+                throw new Error(
+                    result.message || `API Error: ${result.status ?? 'sin estado'}`
+                );
             }
 
             // 2. Persist to Firestore
