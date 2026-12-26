@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { getAdminAuth, getDb } from "@/lib/firebase-admin";
 import { resolverRol } from "@/lib/auth/resolve-rol";
+import { BOT_CAMPAIGN_ENDPOINT, postBotPublico } from "@/lib/bot/server";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { after } from "next/server";
@@ -141,15 +142,6 @@ async function dispararBotLeadPublico(params: {
     const isSlider = params.origen === 'WEB_COTIZADOR_PRO';
     if (!isLeadForm && !isSlider) return;
 
-    const apiKey = process.env.BOT_API_KEY;
-    const baseUrl = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-    if (!apiKey || !baseUrl) {
-        console.error(
-            '[submitLead] Puente al bot abortado: variables del servidor ausentes.'
-        );
-        return;
-    }
-
     const body = isLeadForm
         ? {
               phone: params.phone,
@@ -162,18 +154,7 @@ async function dispararBotLeadPublico(params: {
               phones: [params.phone],
           };
 
-    try {
-        await fetch(`${baseUrl}/api/admin/campaign/start`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Admin-API-Key': apiKey,
-            },
-            body: JSON.stringify(body),
-        });
-    } catch (botError) {
-        console.error('Error disparando el webhook del bot:', botError);
-    }
+    await postBotPublico(BOT_CAMPAIGN_ENDPOINT, body, 'submitLead');
 }
 
 export async function submitLead(prevState: LeadState, formData: FormData): Promise<LeadState> {

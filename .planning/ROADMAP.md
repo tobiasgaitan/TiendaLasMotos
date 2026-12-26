@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.43
+**Versión Canónica Vigente:** v8.9.44
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -556,3 +556,11 @@
 - [x] **Gates:** `test:ci` EXIT 0 (551 unit + 106 render); `tsc --noEmit` EXIT 0; `lint` EXIT 0 (4 warnings preexistentes); `build` EXIT 0; `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` + `slop-policy.test.ts` PASS; `slop_policy_gate check` PASS; `scan-hotfix` 9 avisos no bloqueantes; `gate` PASS.
 - [x] **Docs/pin:** §34.61 en SSOT; pin atómico (v8.9.43, `last_addendum` §34.61, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
 - [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/src/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto.
+
+## WEB-REFACTOR-BOT-BRIDGE-001 — Consolidación del puente del bot (HIGH; §34.62; v8.9.44)
+- [x] **Transporte:** `src/lib/bot/server.ts` server-only (única lectura de `BOT_API_KEY`, `X-Admin-API-Key`, `postBotJson`/`postBotPublico`); `src/lib/bot/prospecto.ts` puro.
+- [x] **Guard:** Faraday Cage conservado en `bot-bridge.ts` (`verifySessionCookie`, docId `sys_admin_users/{email}`, `active === true`, rol, `requirePermiso`); wrapper `ejecutarAccionAdmin` (guard→validación→red) y schema telefónico único.
+- [x] **Callers:** `prospectos/page.tsx` y `ProspectModal.tsx` con `telefonoDeProspecto`; `CampaignControl.tsx` sin cambios.
+- [x] **Tests:** 554 unit + 106 render (+3 nuevos, sin regresión).
+- [x] **Gates:** `test:ci` EXIT 0; `tsc --noEmit` EXIT 0; `lint` EXIT 0; `build` EXIT 0; `web_doc_sync check --live` PASS; pin test PASS; `slop_policy_gate check` PASS.
+- [ ] **UAT runtime beta 6/6:** orquestar individual, toggle bot, campaña masiva, reactivar bot modal, LeadForm y WhatsApp cotizador — PENDIENTE de recertificación de Tobias sobre el build nuevo.
