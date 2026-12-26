@@ -477,6 +477,7 @@ import {
     orchestrateCampaign,
     resetBotHandoff,
 } from '@/app/actions/bot-bridge';
+import { telefonoDeProspecto } from '@/lib/bot/prospecto';
 
 const UUID = '550e8400-e29b-41d4-a716-446655440000';
 const FOTO_URL =
@@ -3785,25 +3786,60 @@ describe('WEB-SEC-BOT-KEY-EXPOSURE-001 puente server-side del bot', () => {
         expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it('prospectos/page.tsx usa fallback al docId cuando celular es undefined', () => {
+    it('prospectos/page.tsx resuelve el teléfono con el helper del docId', () => {
         const fuente = readFileSync('src/app/admin/prospectos/page.tsx', 'utf8');
 
         expect(fuente).toContain(
-            'targets: [{ celular: lead.celular ?? lead.id }]'
+            'targets: [{ celular: telefonoDeProspecto(lead) }]'
         );
-        expect(fuente).toContain('phone: lead.celular ?? lead.id');
-        expect(fuente).not.toContain('celular: lead.celular }');
-        expect(fuente).not.toContain('phone: lead.celular,');
+        expect(fuente).toContain('phone: telefonoDeProspecto(lead)');
+        expect(fuente).not.toContain('lead.celular ?? lead.id');
     });
 
-    it('ProspectModal.tsx usa fallback al docId cuando celular es undefined', () => {
+    it('ProspectModal.tsx resuelve el teléfono con el helper del docId', () => {
         const fuente = readFileSync(
             'src/components/admin/ProspectModal.tsx',
             'utf8'
         );
 
-        expect(fuente).toContain('phone: prospect.celular ?? prospect.id');
-        expect(fuente).not.toContain('phone: prospect.celular,');
+        expect(fuente).toContain('phone: telefonoDeProspecto(prospect)');
+        expect(fuente).not.toContain('prospect.celular ?? prospect.id');
+    });
+
+    it('el guard corre antes de la validación: sin cookie e input inválido no toca la red', async () => {
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+        mockSession.cookie = null;
+
+        const result = await orchestrateCampaign({
+            targets: [{ celular: '' }],
+            template_a: '',
+            template_b: '',
+            phone_id: '',
+            language: '',
+        });
+
+        expect(result.success).toBe(false);
+        expect(result.message).toBe('No autorizado (Session Cookie Missing)');
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('BOT_API_KEY solo se lee en el transporte server-only; el Faraday Cage sigue en bot-bridge', () => {
+        const transporte = readFileSync('src/lib/bot/server.ts', 'utf8');
+        const acciones = readFileSync('src/app/actions.ts', 'utf8');
+        const puente = readFileSync(
+            'src/app/actions/bot-bridge.ts',
+            'utf8'
+        );
+
+        expect(transporte).toContain("import 'server-only'");
+        expect(transporte).toContain('process.env.BOT_API_KEY');
+        expect(acciones).not.toContain('process.env.BOT_API_KEY');
+        expect(puente).not.toContain('process.env.BOT_API_KEY');
+        expect(transporte).not.toMatch(/\.verifySessionCookie\(/);
+        expect(puente).toMatch(/\.verifySessionCookie\(/);
+        expect(puente).toContain('requirePermiso');
     });
 
     it('el fallback al docId normalizado produce payload válido y undefined directo sigue rechazado', async () => {
@@ -3864,5 +3900,25 @@ describe('WEB-SEC-BOT-KEY-EXPOSURE-001 puente server-side del bot', () => {
         expect(directo.success).toBe(false);
         expect(directo.message).toBe('Datos de handoff inválidos.');
         expect(fetchSpy.mock.calls).toHaveLength(llamadasPrevias);
+    });
+});
+
+describe('WEB-REFACTOR-BOT-BRIDGE-001 helper telefonoDeProspecto', () => {
+    it('preserva la semántica ?? del fallback al docId', () => {
+        expect(
+            telefonoDeProspecto({ id: '573001234567', celular: '573009999999' })
+        ).toBe('573009999999');
+        expect(telefonoDeProspecto({ id: '573001234567' })).toBe(
+            '573001234567'
+        );
+        expect(
+            telefonoDeProspecto({ id: '573001234567', celular: null })
+        ).toBe('573001234567');
+        expect(
+            telefonoDeProspecto({ id: '573001234567', celular: 3001234567 })
+        ).toBe(3001234567);
+        expect(telefonoDeProspecto({ id: '573001234567', celular: '' })).toBe(
+            ''
+        );
     });
 });

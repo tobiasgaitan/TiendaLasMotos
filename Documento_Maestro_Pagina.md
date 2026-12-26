@@ -1,7 +1,7 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.43; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Versión del Stack & Hitos:** v8.9.44; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
 **Última Actualización:** 2026-12-26
-**Estado:** v8.9.43 vigente; WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60); sin cambios de código funcional en este cierre.
+**Estado:** v8.9.44 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62); UAT runtime beta pendiente de recertificación; WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
 **Índice OBS:** consolidado de OBS cerradas, absorbidas y abiertas en §34.61; texto íntegro del header histórico L4–L5 preservado byte-idéntico en §34.61.A.
 
 ---
@@ -2503,3 +2503,21 @@ Abiertas / registradas / aceptadas:
 - OBS-PSD-PIN-ATOMICITY-001: pin actualizado en el mismo commit que el bump de header.
 - NAMING LOCK intacto (referenciaSchema SHA-256 1be94dea…, CLAVE_FLAG_ASESOR = 'tlm_offline_asesor', X-Admin-API-Key, BOT_API_KEY server-only).
 - Cero cambios en bot-tiendalasmotos/**, functions/src/**, reglas/índices/storage/firebase.json, package*.json, God Nodes, next.config.ts, tsconfig.json, tailwind.config.ts.
+
+## §34.62 — WEB-REFACTOR-BOT-BRIDGE-001 — Consolidación del puente del bot y eliminación de la cascada de hotfixes (2026-12-26)
+
+Estado: CERRADO EN CÓDIGO/TESTS/DOCUMENTACIÓN (2026-12-26); gates locales PASS; UAT runtime beta 6/6 PENDIENTE de recertificación por el Director sobre el build nuevo. No se declara PASS runtime sin evidencia.
+Versión: v8.9.44 (bump del tri-header anclado a línea física: SSOT L2, STATE L2, ROADMAP L3; NUNCA sed global, precedente §34.34.E.1 y §34.50).
+Origen: WEB-ANTI-SLOP-001 identificó la cascada §34.59 → §34.59.1 → §34.59.2 (3 commits de código al mismo puente en menos de 24h) y Thermos scan-hotfix la marcó. Este ticket consolida el diseño.
+Autopsia física: §34.59.3 fue rotación operativa de BOT_API_KEY sin cambio de código; actions.ts no invocaba bot-bridge.ts sino que duplicaba fetch, variables de entorno y header; el fallback celular ?? id estaba duplicado en prospectos/page.tsx (2 usos) y ProspectModal.tsx (1 uso); baseline real 551 unit + 106 render.
+Diseño consolidado:
+- src/lib/bot/server.ts (nuevo, inicia con import 'server-only'): único módulo que lee BOT_API_KEY y NEXT_PUBLIC_API_URL, inyecta X-Admin-API-Key (NAMING LOCK), normaliza la respuesta del bot y expone postBotJson (administrativo) y postBotPublico (best-effort para LeadForm/SmartQuotaSlider). No contiene guard de sesión.
+- src/lib/bot/prospecto.ts (nuevo, puro, cero imports): telefonoDeProspecto preserva la semántica ?? (null/undefined → docId; cadena vacía no se sustituye).
+- src/app/actions/bot-bridge.ts: conserva el Faraday Cage (cookie __session, verifySessionCookie, sys_admin_users/{email} por docId con active === true y rol admin/superadmin, requirePermiso) y unifica guard→validación→red en ejecutarAccionAdmin. Schema telefónico único: z.union([z.string(), z.number().finite()]).transform(String).pipe(textoCorto(32)); elimina el preprocess ad-hoc, conserva la coerción number→string solo en teléfono y sigue rechazando language numérico. Tipos inferidos con z.input.
+- src/app/actions.ts: dispararBotLeadPublico delega el POST en postBotPublico; after() y los payloads exactos (template_name/phone/name/moto y campaign_id/phones) quedan intactos.
+- Callers: prospectos/page.tsx y ProspectModal.tsx usan telefonoDeProspecto; CampaignControl.tsx sin cambios (git diff --name-only | grep -c CampaignControl = 0).
+Tests: 554 unit + 106 render (base 551+106; +3 nuevos: helper telefonoDeProspecto, orden guard antes de validación y confinamiento server-only/Faraday Cage). Sin regresión.
+Gates: npm run test:ci EXIT 0 (554 unit + 106 render); npx tsc --noEmit EXIT 0; npm run lint EXIT 0 (0 errores; 4 warnings preexistentes idénticos); npm run build EXIT 0; web_doc_sync check --live PASS (D1/D2/D3/LIVE); web-ledger-pin.test.ts + slop-policy.test.ts PASS; slop_policy_gate check PASS; git diff --check EXIT 0.
+Seguridad: grep NEXT_PUBLIC_BOT_API_KEY src/ vacío; process.env.BOT_API_KEY solo en src/lib/bot/server.ts; BOT_API_KEY ausente de .next/static/chunks/; X-Admin-API-Key literal solo en src/lib/bot/server.ts.
+UAT runtime beta (pendiente, Tobias): orquestar individual, toggle bot, campaña masiva, reactivar bot modal, LeadForm y WhatsApp cotizador; 6/6 sobre el build nuevo antes de promover a main.
+Invariantes: NAMING LOCK intacto (X-Admin-API-Key, BOT_API_KEY server-only, referenciaSchema, CLAVE_FLAG_ASESOR); Faraday Cage no migrado; cero cambios en bot-tiendalasmotos/**, functions/src/**, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json, God Nodes (firebase-admin.ts, AuthContext.tsx, src/lib/auth/**), next.config.ts, tsconfig.json, tailwind.config.ts; §25.A: §1–§34.61 byte-idénticos; §34.62 aditiva; OBS-PSD-PIN-ATOMICITY-001 con el pin en el mismo commit.

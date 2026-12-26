@@ -3,6 +3,7 @@ import { Timestamp, arrayUnion } from 'firebase/firestore';
 import { toast } from 'sonner';
 import { updateProspectAction } from '@/app/actions';
 import { resetBotHandoff } from '@/app/actions/bot-bridge';
+import { telefonoDeProspecto } from '@/lib/bot/prospecto';
 import DocumentoPrivado from '@/components/admin/DocumentoPrivado';
 
 /**
@@ -233,9 +234,7 @@ export default function ProspectModal({ isOpen, onClose, prospect }: ProspectMod
             // 1. Call Backend API to reset handoff — puente server-side
             // (WEB-SEC-BOT-KEY-EXPOSURE-001): sin clave en el cliente.
             const resultBot = await resetBotHandoff({
-                // HOTFIX-002: fallback al docId (celular normalizado del
-                // bulk import) cuando el campo legacy celular está ausente.
-                phone: prospect.celular ?? prospect.id,
+                phone: telefonoDeProspecto(prospect),
                 status: newHelpStatus,
             });
 

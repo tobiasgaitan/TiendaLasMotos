@@ -1,20 +1,17 @@
 'use server';
 
 /**
- * WEB-SEC-BOT-KEY-EXPOSURE-001 — Puente servidor → Cloud Run del bot.
+ * WEB-SEC-BOT-KEY-EXPOSURE-001 / WEB-REFACTOR-BOT-BRIDGE-001 — Puente servidor → Cloud Run del bot.
  *
- * Reemplaza los fetches cliente que exponían la antigua variable pública del
- * bot en el bundle (visible en DevTools). La clave pasa a ser server-only
- * (`BOT_API_KEY`) y solo se inyecta aquí, en el header canónico
- * `X-Admin-API-Key` (NAMING LOCK).
- *
- * Autorización (fail-closed), antes de validar input o tocar la red:
+ * La clave del bot es server-only (`BOT_API_KEY`) y el transporte vive en
+ * `src/lib/bot/server.ts`, que la inyecta en el header canónico
+ * `X-Admin-API-Key` (NAMING LOCK). Este módulo conserva el Faraday Cage:
  *  - Cookie `__session` obligatoria, validada con `verifySessionCookie`.
  *  - `sys_admin_users/{email}` leído por docId: debe existir, `active === true`
  *    (chequeo estricto) y rol canónico `admin`/`superadmin` (`resolverRol`).
  *  - `requirePermiso(actor, 'sys_admin_users', 'read')` como capacidad de matriz.
- * Cualquier fallo devuelve un rechazo genérico; nunca se filtran cookie, clave
- * ni cabeceras del backend al cliente.
+ * El guard corre antes de validar input y antes de tocar la red; cualquier
+ * fallo devuelve un rechazo genérico sin filtrar cookie, clave ni cabeceras.
  */
 
 import { z } from 'zod';
@@ -22,6 +19,15 @@ import { cookies } from 'next/headers';
 import { getAdminAuth, getDb } from '@/lib/firebase-admin';
 import { resolverRol } from '@/lib/auth/resolve-rol';
 import { requirePermiso } from '@/lib/auth/require-permiso';
+import {
+    BOT_CAMPAIGN_ENDPOINT,
+    BOT_RESET_HANDOFF_ENDPOINT,
+    postBotJson,
+    type BotBridgeResult,
+    type BotEndpoint,
+} from '@/lib/bot/server';
+
+export type { BotBridgeResult };
 
 const MENSAJE_PERMISO_DENEGADO =
     'Permiso denegado: se requiere rol admin o superadmin activo';
@@ -76,107 +82,23 @@ async function requireAdminBotActivo(): Promise<GuardBotBridge> {
     }
 }
 
-export type BotBridgeResult = {
-    success: boolean;
-    status?: number;
-    data?: unknown;
-    errorBody?: string;
-    message?: string;
-};
-
-/**
- * POST server-side al bot. Lee `BOT_API_KEY` solo en el servidor y la inyecta
- * en `X-Admin-API-Key`; la respuesta se normaliza sin exponer la clave.
- */
-async function postBotJson(
-    path: '/api/admin/campaign/start' | '/api/admin/reset-handoff',
-    payload: Record<string, unknown>
-): Promise<BotBridgeResult> {
-    const apiKey = process.env.BOT_API_KEY;
-    if (!apiKey) {
-        return {
-            success: false,
-            message: 'BOT_API_KEY no está configurada en el servidor.',
-        };
-    }
-
-    const baseUrl = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-    if (!baseUrl) {
-        return {
-            success: false,
-            message: 'NEXT_PUBLIC_API_URL no está configurada en el servidor.',
-        };
-    }
-
-    try {
-        const response = await fetch(`${baseUrl}${path}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Admin-API-Key': apiKey,
-            },
-            body: JSON.stringify(payload),
-        });
-
-        const text = await response.text();
-        let data: unknown = text;
-        if (text) {
-            try {
-                data = JSON.parse(text);
-            } catch {
-                data = text;
-            }
-        }
-
-        if (!response.ok) {
-            return {
-                success: false,
-                status: response.status,
-                data,
-                errorBody: text,
-                message: `Bot respondió ${response.status}: ${text}`,
-            };
-        }
-
-        return { success: true, status: response.status, data };
-    } catch (error) {
-        console.error('[bot-bridge] Error de red hacia el bot:', error);
-        return {
-            success: false,
-            message:
-                error instanceof Error
-                    ? `Error de red hacia el bot: ${error.message}`
-                    : 'Error de red hacia el bot.',
-        };
-    }
-}
-
 const textoCorto = (max: number) => z.string().trim().min(1).max(max);
 
 /**
- * WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001: los documentos legacy del pipeline
- * BULK_IMPORT persisten `prospectos.celular` como number. Solo los campos
- * telefónicos coercen number finito → string antes de validar; el resto de
- * campos conserva `textoCorto` estricto. La salida validada es siempre string.
+ * Campos telefónicos: los documentos legacy del pipeline BULK_IMPORT
+ * persisten `prospectos.celular` como number. Solo aquí se coerciona un
+ * number finito a string; el resto de campos conserva `textoCorto` estricto
+ * y la salida validada es siempre string.
  */
-const telefonoCorto = (max: number) =>
-    z.preprocess(
-        (value) =>
-            typeof value === 'number' && Number.isFinite(value)
-                ? String(value)
-                : value,
-        textoCorto(max)
-    );
+const telefono = z
+    .union([z.string(), z.number().finite()])
+    .transform((value) => String(value))
+    .pipe(textoCorto(32));
 
-/**
- * Contrato individual (prospectos/page.tsx handleOrchestrate) y contrato
- * masivo por límite (CampaignControl.tsx handleLaunch). Se preservan ambos
- * bodies exactos: el backend no está en este repo y no se normalizan formas.
- */
 const orchestrateIndividualSchema = z
     .object({
         targets: z
-            .array(z.object({ celular: telefonoCorto(32) }).strict())
+            .array(z.object({ celular: telefono }).strict())
             .min(1)
             .max(500),
         template_a: textoCorto(120),
@@ -201,82 +123,66 @@ const orchestrateCampaignSchema = z.union([
     orchestrateBulkSchema,
 ]);
 
-type TelefonoEntrada = string | number;
-
-type OrchestrateIndividualInput = Omit<
-    z.infer<typeof orchestrateIndividualSchema>,
-    'targets'
-> & {
-    targets: Array<{ celular: TelefonoEntrada }>;
-};
-
-export type OrchestrateCampaignInput =
-    | OrchestrateIndividualInput
-    | z.infer<typeof orchestrateBulkSchema>;
-
-/**
- * Dispara una campaña del bot (individual o masiva) desde el servidor.
- * Solo admin/superadmin activo. El cliente nunca ve la clave del bot.
- */
-export async function orchestrateCampaign(
-    input: OrchestrateCampaignInput
-): Promise<BotBridgeResult> {
-    const guard = await requireAdminBotActivo();
-    if (!guard.ok) {
-        return { success: false, message: guard.message };
-    }
-
-    const validated = orchestrateCampaignSchema.safeParse(input);
-    if (!validated.success) {
-        return {
-            success: false,
-            message: 'Datos de campaña inválidos.',
-        };
-    }
-
-    return postBotJson(
-        '/api/admin/campaign/start',
-        validated.data as Record<string, unknown>
-    );
-}
-
 const resetBotHandoffSchema = z
     .object({
-        phone: telefonoCorto(32),
+        phone: telefono,
         status: z.boolean(),
     })
     .strict();
 
-export type ResetBotHandoffInput = Omit<
-    z.infer<typeof resetBotHandoffSchema>,
-    'phone'
-> & {
-    phone: TelefonoEntrada;
-};
+export type OrchestrateCampaignInput = z.input<typeof orchestrateCampaignSchema>;
+export type ResetBotHandoffInput = z.input<typeof resetBotHandoffSchema>;
 
 /**
- * Sincroniza el estado de handoff humano/bot del prospecto en el backend.
- * Solo admin/superadmin activo. La persistencia en Firestore la sigue haciendo
- * el llamador tras un resultado exitoso (orden secuencial preservado).
+ * Orden inmutable: guard → validación → red. Un único punto para las dos
+ * acciones administrativas del puente.
  */
-export async function resetBotHandoff(
-    input: ResetBotHandoffInput
+async function ejecutarAccionAdmin<S extends z.ZodTypeAny>(
+    endpoint: BotEndpoint,
+    schema: S,
+    input: unknown,
+    mensajeInvalido: string
 ): Promise<BotBridgeResult> {
     const guard = await requireAdminBotActivo();
     if (!guard.ok) {
         return { success: false, message: guard.message };
     }
 
-    const validated = resetBotHandoffSchema.safeParse(input);
+    const validated = schema.safeParse(input);
     if (!validated.success) {
-        return {
-            success: false,
-            message: 'Datos de handoff inválidos.',
-        };
+        return { success: false, message: mensajeInvalido };
     }
 
-    return postBotJson(
-        '/api/admin/reset-handoff',
-        validated.data as Record<string, unknown>
+    return postBotJson(endpoint, validated.data as Record<string, unknown>);
+}
+
+/**
+ * Dispara una campaña del bot (individual o masiva) desde el servidor.
+ * Solo admin/superadmin activo; el cliente nunca ve la clave del bot.
+ */
+export async function orchestrateCampaign(
+    input: OrchestrateCampaignInput
+): Promise<BotBridgeResult> {
+    return ejecutarAccionAdmin(
+        BOT_CAMPAIGN_ENDPOINT,
+        orchestrateCampaignSchema,
+        input,
+        'Datos de campaña inválidos.'
+    );
+}
+
+/**
+ * Sincroniza el estado de handoff humano/bot del prospecto en el backend.
+ * Solo admin/superadmin activo; la persistencia en Firestore la hace el
+ * llamador tras un resultado exitoso (orden secuencial preservado).
+ */
+export async function resetBotHandoff(
+    input: ResetBotHandoffInput
+): Promise<BotBridgeResult> {
+    return ejecutarAccionAdmin(
+        BOT_RESET_HANDOFF_ENDPOINT,
+        resetBotHandoffSchema,
+        input,
+        'Datos de handoff inválidos.'
     );
 }

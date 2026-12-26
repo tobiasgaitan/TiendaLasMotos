@@ -12,6 +12,7 @@ import CampaignControl from '@/components/admin/CampaignControl';
 import AnomaliesBanner, { Anomaly } from '@/components/admin/AnomaliesBanner';
 import { useAuth } from '@/context/AuthContext';
 import { orchestrateCampaign, resetBotHandoff } from '@/app/actions/bot-bridge';
+import { telefonoDeProspecto } from '@/lib/bot/prospecto';
 
 // Status Configuration Map (Must match Modal)
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
@@ -202,10 +203,7 @@ export default function ProspectsPage() {
             // WEB-SEC-BOT-KEY-EXPOSURE-001: puente server-side; la clave del
             // bot nunca llega al cliente.
             const result = await orchestrateCampaign({
-                // HOTFIX-002: el docId de prospectos ES el celular
-                // normalizado (57 + 10 dígitos) del bulk import; documentos
-                // legacy pueden no tener el campo celular poblado.
-                targets: [{ celular: lead.celular ?? lead.id }],
+                targets: [{ celular: telefonoDeProspecto(lead) }],
                 template_a: 'envio_mensaje_prospectos',
                 template_b: 'envio_mensaje_prospectos',
                 phone_id: '1021779847693778',
@@ -256,7 +254,7 @@ export default function ProspectsPage() {
             // 1. Backend API sync (runtime bot state) — puente server-side
             // (WEB-SEC-BOT-KEY-EXPOSURE-001): sin clave en el cliente.
             const result = await resetBotHandoff({
-                phone: lead.celular ?? lead.id,
+                phone: telefonoDeProspecto(lead),
                 status: newHelpStatus,
             });
 
