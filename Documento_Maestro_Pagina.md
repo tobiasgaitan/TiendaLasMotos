@@ -1,5 +1,5 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.45; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Versión del Stack & Hitos:** v8.9.46; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
 **Última Actualización:** 2026-12-26
 **Estado:** v8.9.44 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62); UAT runtime beta pendiente de recertificación; WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
 **Índice OBS:** consolidado de OBS cerradas, absorbidas y abiertas en §34.61; texto íntegro del header histórico L4–L5 preservado byte-idéntico en §34.61.A.
@@ -2532,3 +2532,13 @@ Tests: 6 unit (src/test/vitest/precio-bono.test.ts, fechas fijas, node env) + 5 
 Gates: npx tsc --noEmit EXIT 0; npm run test:ci EXIT 0 (560 unit + 111 render); npm run build EXIT 0; git diff --check EXIT 0; web_doc_sync check PASS; Coherence Score 1.00. Cero escrituras a pagina/catalogo/items en producción; cero migración de los 42 docIds legacy.
 UAT runtime beta pendiente: crear/editar moto con bono vigente (bonusAmount > 0, bonusEndDate >= hoy) → precio = price - bonusAmount; sin bono → precio = price; bono expirado (bonusEndDate < hoy) → precio = price; bono que vence HOY → aplica (inclusive).
 Invariantes: NAMING LOCK intacto (price y precio conviven con roles distintos); God Nodes (firebase-admin.ts, AuthContext.tsx, src/lib/auth/**) sin tocar; firestore.rules/firestore.indexes.json/storage.rules/package*.json sin tocar; bot-tiendalasmotos/** fuera de perímetro; inventario_repuestos/** fuera de perímetro (NAMING LOCK §10.B intacto); bonusEndDate >= hoy es INCLUSIVE; sin clamp a negativo (fiel a fórmula confirmada); antislop strict (Regla del Cirujano §2.2).
+§34.61.1 — WEB-MOTOS-PRECIO-FORMULA-001-UAT — Certificación UAT runtime beta (2026-12-26)
+Estado: CERRADO EN CÓDIGO + TESTS + RUNTIME. Versión v8.9.46 (bump anclado a línea; NUNCA sed global, precedente §34.34.E.1 y §34.50). §34.61 conserva su redacción histórica; este addendum supersede solo el estado "UAT pendiente".
+Evidencia runtime beta (tiendalasmotos-beta.web.app, doc advance_r_125, price=10000000):
+- Caso vigente-inclusive: bonusAmount=500001, bonusEndDate=2026-12-26 (=hoy) -> precio=9499999 (restó).
+- Caso expirado: bonusAmount=500000, bonusEndDate=2026-12-25 (<hoy) -> precio=10000000 (no restó).
+- Caso sin-bono: bonusAmount=0, bonusEndDate=2026-12-30 (vigente) -> precio=10000000 (no restó).
+Contraste decisivo: casos vigente y expirado comparten price y monto>0, difieren solo por bonusEndDate -> aísla el guard bonusEndDate >= hoy en runtime. Caso sin-bono con fecha vigente aísla el guard bonusAmount > 0. Ambas ramas del if certificadas físicamente.
+Borde zona horaria: guardado a 22:17 COT (fechaActualizacion 2026-12-27T03:17Z); hoyLocalISO() devolvió 2026-12-26 (no 27 como daría toISOString() en UTC-5), por lo que el caso vigente-inclusive restó correctamente. El defecto de frontera que el auditor backend reportó en _get_active_bonus_info (día de vencimiento figura vencido) NO existe en el frontend.
+Gates: web-ledger-pin.test.ts PASS; web_doc_sync check D1/D2/D3 PASS (v8.9.46); npm run test:ci EXIT 0 (560 unit + 111 render). Cero migración de los 42 docIds; cero escrituras fuera del UAT manual del Director.
+Invariantes: NAMING LOCK intacto; God Nodes sin tocar; firestore.rules/indexes/storage/package*/bot-tiendalasmotos/inventario_repuestos sin cambios; pagina/catalogo/items no está en el pin, el UAT no altera contadores D3.
