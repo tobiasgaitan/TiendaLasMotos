@@ -1,5 +1,5 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.44
+**Versión Actual:** v8.9.45
 **Fecha:** 2026-12-26
 **Rama Activa:** beta
 **Última actividad:** 2026-12-26 — WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage conservado y wrapper guard→validación→red con schema telefónico unificado; 554 unit + 106 render; UAT runtime beta pendiente de recertificación.
