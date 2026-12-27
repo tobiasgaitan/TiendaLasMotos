@@ -95,7 +95,7 @@ const telefono = z
     .transform((value) => String(value))
     .pipe(textoCorto(32));
 
-const orchestrateIndividualSchema = z
+const orchestrateCampaignSchema = z
     .object({
         targets: z
             .array(z.object({ celular: telefono }).strict())
@@ -107,21 +107,6 @@ const orchestrateIndividualSchema = z
         language: textoCorto(16),
     })
     .strict();
-
-const orchestrateBulkSchema = z
-    .object({
-        limit: z.number().int().min(1).max(500),
-        template_a: textoCorto(120),
-        template_b: textoCorto(120),
-        language: textoCorto(16),
-        phone_id: textoCorto(64),
-    })
-    .strict();
-
-const orchestrateCampaignSchema = z.union([
-    orchestrateIndividualSchema,
-    orchestrateBulkSchema,
-]);
 
 const resetBotHandoffSchema = z
     .object({
