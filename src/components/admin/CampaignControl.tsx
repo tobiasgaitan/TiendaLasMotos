@@ -1,22 +1,30 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { orchestrateCampaign } from '@/app/actions/bot-bridge';
+import { telefonoDeProspecto } from '@/lib/bot/prospecto';
 
 // --- Tipos y Contratos ---
 
 /**
  * CampaignStartRequest - Contrato del body POST hacia el orquestador.
- * Contrato v2.0.0 — coincide con CampaignRequest en app/routers/admin.py
+ * Contrato v3.0.0 (BOT-CAMPAIGN-TARGETS-001) — coincide con CampaignRequest
+ * en app/routers/admin.py: targets explícitos, SIN limit.
  */
 interface CampaignStartRequest {
-    limit: number;
+    targets: Array<{ celular: string }>;
     template_a: string;
     template_b: string;
     language: string;
-    /** phone_id — WhatsApp Business Account Phone ID para la línea de salida. Contrato v2.1.0 */
+    /** phone_id — WhatsApp Business Account Phone ID para la línea de salida. */
     phone_id: string;
+}
+
+interface CampaignProspect {
+    id: string;
+    celular?: string | number | null;
+    status?: string;
 }
 
 /**
@@ -192,18 +200,28 @@ const styles: Record<string, React.CSSProperties> = {
  * eliminando la necesidad de llamadas curl manuales al orquestador. Actúa como
  * envoltorio UI sobre el endpoint POST /api/admin/campaign/start del backend.
  *
- * Contrato: El body POST envía {limit, template_a, template_b, language} — transparente
- * sin hardcoding de idioma o plantilla (patrón establecido en a2767d7e / b2ef5988).
+ * Contrato: El body POST envía {targets, template_a, template_b, language, phone_id}
+ * — targets explícitos de prospectos PENDING, SIN limit (contrato v3.0.0).
  */
-export default function CampaignControl() {
+export default function CampaignControl({
+    prospects = [],
+}: {
+    prospects?: CampaignProspect[];
+}) {
     // Línea de salida (WhatsApp Phone Number ID) — default: Línea Principal
     const [selectedPhone, setSelectedPhone] = useState('1021779847693778');
 
     // Dropdown selection (índice dentro de TEMPLATE_OPTIONS)
     const [selectedTemplateIdx, setSelectedTemplateIdx] = useState<number>(0);
 
-    // Límite de envío
-    const [limit, setLimit] = useState<number>(10);
+    // Targets explícitos: todos los prospectos PENDING cargados en el panel.
+    const pendingTargets = useMemo(
+        () =>
+            prospects
+                .filter((p) => p.status === 'PENDING')
+                .map((p) => ({ celular: String(telefonoDeProspecto(p)) })),
+        [prospects]
+    );
 
     // Estado del log de feedback
     const [logLines, setLogLines] = useState<{ text: string; type: 'connecting' | 'success' | 'error' | 'idle' }[]>([]);
@@ -243,10 +261,15 @@ export default function CampaignControl() {
     const handleLaunch = async () => {
         if (isSending) return;
 
-        // Validación de límite
-        if (!limit || limit < 1 || limit > 500) {
-            setLogLines([{ text: '⚠️ Error: El límite debe estar entre 1 y 500.', type: 'error' }]);
-            toast.error('El límite debe estar entre 1 y 500.');
+        // Validación de targets explícitos (contrato v3: 1..500)
+        if (pendingTargets.length === 0) {
+            setLogLines([{ text: '⚠️ Error: No hay prospectos PENDING para enviar.', type: 'error' }]);
+            toast.error('No hay prospectos PENDING para enviar.');
+            return;
+        }
+        if (pendingTargets.length > 500) {
+            setLogLines([{ text: '⚠️ Error: La campaña supera el máximo de 500 prospectos PENDING.', type: 'error' }]);
+            toast.error('Máximo 500 destinatarios por campaña.');
             return;
         }
 
@@ -254,7 +277,7 @@ export default function CampaignControl() {
         setLogLines([{ text: '🔌 Conectando con el Bot...', type: 'connecting' }]);
 
         const requestBody: CampaignStartRequest = {
-            limit,
+            targets: pendingTargets,
             template_a: selectedTemplate.template_name,
             template_b: selectedTemplate.template_name,
             language: selectedTemplate.language,
@@ -376,7 +399,7 @@ export default function CampaignControl() {
             <div style={styles.header}>
                 <h2 style={styles.headerTitle}>🚀 Panel de Envío Masivo</h2>
                 <p style={styles.headerSubtitle}>
-                    Dispara una campaña de WhatsApp a prospectos con estado <strong style={{ color: '#fbbf24' }}>PENDING</strong> y fuente <code style={{ color: '#34d399' }}>BULK_IMPORT_V1.2</code>.
+                    Dispara una campaña de WhatsApp a los prospectos seleccionados con estado <strong style={{ color: '#fbbf24' }}>PENDING</strong>.
                 </p>
             </div>
 
@@ -422,23 +445,6 @@ export default function CampaignControl() {
                     </select>
                 </div>
 
-                {/* Input: Límite de Envío */}
-                <div style={styles.formGroup}>
-                    <label htmlFor="campaign-limit-input" style={styles.label}>
-                        Límite de Envío
-                    </label>
-                    <input
-                        id="campaign-limit-input"
-                        type="number"
-                        min={1}
-                        max={500}
-                        style={styles.numberInput}
-                        value={limit}
-                        onChange={(e) => setLimit(Number(e.target.value))}
-                        disabled={isSending}
-                        placeholder="Ej: 10"
-                    />
-                </div>
             </div>
 
             {/* Metadata preview */}
@@ -450,7 +456,7 @@ export default function CampaignControl() {
                     📋 Plantilla: <strong style={{ color: '#e5e7eb' }}>{selectedTemplate.template_name}</strong>
                 </span>
                 <span style={styles.metadataBadge}>
-                    🎯 Límite: <strong style={{ color: '#e5e7eb' }}>{limit}</strong> prospectos
+                    🎯 Destinatarios PENDING: <strong style={{ color: '#e5e7eb' }}>{pendingTargets.length}</strong>
                 </span>
             </div>
 

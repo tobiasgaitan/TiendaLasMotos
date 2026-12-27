@@ -3520,14 +3520,17 @@ describe('WEB-SEC-BOT-KEY-EXPOSURE-001 puente server-side del bot', () => {
         expect(JSON.stringify(result)).not.toContain(SECRETO);
     });
 
-    it('orchestrateCampaign masivo: CampaignControl conserva contrato por limit', async () => {
+    it('orchestrateCampaign masivo: contrato v3 por targets explícitos (sin limit)', async () => {
         seedAdminUser('admin@test.com');
         vi.stubEnv('BOT_API_KEY', SECRETO);
         vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
         const fetchSpy = fetchOk();
 
         const result = await orchestrateCampaign({
-            limit: 25,
+            targets: [
+                { celular: '573001234567' },
+                { celular: '573001234568' },
+            ],
             template_a: 'contactos_impulsa',
             template_b: 'contactos_impulsa',
             language: 'en',
@@ -3540,7 +3543,10 @@ describe('WEB-SEC-BOT-KEY-EXPOSURE-001 puente server-side del bot', () => {
             'https://bot.example.test/api/admin/campaign/start'
         );
         expect(JSON.parse(String(init?.body))).toEqual({
-            limit: 25,
+            targets: [
+                { celular: '573001234567' },
+                { celular: '573001234568' },
+            ],
             template_a: 'contactos_impulsa',
             template_b: 'contactos_impulsa',
             language: 'en',
@@ -3699,6 +3705,8 @@ describe('WEB-SEC-BOT-KEY-EXPOSURE-001 puente server-side del bot', () => {
         const fetchSpy = fetchOk();
 
         const invalido = await orchestrateCampaign({
+            targets: [{ celular: '573001234567' }],
+            // @ts-expect-error contrato v3: limit ya no existe (extra rechazado)
             limit: 501,
             template_a: 't',
             template_b: 't',
