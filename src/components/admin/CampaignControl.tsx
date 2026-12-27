@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { orchestrateCampaign } from '@/app/actions/bot-bridge';
 
 // --- Tipos y Contratos ---
@@ -46,6 +47,10 @@ interface PhoneOption {
 const PHONE_OPTIONS: PhoneOption[] = [
     { label: 'Línea Principal (1021779847693778)', phone_id: '1021779847693778' },
 ];
+
+// Si la Server Action no responde en 45 s, el watchdog libera el panel y registra el fallo.
+const CAMPAIGN_RESPONSE_TIMEOUT_MS = 45_000;
+const CAMPAIGN_TIMEOUT_ERROR = new Error('CAMPAIGN_RESPONSE_TIMEOUT');
 
 // --- Estilos (Bypass Nuclear — sin Tailwind arbitrario) ---
 
@@ -206,7 +211,16 @@ export default function CampaignControl() {
     // Flag de petición en vuelo — previene doble disparo
     const [isSending, setIsSending] = useState(false);
 
+    const watchdogRef = useRef<AbortController | null>(null);
+
     const selectedTemplate = TEMPLATE_OPTIONS[selectedTemplateIdx];
+
+    // Al desmontar, cancela el watchdog para no actualizar estado ni lanzar un toast tardío.
+    useEffect(() => {
+        return () => {
+            watchdogRef.current?.abort();
+        };
+    }, []);
 
     /**
      * Añade una línea al área de log con su tipo de estilo.
@@ -232,6 +246,7 @@ export default function CampaignControl() {
         // Validación de límite
         if (!limit || limit < 1 || limit > 500) {
             setLogLines([{ text: '⚠️ Error: El límite debe estar entre 1 y 500.', type: 'error' }]);
+            toast.error('El límite debe estar entre 1 y 500.');
             return;
         }
 
@@ -246,6 +261,11 @@ export default function CampaignControl() {
             phone_id: selectedPhone,
         };
 
+        const controller = new AbortController();
+        watchdogRef.current = controller;
+        let watchdogFired = false;
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
         try {
             appendLog(
                 '📤 POST → /api/admin/campaign/start (puente server-side)',
@@ -258,7 +278,35 @@ export default function CampaignControl() {
 
             // WEB-SEC-BOT-KEY-EXPOSURE-001: Server Action con guard admin;
             // la clave del bot permanece en el servidor.
-            const result = await orchestrateCampaign(requestBody);
+            const campaignPromise = orchestrateCampaign(requestBody);
+
+            // Si el watchdog gana y la acción rechaza después, el rechazo queda trazado en consola.
+            campaignPromise.catch((err: unknown) => {
+                if (watchdogFired || controller.signal.aborted) {
+                    console.error('[CampaignControl] watchdog: promesa perdedora rechazada', err);
+                }
+            });
+
+            const timeoutPromise = new Promise<never>((_, reject) => {
+                timeoutId = setTimeout(() => {
+                    watchdogFired = true;
+                    reject(CAMPAIGN_TIMEOUT_ERROR);
+                }, CAMPAIGN_RESPONSE_TIMEOUT_MS);
+                controller.signal.addEventListener(
+                    'abort',
+                    () => {
+                        if (timeoutId !== undefined) clearTimeout(timeoutId);
+                    },
+                    { once: true }
+                );
+            });
+
+            const result = await Promise.race([
+                campaignPromise,
+                timeoutPromise,
+            ]);
+
+            if (controller.signal.aborted) return;
 
             // Blindaje de Observabilidad HTTP (Zero-Silent-Failures)
             // Si el servidor devuelve un status !== 2xx, mostramos el body crudo.
@@ -271,18 +319,47 @@ export default function CampaignControl() {
                     `📋 Cuerpo del error: ${result.errorBody ?? result.message ?? 'sin detalle'}`,
                     'error'
                 );
+                toast.error(
+                    result.status
+                        ? `Error HTTP ${result.status}. Revisa el log.`
+                        : (result.message ?? 'No se pudo disparar la campaña.')
+                );
                 return;
             }
 
             appendLog('✅ Respuesta del servidor:', 'success');
             appendLog(JSON.stringify(result.data, null, 2), 'success');
+            toast.success('Campaña masiva disparada.');
 
         } catch (err: unknown) {
+            if (controller.signal.aborted) return;
+
+            if (err === CAMPAIGN_TIMEOUT_ERROR) {
+                const seconds = CAMPAIGN_RESPONSE_TIMEOUT_MS / 1000;
+                appendLog(
+                    `⏱ Sin respuesta del servidor tras ${seconds} s. Recarga la página (Ctrl+Shift+R) y vuelve a intentar.`,
+                    'error'
+                );
+                toast.error('Sin respuesta del servidor. Recarga la página.');
+                console.error(
+                    '[CampaignControl] watchdog: sin respuesta de orchestrateCampaign tras',
+                    `${seconds} s`
+                );
+                return;
+            }
+
             // Captura errores de red (sin conexión, timeout)
             const message = err instanceof Error ? err.message : String(err);
             appendLog(`❌ Error de red: ${message}`, 'error');
+            toast.error(message ? `Error de red: ${message}` : 'Error de red.');
         } finally {
-            setIsSending(false);
+            if (timeoutId !== undefined) clearTimeout(timeoutId);
+            if (watchdogRef.current === controller) {
+                watchdogRef.current = null;
+            }
+            if (!controller.signal.aborted) {
+                setIsSending(false);
+            }
         }
     };
 
