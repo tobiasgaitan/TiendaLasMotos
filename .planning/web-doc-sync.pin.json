@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.44",
+  "canonical_version": "v8.9.45",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-26T19:51:26.259Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 313633,
-    "sha256": "43bcfab4b2b8a231f84a514bd5fe09a2b63912458ee208e32a5791d5f811574d"
+    "bytes": 316540,
+    "sha256": "c988c2c061d19bbf28a91d0a3833b8e40f6b2e435eef6cd01f9bb42022efa7bb"
   },
-  "last_addendum": "§34.62",
+  "last_addendum": "§34.61",
   "genesis": false,
   "collections": [
     {
@@ -442,6 +442,16 @@
       "ticket": "WEB-REFACTOR-BOT-BRIDGE-001",
       "addendum": "§34.62",
       "title": "Consolidación del puente del bot y eliminación de la cascada de hotfixes",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-MOTOS-PRECIO-FORMULA-001",
+      "addendum": "§34.61",
+      "title": "Fórmula precio = price - bonusAmount (bono vigente)",
       "docs": [
         "SSOT",
         "STATE",
