@@ -3,14 +3,14 @@
   "ticket": "WEB-DOC-SYNC-001",
   "canonical_version": "v8.9.47",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-28T03:17:21.545Z",
+  "live_verified_at": "2026-12-28T15:21:58.143Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 322197,
-    "sha256": "72acc7929d773b8d0e6cb6d1f183933ba6ecd72d0e34cf869ffab619ed4183e2"
+    "bytes": 323753,
+    "sha256": "ba6dc4b5f7bf56cf1157b146d2e16469e8e0ee683432192c36c21998d91a49ba"
   },
-  "last_addendum": "§34.62.1",
+  "last_addendum": "§34.64",
   "genesis": false,
   "collections": [
     {
@@ -25,20 +25,24 @@
     {
       "name": "conteos_pendientes_repuestos",
       "append_only": false,
-      "n_previo": 49,
-      "altas_gobernadas": 0,
+      "n_previo": 54,
+      "altas_gobernadas": 1,
       "exclusiones": 0,
-      "n_actual": 49,
-      "evidence": []
+      "n_actual": 55,
+      "evidence": [
+        "WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001-PSD-FIX"
+      ]
     },
     {
       "name": "fotos_inventario",
       "append_only": false,
-      "n_previo": 49,
-      "altas_gobernadas": 0,
+      "n_previo": 54,
+      "altas_gobernadas": 1,
       "exclusiones": 0,
-      "n_actual": 49,
-      "evidence": []
+      "n_actual": 55,
+      "evidence": [
+        "WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001-PSD-FIX"
+      ]
     },
     {
       "name": "historial_auditoria_inventario",
@@ -142,13 +146,11 @@
     {
       "name": "prospectos",
       "append_only": false,
-      "n_previo": 37,
-      "altas_gobernadas": 2,
+      "n_previo": 40,
+      "altas_gobernadas": 0,
       "exclusiones": 0,
-      "n_actual": 39,
-      "evidence": [
-        "WEB-REFACTOR-BOT-BRIDGE-001-UAT"
-      ]
+      "n_actual": 40,
+      "evidence": []
     },
     {
       "name": "anomalias",
@@ -472,6 +474,16 @@
       "ticket": "WEB-REFACTOR-BOT-BRIDGE-001-UAT",
       "addendum": "§34.62.1",
       "title": "Recertificación UAT runtime beta 6/6 y linaje de campaña",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001",
+      "addendum": "§34.64",
+      "title": "Cierre OBSOLETO de WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 (toast verde con success:false en HTTP 200)",
       "docs": [
         "SSOT",
         "STATE",

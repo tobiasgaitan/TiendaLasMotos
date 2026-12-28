@@ -504,3 +504,10 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **Seguridad:** `NEXT_PUBLIC_BOT_API_KEY` ausente de `src/`; `process.env.BOT_API_KEY` solo en `src/lib/bot/server.ts`; `BOT_API_KEY` ausente de `.next/static/chunks/`.
 - **UAT runtime beta 6/6 PASS (§34.62.1):** individual, toggle bot, campaña masiva (targets explícitos y entrega real), ProspectModal y cotizador; flujo 5 LeadForm NO APLICA (`OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001`).
 - **Registro:** SSOT §34.62.1 · ROADMAP WEB-REFACTOR-BOT-BRIDGE-001 · pin atómico (v8.9.47, `last_addendum` §34.62.1, milestone indexado).
+
+## Cierre WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 — Cierre OBSOLETO (§34.64, 2026-12-28)
+- **Estado:** CERRADO OBSOLETO; autopsia física certificada; cero cambios de código.
+- **Veredicto:** el toast verde con `success:false` en HTTP 200 ocurrió antes de §34.62 (commit `5f0cb84`) y del guard `if (!result.success)` de `73cdfa5`; el código actual inspecciona `result.success` (L336 de `CampaignControl.tsx`).
+- **Docs:** §34.64 en SSOT (instancia única tras eliminar la copia duplicada por reintentos); pin atómico v8.9.47 (`last_addendum` §34.64, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
+- **Gates:** `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` PASS; `git diff --check` EXIT 0.
+- **Invariantes:** NAMING LOCK, Faraday Cage y ledgers append-only intactos; cero cambios de código, reglas, índices, `package*.json` ni God Nodes.

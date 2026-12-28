@@ -564,3 +564,8 @@
 - [x] **Tests:** 554 unit + 106 render (+3 nuevos, sin regresión).
 - [x] **Gates:** `test:ci` EXIT 0; `tsc --noEmit` EXIT 0; `lint` EXIT 0; `build` EXIT 0; `web_doc_sync check --live` PASS; pin test PASS; `slop_policy_gate check` PASS.
 - [x] **UAT runtime beta 6/6 PASS (§34.62.1, 2026-12-28):** individual, toggle bot, campaña masiva (targets explícitos + entrega real), ProspectModal y cotizador; flujo 5 LeadForm NO APLICA (`OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001`).
+
+## WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 — Cierre OBSOLETO (LOW; §34.64; v8.9.47)
+- [x] **Cierre OBSOLETO:** defecto reportado antes de §34.62 (`5f0cb84`) y del guard `if (!result.success)` (`73cdfa5`); el código actual inspecciona `result.success` (L336 de `CampaignControl.tsx`).
+- [x] **Docs/pin:** §34.64 único en SSOT (duplicado eliminado); pin atómico v8.9.47 (`last_addendum` §34.64, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
+- [x] **Invariantes:** NAMING LOCK, Faraday Cage y ledgers append-only intactos; cero cambios de código.
