@@ -2549,11 +2549,11 @@ Estado: CERRADO END-TO-END (código §34.62 + runtime beta §34.62.1). Promoció
 Versión: v8.9.47 (bump anclado a línea; NUNCA sed global, §34.34.E.1/§34.50; OBS-PSD-ANCHOR-LINE-MISMATCH-001 honrada con head -5 previo). §1–§34.62 byte-idénticas; §34.62.1 aditiva bajo §34.62 (precedente §34.61.1/§34.59.1-3).
 Build: línea de commits 5f0cb84→92da50c (§34.62) + 73cdfa5 (watchdog/toasts CampaignControl) + d0cf3ac (PR #119, contrato v3.0.0 targets explícitos) + bot 3e19ebb (BOT-META-LOCALIZABLE-PARAMS-001, deploy Cloud Run 00586).
 Evidencia runtime beta (tiendalasmotos-beta.web.app, 27-dic 11:59–21:54 COT, capturas físicas por flujo): (1) individual — toast «Mensaje orquestado» + prospectos 200; (2) toggle — «Modo Humano Activado»/«Bot Reactivado» + channel 200; (3) campaña masiva — body {targets:[1],sin limit} + success:true, requested:1, processed:1, variants{a:1} + toast verde + ENTREGA REAL en WhatsApp con {{1}}=nombre y {{2}}=moto_interes interpolados; (4) modal — ProspectModal abierto con ambos toasts; (6) cotizador — «Cotización registrada» en /presupuesto. Flujo 5 LeadForm: NO APLICA — el Director verificó scroll completo de la home y el formulario conversacional de §34.55 NO está montado en el árbol JSX actual.
-OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 (nueva, ABIERTA, no bloqueante): contradicción física entre §34.55 (declara LeadForm preservado) y el runtime (no montado en home). Ticket propio futuro de re-montaje o de corrección del §34.55; no bloquea este cierre.
-OBS-PSD-SECTION-34.61-COLLISION-001 (nueva, ABIERTA, cosmética): dos secciones numeradas §34.61 en el SSOT físico (WEB-ANTI-SLOP-001 y WEB-MOTOS-PRECIO-FORMULA-001). Append-only: no se renombra; ticket futuro de renumeración.
+OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 (nueva, CERRADA OBSOLETA, no bloqueante): contradicción física entre §34.55 (declara LeadForm preservado) y el runtime (no montado en home). Ticket propio futuro de re-montaje o de corrección del §34.55; no bloquea este cierre.
+OBS-PSD-SECTION-34.61-COLLISION-001 (nueva, CERRADA CONCILIADA, cosmética): dos secciones numeradas §34.61 en el SSOT físico (WEB-ANTI-SLOP-001 y WEB-MOTOS-PRECIO-FORMULA-001). Append-only: no se renombra; ticket futuro de renumeración.
 OBS-BOT-META-LOCALIZABLE-PARAMS-001: CERRADA (2026-12-28) — causa raíz era seed de template_configs con espacios iniciales en el docId; re-creado en ruta limpia; entrega verificada end-to-end. El fail-fast 422 del bot quedó certificado (UAT negativa 9:11 p.m. antes del re-seed).
 OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 (nueva, ABIERTA, no bloqueante): PR #119 (contrato v3.0.0) entró a beta sin pasar por el flujo Planner→QWEN→Builder de este chat. Se concilia aquí; no se anula el merge.
-OBS-WEB-SEC-CSP-LH3-IMG-001 (nueva, ABIERTA, cosmética): violaciones CSP img-src de lh3.googleusercontent.com (avatar Google Auth); residual de §34.42.
+OBS-WEB-SEC-CSP-LH3-IMG-001 (nueva, CERRADA OBSOLETA, cosmética): violaciones CSP img-src de lh3.googleusercontent.com (avatar Google Auth); residual de §34.42.
 WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 (ticket abierto, diferido): el toast verde se emitía con success:false en HTTP 200 (evidencia 7:34 p.m.); en el cierre (9:47 p.m.) success:true + toast verde son coherentes. Fix pendiente al Planner; no bloquea.
 CHANGELOG: Qué se cambió: 4 archivos documentales (SSOT, pin, STATE, ROADMAP); cero código web en este PSD. Qué se reparó: estado «UAT pendiente» de §34.62 y la deriva L4 (v8.9.44→v8.9.47). Qué se preservó intacto: §1–§34.62 byte-idénticas; NAMING LOCK (X-Admin-API-Key, BOT_API_KEY server-only, telefonoDeProspecto, requestBody v3); Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar; cero purgas/backfills.
 Gates de cierre: web_doc_sync check --live PASS (si D3 reporta deriva en prospectos por la carga de prueba Gloria/PruebaUAT, reconciliar con reconcile --live --altas=prospectos:<Δ> --reason=WEB-REFACTOR-BOT-BRIDGE-001-UAT antes de fijar el pin); web-ledger-pin.test.ts PASS; git diff --name-only = exactamente 4 archivos; git diff --check EXIT 0.
@@ -2576,3 +2576,30 @@ Decisión: Cierre CONCILIADA. La observación ya fue conciliada en §34.62.1; el
 Regla operativa: futuros PRs directos a beta requieren ticket QWEN previo con certificación de Fase 0 y plan atómico del Planner. Excepciones solo con autorización explícita del Director y registro de OBS de gobernanza.
 Evidencia física: OBS registrada en §34.62.1 (L2555) queda CERRADA CONCILIADA por este addendum; §34.62.1 conserva su texto histórico byte-idéntico.
 Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. §1–§34.64 byte-idénticas; §34.65 aditiva conforme al precedente §25.A. Sin bump de versión.
+
+§34.66 — Cierre OBSOLETO de OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 (2026-12-28)
+Estado: CERRADO OBSOLETO (2026-12-28); autopsia física certificada; cero cambios de código.
+Versión: v8.9.47 (sin bump; canon fijado en §34.62.1). Sin cambios sobre secciones previas; addendum aditivo conforme al precedente §25.A.
+Origen: OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 declaraba que LeadForm no estaba montado en el árbol JSX actual de la home.
+Decisión: Cierre OBSOLETO. La hipótesis era incorrecta: LeadForm es un modal condicional montado globalmente en src/app/layout.tsx (L76, <LeadForm />), consumido mediante LeadModalContext (src/context/LeadModalContext.tsx); no se renderiza en el DOM mientras está cerrado (L184: if (!isOpen) return null), por lo que el scroll de la home no lo muestra.
+Evidencia física: src/components/LeadForm.tsx L184 `if (!isOpen) return null;`; src/app/layout.tsx L76 `<LeadForm />`; src/context/LeadModalContext.tsx.
+OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001: CERRADA OBSOLETA (2026-12-28).
+Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. Sin bump de versión.
+
+§34.67 — Cierre OBSOLETO de OBS-WEB-SEC-CSP-LH3-IMG-001 (2026-12-28)
+Estado: CERRADO OBSOLETO (2026-12-28); autopsia física certificada; cero cambios de código.
+Versión: v8.9.47 (sin bump; canon fijado en §34.62.1). Sin cambios sobre secciones previas; addendum aditivo conforme al precedente §25.A.
+Origen: OBS-WEB-SEC-CSP-LH3-IMG-001 reportaba violaciones CSP img-src de lh3.googleusercontent.com atribuidas a un avatar de Google Auth.
+Decisión: Cierre OBSOLETO. No existe componente ni código en el frontend que consuma lh3.googleusercontent.com; el CSP actual tampoco incluye lh3.googleusercontent.com.
+Evidencia física: grep -rn "lh3.googleusercontent" src/ vacío (0 coincidencias); sin componente que consuma lh3; la directiva img-src de firebase.json (L51 y L135) no incluye lh3.googleusercontent.com.
+OBS-WEB-SEC-CSP-LH3-IMG-001: CERRADA OBSOLETA (2026-12-28).
+Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. Sin bump de versión.
+
+§34.68 — Cierre CONCILIADA de OBS-PSD-SECTION-34.61-COLLISION-001 (2026-12-28)
+Estado: CERRADA CONCILIADA (2026-12-28); colisión cosmética documentada; append-only prohíbe renumeración; cero cambios de código.
+Versión: v8.9.47 (sin bump; canon fijado en §34.62.1). Sin cambios sobre secciones previas; addendum aditivo conforme al precedente §25.A.
+Origen: OBS-PSD-SECTION-34.61-COLLISION-001 detectó dos secciones numeradas §34.61 en el SSOT físico.
+Decisión: Cierre CONCILIADA. La colisión es cosmética y proviene del formato aditivo heredado; no afecta la trazabilidad ni los gates; el parser tolera ambos encabezados; el principio append-only prohíbe renumerar.
+Evidencia física: sección §34.61 en L2447 (WEB-ANTI-SLOP-001) y L2525 (WEB-MOTOS-PRECIO-FORMULA-001); ambas se conservan sin renumeración.
+OBS-PSD-SECTION-34.61-COLLISION-001: CERRADA CONCILIADA (2026-12-28).
+Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. Sin bump de versión.

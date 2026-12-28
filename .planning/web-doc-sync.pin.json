@@ -3,14 +3,14 @@
   "ticket": "WEB-DOC-SYNC-001",
   "canonical_version": "v8.9.47",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-28T15:39:04.124Z",
+  "live_verified_at": "2026-12-28T15:54:19.753Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 325070,
-    "sha256": "24c18ccc8c5b6759df6549d2d50da6674fef0447d2b2c87016befd5f77d70e04"
+    "bytes": 328609,
+    "sha256": "e50b5c66f717a501e5cfca335eab97c3094e160bf4a225ee42b5c66080604425"
   },
-  "last_addendum": "§34.65",
+  "last_addendum": "§34.68",
   "genesis": false,
   "collections": [
     {
@@ -25,23 +25,23 @@
     {
       "name": "conteos_pendientes_repuestos",
       "append_only": false,
-      "n_previo": 55,
-      "altas_gobernadas": 4,
+      "n_previo": 59,
+      "altas_gobernadas": 1,
       "exclusiones": 0,
-      "n_actual": 59,
+      "n_actual": 60,
       "evidence": [
-        "OBS-WEB-GOBERNANZA-PR119-PSD-FIX-002"
+        "BACKLOG-3-OBS-CLOSURE-001"
       ]
     },
     {
       "name": "fotos_inventario",
       "append_only": false,
-      "n_previo": 55,
-      "altas_gobernadas": 4,
+      "n_previo": 59,
+      "altas_gobernadas": 1,
       "exclusiones": 0,
-      "n_actual": 59,
+      "n_actual": 60,
       "evidence": [
-        "OBS-WEB-GOBERNANZA-PR119-PSD-FIX-002"
+        "BACKLOG-3-OBS-CLOSURE-001"
       ]
     },
     {
@@ -494,6 +494,36 @@
       "ticket": "OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001",
       "addendum": "§34.65",
       "title": "Cierre de OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 (conciliación de gobernanza PR #119)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001",
+      "addendum": "§34.66",
+      "title": "Cierre OBSOLETO de OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 (LeadForm es modal condicional montado en layout)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-WEB-SEC-CSP-LH3-IMG-001",
+      "addendum": "§34.67",
+      "title": "Cierre OBSOLETO de OBS-WEB-SEC-CSP-LH3-IMG-001 (sin componente que consuma lh3.googleusercontent.com)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-PSD-SECTION-34.61-COLLISION-001",
+      "addendum": "§34.68",
+      "title": "Cierre CONCILIADA de OBS-PSD-SECTION-34.61-COLLISION-001 (colisión cosmética §34.61)",
       "docs": [
         "SSOT",
         "STATE",

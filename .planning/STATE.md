@@ -519,3 +519,11 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **Docs:** SSOT §34.65 (instancia única tras eliminar duplicados); pin atómico v8.9.47 (`last_addendum` §34.65, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
 - **Gates:** `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` PASS; `git diff --check` EXIT 0.
 - **Invariantes:** NAMING LOCK, Faraday Cage y ledgers append-only intactos; cero cambios de código, reglas, índices, `package*.json` ni God Nodes.
+
+## Cierre BACKLOG-3-OBS-CLOSURE-001 — 3 OBS del backlog cerradas (§34.66, §34.67, §34.68; 2026-12-28)
+- **Estado:** 3 OBS del backlog cerradas documentalmente; cero cambios de código.
+- **OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 → CERRADA OBSOLETA (§34.66):** hipótesis incorrecta; LeadForm es un modal condicional (`if (!isOpen) return null` en `src/components/LeadForm.tsx` L184) montado globalmente en `src/app/layout.tsx` L76 y consumido por `LeadModalContext`.
+- **OBS-WEB-SEC-CSP-LH3-IMG-001 → CERRADA OBSOLETA (§34.67):** sin componente que consuma `lh3.googleusercontent.com` en `src/`; el CSP de `firebase.json` (L51 y L135) no incluye lh3.
+- **OBS-PSD-SECTION-34.61-COLLISION-001 → CERRADA CONCILIADA (§34.68):** colisión cosmética de formato aditivo heredado (L2447 vs L2525); el parser tolera ambos encabezados; append-only prohíbe renumerar.
+- **Docs/pin:** addenda §34.66, §34.67 y §34.68 en SSOT (una instancia cada uno); pin atómico v8.9.47 (`last_addendum` §34.68, milestones indexados); STATE y ROADMAP sincronizados en el mismo commit.
+- **Gates:** `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` PASS; `git diff --check` EXIT 0.

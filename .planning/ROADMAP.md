@@ -574,3 +574,9 @@
 - [x] **Cierre CONCILIADO:** PR #119 (contrato v3.0.0, commit `d0cf3ac`) entró a beta fuera del flujo Planner→QWEN→Builder; la observación ya fue conciliada en §34.62.1; merge y contrato vigentes.
 - [x] **Regla operativa:** futuros PRs directos a beta requieren ticket QWEN previo con certificación de Fase 0 y plan atómico del Planner; excepciones solo con autorización explícita del Director y registro de OBS de gobernanza.
 - [x] **Docs/pin:** §34.65 único en SSOT; pin atómico v8.9.47 (`last_addendum` §34.65, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
+
+## BACKLOG-3-OBS-CLOSURE-001 — 3 OBS del backlog cerradas (§34.66, §34.67, §34.68; v8.9.47)
+- [x] **OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 → CERRADA OBSOLETA (§34.66):** LeadForm es modal condicional (`if (!isOpen) return null`, `LeadForm.tsx` L184), montado en `layout.tsx` L76 vía `LeadModalContext`.
+- [x] **OBS-WEB-SEC-CSP-LH3-IMG-001 → CERRADA OBSOLETA (§34.67):** `grep lh3.googleusercontent` vacío en `src/`; CSP de `firebase.json` no incluye lh3.
+- [x] **OBS-PSD-SECTION-34.61-COLLISION-001 → CERRADA CONCILIADA (§34.68):** colisión cosmética L2447 vs L2525; parser tolera ambos; append-only prohíbe renumeración.
+- [x] **Docs/pin:** SSOT §34.66, §34.67, §34.68 (instancia única cada uno); pin atómico v8.9.47 (`last_addendum` §34.68, milestones indexados); STATE y ROADMAP sincronizados.
