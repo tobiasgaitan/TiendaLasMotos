@@ -2567,3 +2567,12 @@ Decisión: Cierre OBSOLETO. El defecto reportado ocurrió ANTES de la consolidac
 Evidencia física: (1) Contrato de tipos estricto src/lib/bot/server.ts:21 (success: boolean, no undefined); (2) Todos los retornos de server.ts asignan success explícitamente (L59/L84/L92/L96); (3) Arqueología de código confirma guard introducido en 73cdfa5 (13:11), defecto reportado a las 7:34 p.m.; (4) Evidencia de corrección a las 9:47 p.m. (success:true + toast verde coherentes).
 Veredicto: Ticket OBSOLETO; la consolidación §34.62 ya corrigió el defecto. Cero cambios de código.
 Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. §1–§34.63 byte-idénticas; §34.64 aditiva conforme al precedente §25.A. Sin bump de versión.
+
+§34.65 — Cierre de OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 (2026-12-28)
+Estado: CERRADA CONCILIADA (2026-12-28); registro histórico de desviación de gobernanza; regla operativa establecida; cero cambios de código.
+Versión: v8.9.47 (sin bump; canon fijado en §34.62.1). §1–§34.64 byte-idénticas; §34.65 aditiva conforme al precedente §25.A.
+Origen: PR #119 (contrato v3.0.0, commit d0cf3ac) entró a beta sin pasar por el flujo canónico Planner→QWEN→Builder.
+Decisión: Cierre CONCILIADA. La observación ya fue conciliada en §34.62.1; el merge permanece vigente; el contrato v3.0.0 está en producción.
+Regla operativa: futuros PRs directos a beta requieren ticket QWEN previo con certificación de Fase 0 y plan atómico del Planner. Excepciones solo con autorización explícita del Director y registro de OBS de gobernanza.
+Evidencia física: OBS registrada en §34.62.1 (L2555) queda CERRADA CONCILIADA por este addendum; §34.62.1 conserva su texto histórico byte-idéntico.
+Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. §1–§34.64 byte-idénticas; §34.65 aditiva conforme al precedente §25.A. Sin bump de versión.

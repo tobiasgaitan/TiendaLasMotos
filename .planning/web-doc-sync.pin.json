@@ -3,14 +3,14 @@
   "ticket": "WEB-DOC-SYNC-001",
   "canonical_version": "v8.9.47",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-28T15:21:58.143Z",
+  "live_verified_at": "2026-12-28T15:39:04.124Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 323753,
-    "sha256": "ba6dc4b5f7bf56cf1157b146d2e16469e8e0ee683432192c36c21998d91a49ba"
+    "bytes": 325070,
+    "sha256": "24c18ccc8c5b6759df6549d2d50da6674fef0447d2b2c87016befd5f77d70e04"
   },
-  "last_addendum": "§34.64",
+  "last_addendum": "§34.65",
   "genesis": false,
   "collections": [
     {
@@ -25,23 +25,23 @@
     {
       "name": "conteos_pendientes_repuestos",
       "append_only": false,
-      "n_previo": 54,
-      "altas_gobernadas": 1,
+      "n_previo": 55,
+      "altas_gobernadas": 4,
       "exclusiones": 0,
-      "n_actual": 55,
+      "n_actual": 59,
       "evidence": [
-        "WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001-PSD-FIX"
+        "OBS-WEB-GOBERNANZA-PR119-PSD-FIX-002"
       ]
     },
     {
       "name": "fotos_inventario",
       "append_only": false,
-      "n_previo": 54,
-      "altas_gobernadas": 1,
+      "n_previo": 55,
+      "altas_gobernadas": 4,
       "exclusiones": 0,
-      "n_actual": 55,
+      "n_actual": 59,
       "evidence": [
-        "WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001-PSD-FIX"
+        "OBS-WEB-GOBERNANZA-PR119-PSD-FIX-002"
       ]
     },
     {
@@ -484,6 +484,16 @@
       "ticket": "WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001",
       "addendum": "§34.64",
       "title": "Cierre OBSOLETO de WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 (toast verde con success:false en HTTP 200)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001",
+      "addendum": "§34.65",
+      "title": "Cierre de OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 (conciliación de gobernanza PR #119)",
       "docs": [
         "SSOT",
         "STATE",

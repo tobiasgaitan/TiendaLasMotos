@@ -511,3 +511,11 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **Docs:** §34.64 en SSOT (instancia única tras eliminar la copia duplicada por reintentos); pin atómico v8.9.47 (`last_addendum` §34.64, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
 - **Gates:** `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` PASS; `git diff --check` EXIT 0.
 - **Invariantes:** NAMING LOCK, Faraday Cage y ledgers append-only intactos; cero cambios de código, reglas, índices, `package*.json` ni God Nodes.
+
+## Cierre OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 — CERRADA CONCILIADA (§34.65, 2026-12-28)
+- **Estado:** CERRADA CONCILIADA; registro histórico de desviación de gobernanza; regla operativa establecida; cero cambios de código.
+- **Veredicto:** PR #119 (contrato v3.0.0, commit `d0cf3ac`) entró a beta fuera del flujo canónico Planner→QWEN→Builder; la observación ya fue conciliada en §34.62.1; el merge y el contrato v3.0.0 permanecen vigentes.
+- **Regla operativa:** futuros PRs directos a beta requieren ticket QWEN previo con certificación de Fase 0 y plan atómico del Planner; excepciones solo con autorización explícita del Director y registro de OBS de gobernanza.
+- **Docs:** SSOT §34.65 (instancia única tras eliminar duplicados); pin atómico v8.9.47 (`last_addendum` §34.65, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
+- **Gates:** `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` PASS; `git diff --check` EXIT 0.
+- **Invariantes:** NAMING LOCK, Faraday Cage y ledgers append-only intactos; cero cambios de código, reglas, índices, `package*.json` ni God Nodes.
