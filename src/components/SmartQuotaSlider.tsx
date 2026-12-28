@@ -418,7 +418,7 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
                                         setUserProfile({ ...userProfile, age: e.target.value === "" ? null : Number(e.target.value) });
                                     }}
                                     placeholder="Ej: 25"
-                                    className="w-full p-2 border border-slate-300 rounded-lg text-sm font-bold" 
+                                    className="w-full p-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-900"
                                 />
                             </div>
                             <div>
@@ -430,7 +430,7 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
                                         setHasInteractedWithProfile(true);
                                         setUserProfile({ ...userProfile, activity: e.target.value });
                                     }}
-                                    className="w-full p-2 border border-slate-300 rounded-lg text-sm font-bold"
+                                    className="w-full p-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-900"
                                 >
                                     <option value="">Seleccionar...</option>
                                     <option value="Empleado">Empleado</option>
