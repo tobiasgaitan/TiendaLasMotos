@@ -641,7 +641,7 @@ export default function ProspectsPage() {
             </div>
 
             {activeTab === 'envio_masivo' ? (
-                <CampaignControl />
+                <CampaignControl prospects={leads} />
             ) : activeTab === 'carga_masiva' ? (
                 <div style={{ background: '#111827', border: '1px solid #374151', borderRadius: '16px', padding: '32px', textAlign: 'center' }}>
                     <div style={{ fontSize: '48px', marginBottom: '16px' }}>📤</div>
