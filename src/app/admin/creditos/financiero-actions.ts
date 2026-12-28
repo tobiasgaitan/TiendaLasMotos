@@ -19,9 +19,7 @@ import { runAction } from "@/lib/actions/run-action";
  * - Prohibido `delete()` físico; ledger append-only vía `add()` (OVERRIDE QWEN #4).
  */
 
-// ==========================================
 // 0. Helpers locales
-// ==========================================
 
 export type PagoResult = ActionResult & {
     valor_comision?: number;
@@ -43,9 +41,7 @@ function rangoDiaBogota(): { inicio: Date; fin: Date } {
     };
 }
 
-// ==========================================
 // 1. pagos_y_multas (Regla A en servidor)
-// ==========================================
 
 const pagoSchema = z.object({
     id_credito: z.string().min(1),
@@ -369,9 +365,7 @@ export async function softDeletePagoYMulta(id: string, motivo: string, actor: un
     );
 }
 
-// ==========================================
 // 2. pagos_inversores (giro de salida)
-// ==========================================
 
 const pagoInversorSchema = z.object({
     id_credito: z.string().min(1),
@@ -611,9 +605,7 @@ export async function softDeletePagoInversor(id: string, motivo: string, actor: 
     );
 }
 
-// ==========================================
 // 3. remisiones_dinero (M3 — máquina de estados)
-// ==========================================
 
 export type RemisionResult = ActionResult & { monto?: number };
 

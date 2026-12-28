@@ -42,44 +42,13 @@ const clientSchema = z.object({
 
 type ClientFormSchema = z.infer<typeof clientSchema>;
 
-interface BotNotificationPayload {
-    phone: string;
-    name: string;
-    moto: string;
-}
-
-/**
- * Dispara el orquestador del bot sin bloquear la confirmación al usuario.
- * Mantiene exactamente URL, cabeceras y cuerpo del contrato existente.
- */
-function notificarBotEnSegundoPlano({ phone, name, moto }: BotNotificationPayload) {
-    try {
-        const cloudRunUrl = process.env.NEXT_PUBLIC_API_URL || "";
-        void fetch(`${cloudRunUrl}/api/admin/campaign/start`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Admin-API-Key": process.env.NEXT_PUBLIC_BOT_API_KEY || "",
-            },
-            body: JSON.stringify({
-                phone,
-                name,
-                moto,
-                template_name: "contactos_impulsa",
-            }),
-        }).catch((botError) => {
-            console.error("Error disparando el webhook del bot:", botError);
-        });
-    } catch (botError) {
-        console.error("Error disparando el webhook del bot:", botError);
-    }
-}
-
 /**
  * LeadForm Component
  *
  * Modal de captura de leads. Guarda en Firestore mediante submitLead y confirma
- * al usuario en cuanto el lead queda persistido; el aviso al bot corre en segundo plano.
+ * al usuario en cuanto el lead queda persistido. El aviso al bot corre en el
+ * servidor (submitLead + after()) — WEB-SEC-BOT-KEY-EXPOSURE-001: el cliente
+ * nunca ve la clave del bot.
  */
 export default function LeadForm() {
     const { isOpen, closeModal, selectedMoto } = useLeadModal();
@@ -197,13 +166,9 @@ export default function LeadForm() {
                 throw new Error(result.message || "Error al procesar el registro");
             }
 
-            // El lead ya está persistido: confirmar primero y avisar al bot sin bloquear.
+            // El lead ya está persistido: confirmar de inmediato. El aviso al
+            // bot se ejecuta server-side dentro de submitLead (after()).
             setSubmitSuccess(true);
-            notificarBotEnSegundoPlano({
-                phone: cleanPhone,
-                name: data.nombre.trim(),
-                moto,
-            });
         } catch (error: unknown) {
             console.error("Error submitting lead:", error);
             setSubmitError(

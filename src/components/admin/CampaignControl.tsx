@@ -1,20 +1,30 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { orchestrateCampaign } from '@/app/actions/bot-bridge';
+import { telefonoDeProspecto } from '@/lib/bot/prospecto';
 
 // --- Tipos y Contratos ---
 
 /**
  * CampaignStartRequest - Contrato del body POST hacia el orquestador.
- * Contrato v2.0.0 — coincide con CampaignRequest en app/routers/admin.py
+ * Contrato v3.0.0 (BOT-CAMPAIGN-TARGETS-001) — coincide con CampaignRequest
+ * en app/routers/admin.py: targets explícitos, SIN limit.
  */
 interface CampaignStartRequest {
-    limit: number;
+    targets: Array<{ celular: string }>;
     template_a: string;
     template_b: string;
     language: string;
-    /** phone_id — WhatsApp Business Account Phone ID para la línea de salida. Contrato v2.1.0 */
+    /** phone_id — WhatsApp Business Account Phone ID para la línea de salida. */
     phone_id: string;
+}
+
+interface CampaignProspect {
+    id: string;
+    celular?: string | number | null;
+    status?: string;
 }
 
 /**
@@ -46,11 +56,9 @@ const PHONE_OPTIONS: PhoneOption[] = [
     { label: 'Línea Principal (1021779847693778)', phone_id: '1021779847693778' },
 ];
 
-// Endpoint del orquestador de campañas — Cloud Run Beta
-const CAMPAIGN_API_URL = process.env.NEXT_PUBLIC_API_URL + '/api/admin/campaign/start';
-
-// Llave de administrador — guardada por contrato
-const ADMIN_API_KEY = process.env.NEXT_PUBLIC_BOT_API_KEY;
+// Si la Server Action no responde en 45 s, el watchdog libera el panel y registra el fallo.
+const CAMPAIGN_RESPONSE_TIMEOUT_MS = 45_000;
+const CAMPAIGN_TIMEOUT_ERROR = new Error('CAMPAIGN_RESPONSE_TIMEOUT');
 
 // --- Estilos (Bypass Nuclear — sin Tailwind arbitrario) ---
 
@@ -192,18 +200,28 @@ const styles: Record<string, React.CSSProperties> = {
  * eliminando la necesidad de llamadas curl manuales al orquestador. Actúa como
  * envoltorio UI sobre el endpoint POST /api/admin/campaign/start del backend.
  *
- * Contrato: El body POST envía {limit, template_a, template_b, language} — transparente
- * sin hardcoding de idioma o plantilla (patrón establecido en a2767d7e / b2ef5988).
+ * Contrato: El body POST envía {targets, template_a, template_b, language, phone_id}
+ * — targets explícitos de prospectos PENDING, SIN limit (contrato v3.0.0).
  */
-export default function CampaignControl() {
+export default function CampaignControl({
+    prospects = [],
+}: {
+    prospects?: CampaignProspect[];
+}) {
     // Línea de salida (WhatsApp Phone Number ID) — default: Línea Principal
     const [selectedPhone, setSelectedPhone] = useState('1021779847693778');
 
     // Dropdown selection (índice dentro de TEMPLATE_OPTIONS)
     const [selectedTemplateIdx, setSelectedTemplateIdx] = useState<number>(0);
 
-    // Límite de envío
-    const [limit, setLimit] = useState<number>(10);
+    // Targets explícitos: todos los prospectos PENDING cargados en el panel.
+    const pendingTargets = useMemo(
+        () =>
+            prospects
+                .filter((p) => p.status === 'PENDING')
+                .map((p) => ({ celular: String(telefonoDeProspecto(p)) })),
+        [prospects]
+    );
 
     // Estado del log de feedback
     const [logLines, setLogLines] = useState<{ text: string; type: 'connecting' | 'success' | 'error' | 'idle' }[]>([]);
@@ -211,7 +229,16 @@ export default function CampaignControl() {
     // Flag de petición en vuelo — previene doble disparo
     const [isSending, setIsSending] = useState(false);
 
+    const watchdogRef = useRef<AbortController | null>(null);
+
     const selectedTemplate = TEMPLATE_OPTIONS[selectedTemplateIdx];
+
+    // Al desmontar, cancela el watchdog para no actualizar estado ni lanzar un toast tardío.
+    useEffect(() => {
+        return () => {
+            watchdogRef.current?.abort();
+        };
+    }, []);
 
     /**
      * Añade una línea al área de log con su tipo de estilo.
@@ -234,9 +261,15 @@ export default function CampaignControl() {
     const handleLaunch = async () => {
         if (isSending) return;
 
-        // Validación de límite
-        if (!limit || limit < 1 || limit > 500) {
-            setLogLines([{ text: '⚠️ Error: El límite debe estar entre 1 y 500.', type: 'error' }]);
+        // Validación de targets explícitos (contrato v3: 1..500)
+        if (pendingTargets.length === 0) {
+            setLogLines([{ text: '⚠️ Error: No hay prospectos PENDING para enviar.', type: 'error' }]);
+            toast.error('No hay prospectos PENDING para enviar.');
+            return;
+        }
+        if (pendingTargets.length > 500) {
+            setLogLines([{ text: '⚠️ Error: La campaña supera el máximo de 500 prospectos PENDING.', type: 'error' }]);
+            toast.error('Máximo 500 destinatarios por campaña.');
             return;
         }
 
@@ -244,16 +277,21 @@ export default function CampaignControl() {
         setLogLines([{ text: '🔌 Conectando con el Bot...', type: 'connecting' }]);
 
         const requestBody: CampaignStartRequest = {
-            limit,
+            targets: pendingTargets,
             template_a: selectedTemplate.template_name,
             template_b: selectedTemplate.template_name,
             language: selectedTemplate.language,
             phone_id: selectedPhone,
         };
 
+        const controller = new AbortController();
+        watchdogRef.current = controller;
+        let watchdogFired = false;
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
         try {
             appendLog(
-                `📤 POST → ${CAMPAIGN_API_URL}`,
+                '📤 POST → /api/admin/campaign/start (puente server-side)',
                 'connecting'
             );
             appendLog(
@@ -261,37 +299,90 @@ export default function CampaignControl() {
                 'connecting'
             );
 
-            const response = await fetch(CAMPAIGN_API_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Admin-API-Key': ADMIN_API_KEY as string,
-                },
-                body: JSON.stringify(requestBody),
+            // WEB-SEC-BOT-KEY-EXPOSURE-001: Server Action con guard admin;
+            // la clave del bot permanece en el servidor.
+            const campaignPromise = orchestrateCampaign(requestBody);
+
+            // Si el watchdog gana y la acción rechaza después, el rechazo queda trazado en consola.
+            campaignPromise.catch((err: unknown) => {
+                if (watchdogFired || controller.signal.aborted) {
+                    console.error('[CampaignControl] watchdog: promesa perdedora rechazada', err);
+                }
             });
 
+            const timeoutPromise = new Promise<never>((_, reject) => {
+                timeoutId = setTimeout(() => {
+                    watchdogFired = true;
+                    reject(CAMPAIGN_TIMEOUT_ERROR);
+                }, CAMPAIGN_RESPONSE_TIMEOUT_MS);
+                controller.signal.addEventListener(
+                    'abort',
+                    () => {
+                        if (timeoutId !== undefined) clearTimeout(timeoutId);
+                    },
+                    { once: true }
+                );
+            });
+
+            const result = await Promise.race([
+                campaignPromise,
+                timeoutPromise,
+            ]);
+
+            if (controller.signal.aborted) return;
+
             // Blindaje de Observabilidad HTTP (Zero-Silent-Failures)
-            // Si el servidor devuelve un status !== 2xx, extraemos el body crudo del error.
-            if (!response.ok) {
-                const errorBody = await response.text();
+            // Si el servidor devuelve un status !== 2xx, mostramos el body crudo.
+            if (!result.success) {
                 appendLog(
-                    `❌ HTTP ${response.status} ${response.statusText}`,
+                    `❌ HTTP ${result.status ?? 'sin estado'}`,
                     'error'
                 );
-                appendLog(`📋 Cuerpo del error: ${errorBody}`, 'error');
+                appendLog(
+                    `📋 Cuerpo del error: ${result.errorBody ?? result.message ?? 'sin detalle'}`,
+                    'error'
+                );
+                toast.error(
+                    result.status
+                        ? `Error HTTP ${result.status}. Revisa el log.`
+                        : (result.message ?? 'No se pudo disparar la campaña.')
+                );
                 return;
             }
 
-            const data = await response.json();
             appendLog('✅ Respuesta del servidor:', 'success');
-            appendLog(JSON.stringify(data, null, 2), 'success');
+            appendLog(JSON.stringify(result.data, null, 2), 'success');
+            toast.success('Campaña masiva disparada.');
 
         } catch (err: unknown) {
-            // Captura errores de red (sin conexión, CORS, timeout)
+            if (controller.signal.aborted) return;
+
+            if (err === CAMPAIGN_TIMEOUT_ERROR) {
+                const seconds = CAMPAIGN_RESPONSE_TIMEOUT_MS / 1000;
+                appendLog(
+                    `⏱ Sin respuesta del servidor tras ${seconds} s. Recarga la página (Ctrl+Shift+R) y vuelve a intentar.`,
+                    'error'
+                );
+                toast.error('Sin respuesta del servidor. Recarga la página.');
+                console.error(
+                    '[CampaignControl] watchdog: sin respuesta de orchestrateCampaign tras',
+                    `${seconds} s`
+                );
+                return;
+            }
+
+            // Captura errores de red (sin conexión, timeout)
             const message = err instanceof Error ? err.message : String(err);
             appendLog(`❌ Error de red: ${message}`, 'error');
+            toast.error(message ? `Error de red: ${message}` : 'Error de red.');
         } finally {
-            setIsSending(false);
+            if (timeoutId !== undefined) clearTimeout(timeoutId);
+            if (watchdogRef.current === controller) {
+                watchdogRef.current = null;
+            }
+            if (!controller.signal.aborted) {
+                setIsSending(false);
+            }
         }
     };
 
@@ -308,7 +399,7 @@ export default function CampaignControl() {
             <div style={styles.header}>
                 <h2 style={styles.headerTitle}>🚀 Panel de Envío Masivo</h2>
                 <p style={styles.headerSubtitle}>
-                    Dispara una campaña de WhatsApp a prospectos con estado <strong style={{ color: '#fbbf24' }}>PENDING</strong> y fuente <code style={{ color: '#34d399' }}>BULK_IMPORT_V1.2</code>.
+                    Dispara una campaña de WhatsApp a los prospectos seleccionados con estado <strong style={{ color: '#fbbf24' }}>PENDING</strong>.
                 </p>
             </div>
 
@@ -354,23 +445,6 @@ export default function CampaignControl() {
                     </select>
                 </div>
 
-                {/* Input: Límite de Envío */}
-                <div style={styles.formGroup}>
-                    <label htmlFor="campaign-limit-input" style={styles.label}>
-                        Límite de Envío
-                    </label>
-                    <input
-                        id="campaign-limit-input"
-                        type="number"
-                        min={1}
-                        max={500}
-                        style={styles.numberInput}
-                        value={limit}
-                        onChange={(e) => setLimit(Number(e.target.value))}
-                        disabled={isSending}
-                        placeholder="Ej: 10"
-                    />
-                </div>
             </div>
 
             {/* Metadata preview */}
@@ -382,7 +456,7 @@ export default function CampaignControl() {
                     📋 Plantilla: <strong style={{ color: '#e5e7eb' }}>{selectedTemplate.template_name}</strong>
                 </span>
                 <span style={styles.metadataBadge}>
-                    🎯 Límite: <strong style={{ color: '#e5e7eb' }}>{limit}</strong> prospectos
+                    🎯 Destinatarios PENDING: <strong style={{ color: '#e5e7eb' }}>{pendingTargets.length}</strong>
                 </span>
             </div>
 

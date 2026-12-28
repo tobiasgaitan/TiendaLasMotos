@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.37
+**Versión Canónica Vigente:** v8.9.47
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -464,7 +464,8 @@
 - [x] Bump v8.9.36 anclado a la línea 2 del SSOT y addendum aditivo §34.54 (cierre + 2 OBS).
 - [x] Pin atómico: canonical_version, ssot.bytes, ssot.sha256, last_addendum y milestones corregidos.
 - [x] STATE y ROADMAP sincronizados en el mismo commit de 4 archivos.
-- [ ] OBS-PSD-PIN-LEDGERS-STALE-001: seguimiento dedicado de contadores de ledgers/colecciones (fuera de alcance; no se tocan collections).
+- [x] OBS-PSD-PIN-LEDGERS-STALE-001: seguimiento dedicado de contadores de ledgers/colecciones (fuera de alcance; no se tocan collections). CERRADA (2026-12-26; §34.57).
+- [x] OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001: teléfono vacío en configuracion/general_info; hot reload Firestore Console por el Director; runtime producción PASS (TopBar muestra 573214338358, anchor wa.me/573214338358). CERRADA (2026-12-26; §34.58).
 
 ## WEB-DESIGN-DIRECTION-003 — Home mobile-first "Concesionario costero" (2026-12-26)
 
@@ -481,3 +482,85 @@
 - [x] **UAT runtime producción:** 5/5 PASS (2026-12-26) — §34.56, PSD v8.9.37.
 - [x] **PSD:** v8.9.36, pin atómico actualizado (276792 bytes, SHA-256 30cec965...).
 - [x] **Promoción beta → main:** PROMOCIONADO 2026-12-26 — PR #115 merge df0acc6 (--merge --admin), deploy prod run 51880835780 success.
+
+## OBS-PSD-PIN-LEDGERS-STALE-001 — Reconciliación documental de contadores append-only del pin SSOT (CERRADA 2026-12-26; §34.57)
+- [x] `historial_auditoria_inventario`: 21289 → 21337 (altas_gobernadas 48, exclusiones 0); `historial_auditoria`: 21 → 28 (altas_gobernadas 7, exclusiones 0); 15 colecciones restantes intactas.
+- [x] Origen documentado en §34.57: operaciones legítimas append-only 2026-12-21→2026-12-26; sin purga, corrupción ni defecto de código.
+- [x] Pin atómico v8.9.37: `canonical_version` intacta, `last_addendum` §34.57, `ssot.bytes`/`sha256` físicos, `live_verified_at` real y milestone indexado.
+- [x] Validación: `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos.
+- [x] Invariantes: NAMING LOCK y ledger append-only intactos; sin bump; cero cambios de código, reglas, índices o dependencias.
+
+## OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 — Cierre de teléfono en TopBar por hot reload de datos (CERRADA 2026-12-26; §34.58)
+- [x] Campo `phone` de `configuracion/general_info` en Firestore editado por el Director (Tobias) a `"573214338358"` vía Firebase Console.
+- [x] Hot reload inmediato: TopBar producción renderiza «Escríbenos a WhatsApp: 573214338358» (fallback «Contacto no disponible» desaparecido).
+- [x] Anchor verificado en DevTools: `href="https://wa.me/573214338358"` con `target="_blank" rel="noopener noreferrer"`.
+- [x] Span interno `<span class="text-blue-100">573214338358</span>` visible; CTA «Hablemos por WhatsApp» operativo.
+- [x] Consola limpia en filtro `grpc|firestore|hydrate`: «No hay problema».
+- [x] Causa raíz: defecto de datos, no de código. TopBar limpia no-dígitos y formatea; cero deploy, cero PR, cero cambios en `src/**`.
+- [x] Evidencia: capturas de Firebase Console (phone: "573214338358") y DevTools producción incógnito (2026-12-26).
+- [x] Validación: `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos.
+- [x] Invariantes: NAMING LOCK y ledger append-only intactos; sin bump (v8.9.37); cero cambios de código, reglas, índices o dependencias.
+
+## WEB-SEC-BOT-KEY-EXPOSURE-001 — Puente server-side del bot y retiro de la clave pública (CRITICAL; §34.59; v8.9.38)
+- [x] **Autopsia baseline:** `npm run test:ci` EXIT 0 (smoke/utils PASS, unit 528, render 106); 6 call sites de clave pública en 5 componentes cliente; `LeadForm` único con render test.
+- [x] **Server Actions:** `src/app/actions/bot-bridge.ts` con `orchestrateCampaign` y `resetBotHandoff`, guard fail-closed (`__session` + `verifySessionCookie` + `sys_admin_users/{email}` + `admin`/`superadmin` activo + `requirePermiso`), `BOT_API_KEY` server-only en `X-Admin-API-Key`.
+- [x] **Flujos públicos:** `submitLead` dispara el bot server-side con `after()` para `WEB_COTIZADOR_MODAL` (payload LeadForm) y `WEB_COTIZADOR_PRO` (payload SmartQuotaSlider), fallos aislados.
+- [x] **Flujos admin:** `prospectos/page.tsx` (handleOrchestrate, handleBotToggle), `CampaignControl.tsx` y `ProspectModal.tsx` migrados a Server Actions.
+- [x] **Entorno/workflow:** `.env.local` → `BOT_API_KEY`; `.env.example` con placeholder; `deploy-beta.yml` Build y Deploy con `BOT_API_KEY`; `.env.production` ausente por diseño; `deploy-prod.yml` sin cambios.
+- [x] **Tests:** `LeadForm.render.test.tsx` sin stub público ni fetch cliente; 12 pruebas nuevas en `actions.test.ts` (submitLead/after, payloads, guard, fail-closed, header, errores); test:ci post 540 unit + 106 render EXIT 0.
+- [x] **Gates:** `npx tsc --noEmit` EXIT 0; `npm run lint` EXIT 0 (4 warnings preexistentes); `npm run build` EXIT 0; `git diff --check` EXIT 0; grep `NEXT_PUBLIC_BOT_API_KEY` en `src/` vacío; grep `BOT_API_KEY` en `.next/static/chunks/` vacío y valor real ausente; `X-Admin-API-Key` solo server-side.
+- [x] **Docs/pin:** §34.59 en SSOT v8.9.38; pin atómico (bytes/sha256 físicos); STATE y ROADMAP sincronizados.
+- [ ] **OBS (no bloqueantes):** `OBS-WEB-SEC-BOT-KEY-GITHUB-SECRETS-001`, `OBS-WEB-SEC-BOT-KEY-CLOUD-RUN-001`, `OBS-WEB-SEC-BOT-KEY-ROTATION-001` (rotación bloqueada hasta separar claves beta/prod), `OBS-WEB-SEC-BOT-KEY-RENDER-COVERAGE-001`.
+- [ ] **UAT runtime beta:** 6/6 flujos (orquestar individual, toggle bot, campaña masiva, reactivar bot modal, LeadForm, WhatsApp cotizador) — PENDIENTE de ejecución/certificación de Tobias tras secreto `BOT_API_KEY` repo-level y deploy beta.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `src/lib/offline/**`, admin inventario/users/credits, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; sin purgas/backfills; NAMING LOCK y ledgers append-only intactos.
+
+## WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 — Coerción legacy number→string en bot-bridge (CRITICAL; §34.59.1; v8.9.39)
+- [x] **Autopsia baseline:** `npx vitest run src/test/vitest/actions.test.ts` (12 tests del bloque bot, 129 total) y `npm run test:ci` EXIT 0 (540 unit + 106 render); `grep NEXT_PUBLIC_BOT_API_KEY src/` vacío; `web_doc_sync check` PASS v8.9.38.
+- [x] **Fix:** `telefonoCorto(max)` con `z.preprocess` (number finito → `String`) aplicado solo en `orchestrateIndividualSchema.targets[].celular` y `resetBotHandoffSchema.phone`; `template_a`/`template_b`/`phone_id`/`language` conservan `textoCorto` estricto; tipos `OrchestrateCampaignInput`/`ResetBotHandoffInput` con entrada `string | number` y salida validada string.
+- [x] **Tests (rojo primero):** 3 tests de regresión dentro del describe existente; con el código previo fallaban los 2 de coerción y pasaba el de no ampliación; después 15/15 del bloque, 543 unit + 106 render.
+- [x] **Gates:** `npx tsc --noEmit` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0; `grep -rn 'NEXT_PUBLIC_BOT_API_KEY' src/` vacío.
+- [x] **Docs/pin:** §34.59.1 en SSOT con bump anclado L2 a v8.9.39; pin atómico (292427 bytes, SHA-256 `0df98349…`, `last_addendum` §34.59.1, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [ ] **UAT runtime beta:** toggle de prospecto → toast «Modo Humano Activado»/«Bot Reactivado» sin error; botón WhatsApp → toast «Mensaje orquestado» sin error; Response tab `{"success":true,...}` — PENDIENTE de ejecución/evidencia de Tobias.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `src/lib/offline/**`, admin inventario/creditos/users/financial-parameters, `prospectos/page.tsx`, `LeadForm.tsx`, `SmartQuotaSlider.tsx`, `CampaignControl.tsx`, `ProspectModal.tsx`, `src/app/actions.ts`, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); ledgers append-only intactos.
+
+## WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 — Fallback al docId cuando celular es undefined (CRITICAL; §34.59.2; v8.9.40)
+- [x] **Autopsia baseline:** `npx vitest run src/test/vitest/actions.test.ts` (15 tests del bloque bot, 129 total) y `npm run test:ci` EXIT 0 (543 unit + 106 render); `grep NEXT_PUBLIC_BOT_API_KEY src/` vacío; `web_doc_sync check` PASS v8.9.39; contrato del bulk import confirmado (`docId` = celular normalizado 57 + 10 dígitos).
+- [x] **Fix:** `targets: [{ celular: lead.celular ?? lead.id }]` y `phone: lead.celular ?? lead.id` en `prospectos/page.tsx`; `phone: prospect.celular ?? prospect.id` en `ProspectModal.tsx`; `bot-bridge.ts` intacto (el schema sigue rechazando `undefined`).
+- [x] **Tests (rojo primero):** 3 tests de regresión en el describe existente (contrato de fuente ×2 + simulación de fallback con docId normalizado y rechazo de `undefined` directo); con el código previo fallaban los 2 de contrato de fuente; después 132 PASS (18 del bloque), 546 unit + 106 render.
+- [x] **Gates:** `npx tsc --noEmit` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0; `grep -rn 'NEXT_PUBLIC_BOT_API_KEY' src/` vacío.
+- [x] **Docs/pin:** §34.59.2 en SSOT con bump anclado L2 a v8.9.40; pin atómico (296237 bytes, SHA-256 `55ed53e1…`, `last_addendum` §34.59.2, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [ ] **UAT runtime beta:** toggle de prospecto → toast «Modo Humano Activado»/«Bot Reactivado» sin error; botón WhatsApp → toast «Mensaje orquestado» sin error; Carga útil con `celular`/`phone` string numérico (no `undefined`) y Response `{"success":true,...}` — PENDIENTE de ejecución/evidencia de Tobias.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `src/lib/offline/**`, admin inventario/creditos/users/financial-parameters, `LeadForm.tsx`, `SmartQuotaSlider.tsx`, `CampaignControl.tsx`, `src/app/actions.ts`, `src/app/actions/bot-bridge.ts`, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); ledgers append-only intactos.
+
+## WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003 — Rotación de BOT_API_KEY con la clave real del bot beta (CRITICAL; §34.59.3; v8.9.41)
+- [x] **Autopsia:** secreto `BOT_API_KEY` v1 = placeholder de 26 chars; `bot-tiendalasmotos-beta` valida contra `ADMIN_API_KEY` de 64 hex; Response 401 `{"detail":"Invalid API key"}`; payloads cliente y `bot-bridge.ts` correctos.
+- [x] **Rotación v2:** versión 2 creada 2026-12-26T19:16:11Z por pipe `gcloud→python3→gcloud` desde `ADMIN_API_KEY` del bot, sin exponer el valor; v1 histórica intacta; `ssrtiendalasmotosbeta` por `secretKeyRef latest`.
+- [x] **Verificación:** v2 ENABLED; `wc -c` = 64 (≠ 26); `cmp -s` exit 0 (igualdad con el bot, sin imprimir valor).
+- [x] **UAT runtime beta 6/6 PASS** (Tobias, 2:30–2:37 p.m. COT, 5 capturas): CampaignControl `{limit:1,...}`, ProspectModal «Modo Humano Activado»/«Bot Reactivado», LeadForm «¡MENSAJE ENVIADO!», SmartQuotaSlider «Cotización registrada», + toggle y WhatsApp individual del turno 1:12 p.m.
+- [x] **Docs/pin:** §34.59.3 en SSOT con bump anclado L2 a v8.9.41; pin atómico (299655 bytes, SHA-256 `8236c81c…`, `last_addendum` §34.59.3, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [x] **OBS reafirmada:** `OBS-WEB-SEC-BOT-KEY-ROTATION-001` ABIERTA (no se rotó físicamente la clave del bot; bloqueada por §34.42 Fase 5 hasta separar claves beta/prod; ticket propio).
+- [x] **Invariantes:** cero cambios en `src/**`, `functions/**`, `bot-tiendalasmotos/**`, reglas/índices/storage/firebase.json, `package*.json`, workflows, God Nodes, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); valor de la clave ausente de diff/commit/chat; ledgers append-only intactos.
+
+## WEB-A11Y-90 — Viewport sin restricción de zoom y contraste AA del copyright (HIGH; §34.60; v8.9.42)
+- [x] **Fix viewport:** eliminadas `maximumScale` y `userScalable` de `src/app/layout.tsx` (WCAG 2.1 SC 1.4.4); `width`, `initialScale` y `themeColor` intactos.
+- [x] **Fix contraste:** copyright de `SmartFooter` de `text-blue-400` a `text-blue-100` sobre `bg-brand-blue` (#003893), ratio aproximado 8.6:1 (WCAG AA/AAA).
+- [x] **Gates:** `npx eslint src/app/layout.tsx src/components/SmartFooter.tsx` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0.
+- [x] **Docs/pin:** §34.60 en SSOT; pin atómico (301846 bytes, SHA-256 `4712974f…`, `last_addendum` §34.60, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `src/context/**`, Providers, reglas/índices/storage/firebase.json, `package*.json`, God Nodes.
+
+## WEB-ANTI-SLOP-001 — Anti-slop OpenCode, política Thermos y consolidación PSD (HIGH; §34.61; v8.9.43)
+- [x] **/antislop:** skills `antislop`, `antislop-code` y `antislop-human` vendorizadas verbatim desde el tag `v4.1.9` (commit `bf84720b…`) en `.opencode/skills/`; pointer en `AGENTS.md` y whitelist Chesterton (God Node intacto).
+- [x] **Thermos:** sin configuración nativa (plugin de revisión de Cursor); política ejecutable en `.planning/tooling/thermos-policy.json` (exención PSD ≥2000, cascada de hotfix a 24h, gate de 1000 líneas con bypass por UAT) y gate propio `scripts/slop_policy_gate.ts` (`check`, `scan-hotfix`, `gate`); documentación en `.planning/tooling/THERMOS_POLICY.md`.
+- [x] **src/:** 78 separadores decorativos eliminados en 9 archivos (solo comentarios; cero cambios ejecutables). Sitemap intacto por C2 → `OBS-ANTI-SLOP-SITEMAP-TODO-001` registrada.
+- [x] **PSD:** header L4–L5 conciso con histórico íntegro en §34.61.A; índice OBS consolidado en §34.61.B; §1–§34.60 byte-idénticos.
+- [x] **Gates:** `test:ci` EXIT 0 (551 unit + 106 render); `tsc --noEmit` EXIT 0; `lint` EXIT 0 (4 warnings preexistentes); `build` EXIT 0; `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` + `slop-policy.test.ts` PASS; `slop_policy_gate check` PASS; `scan-hotfix` 9 avisos no bloqueantes; `gate` PASS.
+- [x] **Docs/pin:** §34.61 en SSOT; pin atómico (v8.9.43, `last_addendum` §34.61, milestone nuevo); STATE y ROADMAP sincronizados en el mismo commit.
+- [x] **Invariantes:** sin cambios en `bot-tiendalasmotos/**`, `functions/src/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto.
+
+## WEB-REFACTOR-BOT-BRIDGE-001 — Consolidación del puente del bot (HIGH; §34.62; v8.9.44)
+- [x] **Transporte:** `src/lib/bot/server.ts` server-only (única lectura de `BOT_API_KEY`, `X-Admin-API-Key`, `postBotJson`/`postBotPublico`); `src/lib/bot/prospecto.ts` puro.
+- [x] **Guard:** Faraday Cage conservado en `bot-bridge.ts` (`verifySessionCookie`, docId `sys_admin_users/{email}`, `active === true`, rol, `requirePermiso`); wrapper `ejecutarAccionAdmin` (guard→validación→red) y schema telefónico único.
+- [x] **Callers:** `prospectos/page.tsx` y `ProspectModal.tsx` con `telefonoDeProspecto`; `CampaignControl.tsx` sin cambios.
+- [x] **Tests:** 554 unit + 106 render (+3 nuevos, sin regresión).
+- [x] **Gates:** `test:ci` EXIT 0; `tsc --noEmit` EXIT 0; `lint` EXIT 0; `build` EXIT 0; `web_doc_sync check --live` PASS; pin test PASS; `slop_policy_gate check` PASS.
+- [x] **UAT runtime beta 6/6 PASS (§34.62.1, 2026-12-28):** individual, toggle bot, campaña masiva (targets explícitos + entrega real), ProspectModal y cotizador; flujo 5 LeadForm NO APLICA (`OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001`).

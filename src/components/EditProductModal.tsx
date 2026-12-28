@@ -8,6 +8,7 @@ import ImageUploader from './ImageUploader';
 import ModalWrapper from './admin/ModalWrapper';
 import { Loader2 } from 'lucide-react';
 import { CATEGORIES_OFFICIAL } from '@/lib/constants';
+import { calcularPrecioConBono } from '@/lib/precio-bono';
 
 // CONSTANTS (Imported)
 
@@ -156,6 +157,12 @@ export default function EditProductModal({ product, isOpen, onClose }: Props) {
             // LIMPIEZA AGRESIVA: Precio
             const precioLimpio = Number(formData.price.toString().replace(/[^0-9]/g, ''));
 
+            const precioContado = calcularPrecioConBono(
+                precioLimpio,
+                Number(formData.bonusAmount),
+                formData.bonusEndDate
+            );
+
             // ✅ V23.1 UPPERCASE ENFORCEMENT
             const marcaUppercase = formData.brand.toUpperCase().trim();
             const modeloUppercase = formData.model.toUpperCase().trim();
@@ -170,7 +177,7 @@ export default function EditProductModal({ product, isOpen, onClose }: Props) {
                 seoDescription: formData.seoDescription,
                 isVisible: formData.isVisible,
                 price: precioLimpio, // precio en DB
-                precio: precioLimpio, // LEGACY
+                precio: precioContado, // contado-con-bono (decisión dueño 27-dic-2026): price - bonusAmount si bono vigente
                 stock: Number(formData.stock),
                 bonusAmount: Number(formData.bonusAmount),
                 bonusEndDate: formData.bonusEndDate,

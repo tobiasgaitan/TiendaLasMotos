@@ -64,9 +64,7 @@ export function construirCsv(filas: CeldaCsv[][], opciones: OpcionesCsv = {}): s
     return `${bom}${cuerpo}\r\n`;
 }
 
-// ==========================================
 // Formato es-CO
-// ==========================================
 
 const FORMATO_MONEDA_CO = new Intl.NumberFormat('es-CO', {
     minimumFractionDigits: 2,
@@ -97,9 +95,7 @@ export function formatearDiaCO(dia: string): string {
     return `${day}/${month}/${year}`;
 }
 
-// ==========================================
 // PII
-// ==========================================
 
 /**
  * Enmascara conservando solo los últimos 4 caracteres.
@@ -127,9 +123,7 @@ export function enmascararCliente(cliente?: ClientePiiInforme): string {
     return '';
 }
 
-// ==========================================
 // CSV agregado (dimensiones × medidas)
-// ==========================================
 
 export interface GrupoCsv {
     valores: Record<string, string>;
@@ -173,9 +167,7 @@ export function construirCsvAgregado(
     return construirCsv(filas);
 }
 
-// ==========================================
 // CSV detalle (con PII enmascarada)
-// ==========================================
 
 export const ENCABEZADO_DETALLE: readonly string[] = [
     'periodo',
@@ -222,9 +214,7 @@ export function construirCsvDetalle(
     return construirCsv(filas);
 }
 
-// ==========================================
 // CSV detalle agrupado del dashboard (subtotales + total)
-// ==========================================
 
 export const ENCABEZADO_DETALLE_DASHBOARD: readonly string[] = [
     'tipo_fila',

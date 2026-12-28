@@ -12,9 +12,7 @@ import { Timestamp } from "firebase/firestore";
  *   con `{ id: d.id, ...d.data() }` (patrón `src/app/admin/config/page.tsx:45`).
  */
 
-// ==========================================
 // 1. Base auditable (9 campos exactos)
-// ==========================================
 
 export interface BaseAuditable {
     // registrado_por = OVERRIDE QWEN #2 (uid verificado por verifyIdToken)
@@ -29,9 +27,7 @@ export interface BaseAuditable {
     baja_por?: string;
 }
 
-// ==========================================
 // 2. clientes_credito (NAMING LOCK físico)
-// ==========================================
 
 // NAMING LOCK — colección clientes_credito (OVERRIDE QWEN #1)
 export interface ClienteCredito extends Omit<BaseAuditable, 'created_at'> {
@@ -51,9 +47,7 @@ export interface ClienteCredito extends Omit<BaseAuditable, 'created_at'> {
     ciudad?: string;
 }
 
-// ==========================================
 // 3. creditos (mapas vehiculo/condiciones/asignaciones)
-// ==========================================
 
 export type ModalidadCredito = 'renting' | 'credito' | 'contado';
 
@@ -101,9 +95,7 @@ export interface Credito extends BaseAuditable {
 export type CreditoConId = Credito & { id: string };
 export type ClienteCreditoConId = ClienteCredito & { id: string };
 
-// ==========================================
 // 4. pagos_y_multas
-// ==========================================
 
 // nota_credito = ajuste de saldo negativo (Sección 4 del Documento), sellado por QWEN (H1)
 export type TipoTransaccion = 'pago_cuota' | 'multa' | 'nota_credito';
@@ -123,9 +115,7 @@ export interface PagoYMulta extends BaseAuditable {
 
 export type PagoYMultaConId = PagoYMulta & { id: string };
 
-// ==========================================
 // 5. pagos_inversores (giro de salida)
-// ==========================================
 
 export interface PagoInversor extends BaseAuditable {
     id_credito: string; // FK a creditos.id
@@ -139,9 +129,7 @@ export interface PagoInversor extends BaseAuditable {
 
 export type PagoInversorConId = PagoInversor & { id: string };
 
-// ==========================================
 // 6. remisiones_dinero (cierre de caja)
-// ==========================================
 
 export type EstadoRemision = 'pendiente' | 'recibido' | 'anulado';
 
@@ -155,9 +143,7 @@ export interface RemisionDinero extends BaseAuditable {
 
 export type RemisionDineroConId = RemisionDinero & { id: string };
 
-// ==========================================
 // 7. historial_auditoria (ledger append-only)
-// ==========================================
 
 export type OperacionAuditoria = 'CREATE' | 'UPDATE' | 'SOFT_DELETE';
 

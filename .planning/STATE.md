@@ -1,8 +1,9 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.37
-**Fecha:** 2026-12-24
+**Versión Actual:** v8.9.47
+**Fecha:** 2026-12-28
 **Rama Activa:** beta
-**Última actividad:** 2026-12-24 — PSD-OBS-PIN-STALE-POST-34.53-001 CERRADO DOCUMENTAL: SSOT v8.9.36 §34.54, pin atómico (bytes/sha256/last_addendum/milestones), STATE y ROADMAP sincronizados; OBS-PSD-PIN-LEDGERS-STALE-001 y OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001 registradas.
+**Última actividad:** 2026-12-27 — WEB-CAMPAIGN-CONTROL-NO-DISPARA-001: watchdog de 45 s y toasts en `CampaignControl.tsx` (C1-C4); gates locales PASS (`tsc`, `lint`, `test:ci` 560 unit + 111 render, `build`); UAT runtime beta pendiente de Tobias.
+**Última actividad anterior:** 2026-12-26 — WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage conservado y wrapper guard→validación→red con schema telefónico unificado; 554 unit + 106 render; UAT runtime beta pendiente de recertificación.
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
 
@@ -15,6 +16,13 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 
 ## Decisiones Clave Recientes
 
+1. WEB-REFACTOR-BOT-BRIDGE-001 (2026-12-28): CERRADO END-TO-END (UAT runtime beta 6/6 §34.62.1, PSD v8.9.47). Consolidado el puente del bot (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage intacto en `bot-bridge.ts` con wrapper guard→validación→red y schema telefónico unificado; watchdog/toasts de `CampaignControl` y contrato v3 de targets explícitos (§34.62.1).
+1. WEB-ANTI-SLOP-001 (2026-12-26): herramientas de prevención de slop integradas (§34.61, v8.9.43). antislop v4.1.9 vendorizado desde tag fijado en `.opencode/skills` (core, code, human) con pointer en `AGENTS.md` y whitelist Chesterton; Thermos no tiene configuración nativa, así que la política vive en `.planning/tooling/thermos-policy.json` y se ejecuta con `scripts/slop_policy_gate.ts` (exención PSD, aviso de hotfix en cascada, gate de 1000 líneas con bypass por UAT); limpieza mínima de 78 separadores en `src/` sin cambios ejecutables; header PSD consolidado con histórico en §34.61.A.
+1. WEB-A11Y-90 (2026-12-26): deuda a11y saldada (§34.60, v8.9.42). `viewport` de `layout.tsx` sin `maximumScale`/`userScalable` (permite zoom, WCAG 2.1 SC 1.4.4); copyright de `SmartFooter` con `text-blue-100` sobre `bg-brand-blue` #003893 (contraste ≈ 8.6:1, WCAG AA/AAA). Sin cambios en estructura, imports ni Providers.
+1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003 (2026-12-26): secreto `BOT_API_KEY` v1 era un placeholder de 26 chars; rotado a v2 con la `ADMIN_API_KEY` real (64 hex) del servicio `bot-tiendalasmotos-beta` vía pipe `gcloud→python3→gcloud` sin exponer el valor (§34.59.3, v8.9.41). UAT runtime beta 6/6 PASS (Tobias). `OBS-WEB-SEC-BOT-KEY-ROTATION-001` sigue ABIERTA: no se rotó físicamente la clave del bot; requiere ticket propio con claves beta/prod separadas.
+1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 (2026-12-26): `celular`/`phone` ausentes en documentos legacy se resuelven en el borde cliente con el docId de `prospectos` (celular normalizado 57 + 10 dígitos del bulk import): `lead.celular ?? lead.id` y `prospect.celular ?? prospect.id` (§34.59.2, v8.9.40). `bot-bridge.ts` intacto: el schema sigue rechazando `undefined`. UAT runtime beta pendiente de Tobias.
+1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 (2026-12-26): regresión Zod cerrada (§34.59.1, v8.9.39). `telefonoCorto` coerce `number` finito → `string` solo en campos telefónicos (`targets[].celular`, `phone`); el resto conserva `textoCorto` estricto. Sin tocar clientes, guard ni NAMING LOCK. UAT runtime beta pendiente de Tobias.
+1. WEB-SEC-BOT-KEY-EXPOSURE-001 (2026-12-26): eliminada la exposición de la clave del bot en el bundle cliente (§34.59, v8.9.38). Server Actions `orchestrateCampaign`/`resetBotHandoff` con guard fail-closed admin/superadmin; flujos públicos vía `submitLead` + `after()`; `NEXT_PUBLIC_BOT_API_KEY` → `BOT_API_KEY` solo servidor; OBS abiertas: GITHUB-SECRETS, CLOUD-RUN, ROTATION, RENDER-COVERAGE.
 1. WEB-CLOSE-UAT-PRODUCCION-001 (2026-12-26): UAT runtime producción 5/5 PASS (Tobias) — §34.56, PSD v8.9.37, pin atómico; cierre definitivo de WEB-REDESIGN-MOBILE-CONVERSION-001, WEB-DESIGN-DIRECTION-003, WEB-DOC-SYNC-PSD-REMEDIO-001 y WEB-PROMOTE-V8.9.36-BETA-TO-MAIN-001. OBS-CONFIG-GENERAL-INFO-PHONE-EMPTY-001 abierta (no bloqueante).
 1. WEB-DESIGN-DIRECTION-003 (2026-12-26): Home mobile-first con dirección "Concesionario costero — tu moto a crédito". Paleta bandera de Colombia (amarillo acción, azul estructura, rojo <10% escasez). Tipografía Oswald (display) + Barlow (body). Banda diagonal tricolor como elemento firma. Hero con foto real del catálogo (imagen_url). Subcopy "7 de cada 10 motos se entregan a crédito". Copy conversacional ("Hablemos por WhatsApp", "Simular mi crédito"). Esqueleto de conversión 052 preservado (sticky táctil, fail-closed, éxito desacoplado, Lighthouse 100, NAMING LOCK).
 1. Separación estricta de `/admin/inventory` (motos legacy) y `/admin/inventario-repuestos` (repuestos).
@@ -63,6 +71,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 | 049 | UX-ESCANEADOR-COPY-001 CERRADO end-to-end: copy dinámico `textoPorOrigen` por `origen` (`filtro`, `filtro-referencia`, `creacion`, `edicion`); 4 tests render; 21 render + 28 scanner + 100 actions + inventory; test:ci 384 + 86; build/tsc/lint/diff EXIT 0; sólo copy + test; no schema/logic; §34.34.E.2 levantada sólo copy; PSD §34.36; v8.9.21 sin bump; PR #75 `--merge`, no squash; CI beta/main success | 2026-12-08 | fix `3a6eaf0373bbc4784ad91ecbab598733e689f5c4` + docs `fac81ee`, `03d61ce`; merge `2341422` | `.planning/quick/049-ux-escaner-copy-001/` |
 | WEB-SEC-FIREBASE-FUNCTIONS-V2-MIGRATION-001 | Migración de Cloud Functions triggers a v2 API (scheduledSync, manualSyncBot, updateUsuryRates); cutover gen1→gen2 con delete+deploy; runtime 3/3 v2; smoke 403 | 2026-12-24 | `f9fb865` + `e4a1a49` | `functions/src/` |
 | WEB-SEC-CONFIG-PRECEDENCE-001 | Escritura de configuracion/general_info y configuracion/general/sedes/** endurecida a esAdminActivo(); emulador 14/14 PASS; deploy reglas al proyecto compartido + UAT runtime beta (asesor denegado, admin activo escribe); lint y diff --check EXIT 0; tsc con 34 errores preexistentes de entorno idénticos antes/después; Coherence 0.96 | 2026-12-24 | `396f55f` + `c4f61e3` | `.planning/quick/WEB-SEC-CONFIG-PRECEDENCE-001.md` |
+| WEB-CAMPAIGN-CONTROL-NO-DISPARA-001 | Watchdog 45 s + toasts en CampaignControl; autopsia sin handler roto; gates locales PASS; UAT runtime beta pendiente | 2026-12-27 | `73cdfa5` | `.planning/quick/WEB-CAMPAIGN-CONTROL-NO-DISPARA-001/` |
 
 - **WEB-LEGACY-CONFIG-001 (Migración params mailer):** COMPLETADO. Resolver .value() en runtime dentro de sendErrorEmail, cero functions.config(), deploy beta exitoso (commits 25388fc, dedbabf).
 - **WEB-044-P1 Tier A (CERTIFICADO):** O-38 forward-only certificado en runtime beta (`revisado_por` UID; ledger UID+email; sin backfill). MT-02 cerrado como `NO_GHOST_OBSERVADO`; MT-03 sin trigger; O-37 reconvertido a `OBS-O37-NO-REPRODUCIBLE-PERFIL-NORMAL`. MT-04.C estático OK; runtime no curable en Tier A por `sw.js` byte-idéntico y prohibición de bump/unregister; derivado a Tier B. MT-06 ALL PASSED. Commits `c02e5e3`/`1cf14b6`/`1dc538e`/`5707b9e`; CI #183 success.
@@ -439,5 +448,59 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 ## Cierre PSD-OBS-PIN-STALE-POST-34.53-001 — Pin SSOT v8.9.36 §34.54 (2026-12-24)
 - **Estado:** CERRADO DOCUMENTAL; sin cambios de código; D1/D2 (`wc -c`/`shasum`) y pin PASS; `check --live` ejecutado (drift exclusivo de los 2 ledgers conocidos se registra como evidencia de OBS, no bloquea); web-ledger-pin.test PASS.
 - **Registro:** SSOT §34.54 · ROADMAP PSD-OBS-PIN-STALE-POST-34.53-001 · pin `.planning/web-doc-sync.pin.json` actualizado atómicamente (v8.9.36, 274063 bytes, SHA-256 `cd7a0272638b30f94aceb6fd27e4f45b92e71e0e38cc6e7996a65d09f0495c95`, last_addendum `§34.54`).
-- **OBS:** `OBS-PSD-PIN-LEDGERS-STALE-001` abierta (seguimiento dedicado de contadores de ledgers/colecciones fuera de este cierre; no se tocan collections); `OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001` cerrada por §34.54 y corrección del milestone CHEERIO a §34.53.
+- **OBS:** `OBS-PSD-PIN-LEDGERS-STALE-001` abierta (seguimiento dedicado de contadores de ledgers/colecciones fuera de este cierre; no se tocan collections); `OBS-PSD-PIN-MILESTONE-PHANTOM-34.54-001` cerrada por §34.54 y corrección del milestone CHEERIO a §34.53. CERRADA (2026-12-26; §34.57).
 - **Invariantes:** 4 archivos en un único commit atómico; NAMING LOCK y ledger append-only intactos; cero purgas/backfills; src/**, functions/**, reglas, índices, storage.rules, package*.json y bot-tiendalasmotos/** sin tocar.
+
+## Cierre OBS-PSD-PIN-LEDGERS-STALE-001 — Reconciliación documental del pin SSOT v8.9.37 (§34.57, 2026-12-26)
+- **Estado:** CERRADO DOCUMENTAL; sin cambios de código; contadores live reconciliados con evidencia.
+- **Contadores:** `historial_auditoria_inventario` 21289 → 21337 (altas_gobernadas 48, exclusiones 0); `historial_auditoria` 21 → 28 (altas_gobernadas 7, exclusiones 0); 17/17 colecciones live == pin.
+- **Origen:** operaciones legítimas append-only entre 2026-12-21 y 2026-12-26 (altas de repuestos, aprobaciones/rechazos de conteos, ediciones de `sys_admin_users`, operaciones de créditos); sin purga, corrupción ni defecto de código.
+- **Registro:** SSOT §34.57 · ROADMAP OBS-PSD-PIN-LEDGERS-STALE-001 · pin `.planning/web-doc-sync.pin.json` actualizado atómicamente (v8.9.37, `last_addendum` §34.57, `ssot.bytes`/`sha256` físicos, milestone indexado).
+- **Validación:** `web_doc_sync check --live` EXIT 0 (D1/D2/D3/LIVE PASS); `web-ledger-pin.test.ts` PASS; `git diff --name-only` = 4 archivos.
+- **Invariantes:** NAMING LOCK y ledger append-only intactos; cero purgas/backfills/migraciones; sin bump (v8.9.37); `src/**`, `functions/**`, `bot-tiendalasmotos/**`, reglas, índices y `package*.json` sin tocar.
+
+## Cierre WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 — Coerción legacy number→string en bot-bridge (§34.59.1, 2026-12-26)
+- **Estado:** CERRADO EN CÓDIGO/TESTS/DOCUMENTACIÓN; gates locales PASS; UAT runtime beta (toggle + WhatsApp) pendiente de evidencia de DevTools de Tobias.
+- **Causa raíz:** `prospectos.celular` numérico en documentos legacy BULK_IMPORT; `textoCorto` (`z.string()`) rechazaba `number` en `bot-bridge.ts` antes de llamar al bot.
+- **Fix:** `telefonoCorto(max)` con `z.preprocess` (number finito → `String`) aplicado solo a `targets[].celular` y `phone`; tipos de entrada `string | number`; salida validada string; resto de campos con `textoCorto` estricto.
+- **Tests:** 3 tests de regresión en `actions.test.ts` (rojo primero: 2 fallos; verde después): 543 unit + 106 render.
+- **Gates:** `test:ci`, `tsc --noEmit`, `build` y `diff --check` EXIT 0; `grep NEXT_PUBLIC_BOT_API_KEY src/` vacío; `web_doc_sync check` PASS v8.9.39; `web-ledger-pin.test.ts` PASS.
+- **Registro:** SSOT §34.59.1 · ROADMAP WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-001 · pin atómico (v8.9.39, 292427 bytes, SHA-256 `0df98349…`, `last_addendum` §34.59.1, milestone indexado).
+- **Invariantes:** NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); sin cambios en archivos prohibidos; ledgers append-only intactos; cero purgas/backfills/migraciones.
+
+## Cierre WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 — Fallback al docId cuando celular es undefined (§34.59.2, 2026-12-26)
+- **Estado:** CERRADO EN CÓDIGO/TESTS/DOCUMENTACIÓN; gates locales PASS; UAT runtime beta (toggle + WhatsApp) pendiente de evidencia de DevTools de Tobias.
+- **Causa raíz real:** `prospectos.celular` ausente en documentos legacy (`undefined`); el docId ES el celular normalizado (57 + 10 dígitos) del bulk import; `textoCorto` rechaza `undefined` (la coerción number→string de §34.59.1 no aplica).
+- **Fix:** `lead.celular ?? lead.id` en `handleOrchestrate`/`handleBotToggle` (`prospectos/page.tsx`) y `prospect.celular ?? prospect.id` en `handleBotReactivation` (`ProspectModal.tsx`); `bot-bridge.ts` intacto, el schema sigue rechazando `undefined`.
+- **Tests:** 3 tests de regresión en `actions.test.ts` (rojo primero: 2 fallos de contrato de fuente; verde después): 132 PASS (18 del bloque bot), 546 unit + 106 render.
+- **Gates:** `test:ci`, `tsc --noEmit`, `build` y `diff --check` EXIT 0; `grep NEXT_PUBLIC_BOT_API_KEY src/` vacío; `web_doc_sync check` PASS v8.9.40; `web-ledger-pin.test.ts` PASS.
+- **Registro:** SSOT §34.59.2 · ROADMAP WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-002 · pin atómico (v8.9.40, 296237 bytes, SHA-256 `55ed53e1…`, `last_addendum` §34.59.2, milestone indexado).
+- **Invariantes:** NAMING LOCK intacto (`X-Admin-API-Key`, `BOT_API_KEY` server-only); `bot-bridge.ts` y resto de archivos prohibidos sin tocar; ledgers append-only intactos; cero purgas/backfills/migraciones.
+
+## Cierre WEB-A11Y-90 — Viewport sin restricción de zoom y contraste AA del copyright (§34.60, 2026-12-26)
+- **Estado:** CERRADO EN CÓDIGO/DOCUMENTACIÓN; gates locales PASS.
+- **Fix viewport:** `src/app/layout.tsx` sin `maximumScale` ni `userScalable` en el objeto `viewport` (WCAG 2.1 SC 1.4.4); `width`, `initialScale` y `themeColor` intactos; sin cambios en imports, Providers, hidratación ni JSX de `RootLayout`.
+- **Fix contraste:** `src/components/SmartFooter.tsx` copyright de `text-xs text-blue-400` a `text-xs text-blue-100` sobre `bg-brand-blue` #003893 (≈ 8.6:1, WCAG AA/AAA); resto del pie intacto.
+- **Gates:** `npx eslint src/app/layout.tsx src/components/SmartFooter.tsx` EXIT 0; `npm run build` EXIT 0; `git diff --check` EXIT 0; `web_doc_sync check` PASS; `web-ledger-pin.test.ts` PASS.
+- **Registro:** SSOT §34.60 · ROADMAP WEB-A11Y-90 · pin atómico (v8.9.42, 301846 bytes, SHA-256 `4712974f…`, `last_addendum` §34.60, milestone indexado).
+- **Invariantes:** cero cambios en `bot-tiendalasmotos/**`, `src/context/**`, Providers, reglas/índices/storage/firebase.json, `package*.json`, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; ledgers append-only intactos.
+
+## Cierre WEB-ANTI-SLOP-001 — Anti-slop OpenCode, política Thermos y consolidación PSD (§34.61, 2026-12-26)
+- **Estado:** CERRADO; gates locales PASS.
+- **/antislop:** antislop v4.1.9 vendorizado verbatim desde el tag `v4.1.9` (commit `bf84720b…`) en `.opencode/skills/` (`antislop`, `antislop-code`, `antislop-human`), pointer en `AGENTS.md` y whitelist Chesterton. El instalador no se usó (exige TTY).
+- **Thermos:** plugin de Cursor sin configuración nativa; política ejecutable en `.planning/tooling/thermos-policy.json` + `scripts/slop_policy_gate.ts` (`check`, `scan-hotfix`, `gate`) y documentación en `.planning/tooling/THERMOS_POLICY.md`.
+- **src/:** 78 separadores decorativos eliminados en 9 archivos (solo comentarios; cero cambios ejecutables). `src/app/sitemap.xml/route.ts` intacto por C2: `OBS-ANTI-SLOP-SITEMAP-TODO-001` registrada.
+- **PSD:** header L4–L5 conciso con histórico íntegro en §34.61.A; índice OBS consolidado en §34.61.B; `§1–§34.60` byte-idénticos.
+- **Gates:** `test:ci` EXIT 0 (551 unit + 106 render); `tsc --noEmit` EXIT 0; `lint` EXIT 0 (4 warnings preexistentes); `build` EXIT 0; `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` + `slop-policy.test.ts` PASS; `slop_policy_gate check` PASS; `scan-hotfix` 9 avisos no bloqueantes; `gate` PASS.
+- **Registro:** SSOT §34.61 · ROADMAP WEB-ANTI-SLOP-001 · pin atómico (v8.9.43, `last_addendum` §34.61, milestone indexado).
+- **Invariantes:** cero cambios en `bot-tiendalasmotos/**`, `functions/src/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto.
+
+## Cierre WEB-REFACTOR-BOT-BRIDGE-001 — Consolidación del puente del bot (§34.62, 2026-12-26)
+- **Estado:** CERRADO END-TO-END (código §34.62 + UAT runtime beta 6/6 §34.62.1); gates locales PASS.
+- **Diseño:** transporte server-only en `src/lib/bot/server.ts` (única lectura de `BOT_API_KEY`, header `X-Admin-API-Key`), helper puro `telefonoDeProspecto` en `src/lib/bot/prospecto.ts`, Faraday Cage conservado en `bot-bridge.ts` con wrapper `ejecutarAccionAdmin` y schema telefónico único.
+- **Sin cambio de comportamiento:** payloads exactos, coerción number→string y fallback docId preservados; `CampaignControl.tsx` sin tocar.
+- **Tests:** 554 unit + 106 render (+3 nuevos, sin regresión).
+- **Gates:** `test:ci` EXIT 0; `tsc --noEmit` EXIT 0; `lint` EXIT 0 (4 warnings preexistentes); `build` EXIT 0; `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` + `slop-policy.test.ts` PASS; `slop_policy_gate check` PASS; `git diff --check` EXIT 0.
+- **Seguridad:** `NEXT_PUBLIC_BOT_API_KEY` ausente de `src/`; `process.env.BOT_API_KEY` solo en `src/lib/bot/server.ts`; `BOT_API_KEY` ausente de `.next/static/chunks/`.
+- **UAT runtime beta 6/6 PASS (§34.62.1):** individual, toggle bot, campaña masiva (targets explícitos y entrega real), ProspectModal y cotizador; flujo 5 LeadForm NO APLICA (`OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001`).
+- **Registro:** SSOT §34.62.1 · ROADMAP WEB-REFACTOR-BOT-BRIDGE-001 · pin atómico (v8.9.47, `last_addendum` §34.62.1, milestone indexado).

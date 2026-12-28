@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { Workbook } from 'exceljs';
 
 const mockState = vi.hoisted(() => {
@@ -378,6 +379,14 @@ const mockSession = vi.hoisted(() => {
     return state;
 });
 
+const afterCallbacks = vi.hoisted(() => [] as Array<() => unknown>);
+
+vi.mock('next/server', () => ({
+    after: (callback: () => unknown) => {
+        afterCallbacks.push(callback);
+    },
+}));
+
 vi.mock('next/headers', () => ({
     cookies: async () => ({
         get: (name: string) =>
@@ -463,7 +472,12 @@ import { crearCategoriaRepuesto } from '@/app/admin/inventario-categorias/action
 import { editarCategoriaRepuesto } from '@/app/admin/inventario-categorias/actions/editarCategoria';
 import { eliminarCategoriaRepuesto } from '@/app/admin/inventario-categorias/actions/eliminarCategoria';
 import { listarCategoriasRepuestos } from '@/app/admin/inventario-categorias/actions/listarCategorias';
-import { saveFinancialParams } from '@/app/actions';
+import { saveFinancialParams, submitLead } from '@/app/actions';
+import {
+    orchestrateCampaign,
+    resetBotHandoff,
+} from '@/app/actions/bot-bridge';
+import { telefonoDeProspecto } from '@/lib/bot/prospecto';
 
 const UUID = '550e8400-e29b-41d4-a716-446655440000';
 const FOTO_URL =
@@ -3297,5 +3311,622 @@ describe('saveFinancialParams guard de rol', () => {
 
         expect(resultado.success).toBe(true);
         expect(writesFinancial()).toHaveLength(1);
+    });
+});
+
+describe('WEB-SEC-BOT-KEY-EXPOSURE-001 puente server-side del bot', () => {
+    const SECRETO = 'clave-servidor-prueba';
+
+    function formularioLead(
+        overrides: Record<string, string | null> = {}
+    ): FormData {
+        const base: Record<string, string> = {
+            nombre: 'Juan Pérez',
+            celular: '3001234567',
+            moto_interes: 'TVS Sport 100',
+            motivo_inscripcion: 'Solicitud de Crédito',
+            habeas_data: 'true',
+        };
+        const fd = new FormData();
+        for (const [k, v] of Object.entries({ ...base, ...overrides })) {
+            if (v !== null) fd.append(k, v);
+        }
+        return fd;
+    }
+
+    function fetchOk(data: unknown = { ok: true }) {
+        return vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+            new Response(JSON.stringify(data), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+            })
+        );
+    }
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllEnvs();
+        afterCallbacks.length = 0;
+    });
+
+    it('submitLead WEB_COTIZADOR_MODAL agenda after() con payload exacto de LeadForm y clave server-only', async () => {
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test/');
+        const fetchSpy = fetchOk();
+
+        const result = await submitLead(
+            { success: false },
+            formularioLead({ origen: 'WEB_COTIZADOR_MODAL' })
+        );
+
+        expect(result.success).toBe(true);
+        expect(afterCallbacks).toHaveLength(1);
+
+        await afterCallbacks[0]();
+
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        const [url, init] = fetchSpy.mock.calls[0];
+        expect(url).toBe('https://bot.example.test/api/admin/campaign/start');
+        expect(init?.method).toBe('POST');
+        expect(init?.headers).toEqual({
+            'Content-Type': 'application/json',
+            'X-Admin-API-Key': SECRETO,
+        });
+        expect(JSON.parse(String(init?.body))).toEqual({
+            phone: '3001234567',
+            name: 'Juan Pérez',
+            moto: 'TVS Sport 100',
+            template_name: 'contactos_impulsa',
+        });
+        expect(JSON.stringify(result)).not.toContain(SECRETO);
+    });
+
+    it('submitLead WEB_COTIZADOR_PRO agenda after() con payload exacto de SmartQuotaSlider', async () => {
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await submitLead(
+            { success: false },
+            formularioLead({ origen: 'WEB_COTIZADOR_PRO' })
+        );
+
+        expect(result.success).toBe(true);
+        expect(afterCallbacks).toHaveLength(1);
+        await afterCallbacks[0]();
+
+        const [url, init] = fetchSpy.mock.calls[0];
+        expect(url).toBe('https://bot.example.test/api/admin/campaign/start');
+        expect(init?.headers).toEqual({
+            'Content-Type': 'application/json',
+            'X-Admin-API-Key': SECRETO,
+        });
+        expect(JSON.parse(String(init?.body))).toEqual({
+            campaign_id: 'contactos_impulsa',
+            phones: ['3001234567'],
+        });
+    });
+
+    it('submitLead con otro origen no agenda aviso al bot', async () => {
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await submitLead(
+            { success: false },
+            formularioLead({ origen: 'ADMIN_QUOTE_GENERATOR' })
+        );
+
+        expect(result.success).toBe(true);
+        expect(afterCallbacks).toHaveLength(0);
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('submitLead fallido no agenda aviso al bot', async () => {
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+        mockState.docs.set('prospectos/573001234567', {
+            celular: '573009999999',
+        });
+
+        const result = await submitLead(
+            { success: false },
+            formularioLead({ origen: 'WEB_COTIZADOR_MODAL' })
+        );
+
+        expect(result.success).toBe(false);
+        expect(afterCallbacks).toHaveLength(0);
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('submitLead sin BOT_API_KEY aborta el aviso sin romper la confirmación', async () => {
+        vi.stubEnv('BOT_API_KEY', '');
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const fetchSpy = fetchOk();
+
+        const result = await submitLead(
+            { success: false },
+            formularioLead({ origen: 'WEB_COTIZADOR_MODAL' })
+        );
+
+        expect(result.success).toBe(true);
+        expect(afterCallbacks).toHaveLength(1);
+        await afterCallbacks[0]();
+
+        expect(fetchSpy).not.toHaveBeenCalled();
+        expect(error).toHaveBeenCalled();
+    });
+
+    it('submitLead no falla si el fetch del bot rechaza', async () => {
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const fetchSpy = vi
+            .spyOn(globalThis, 'fetch')
+            .mockRejectedValue(new Error('network down'));
+
+        const result = await submitLead(
+            { success: false },
+            formularioLead({ origen: 'WEB_COTIZADOR_MODAL' })
+        );
+
+        expect(result.success).toBe(true);
+        await expect(afterCallbacks[0]()).resolves.toBeUndefined();
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        expect(error).toHaveBeenCalled();
+    });
+
+    it('orchestrateCampaign individual: admin activo, body exacto y header canónico', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk({ sent: 1 });
+
+        const result = await orchestrateCampaign({
+            targets: [{ celular: '573001234567' }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+
+        expect(result).toEqual({
+            success: true,
+            status: 200,
+            data: { sent: 1 },
+        });
+        expect(requirePermiso).toHaveBeenCalledWith(
+            { uid: 'uid-session', email: 'admin@test.com' },
+            'sys_admin_users',
+            'read'
+        );
+        const [url, init] = fetchSpy.mock.calls[0];
+        expect(url).toBe(
+            'https://bot.example.test/api/admin/campaign/start'
+        );
+        expect(init?.headers).toEqual({
+            'Content-Type': 'application/json',
+            'X-Admin-API-Key': SECRETO,
+        });
+        expect(JSON.parse(String(init?.body))).toEqual({
+            targets: [{ celular: '573001234567' }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+        expect(JSON.stringify(result)).not.toContain(SECRETO);
+    });
+
+    it('orchestrateCampaign masivo: contrato v3 por targets explícitos (sin limit)', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await orchestrateCampaign({
+            targets: [
+                { celular: '573001234567' },
+                { celular: '573001234568' },
+            ],
+            template_a: 'contactos_impulsa',
+            template_b: 'contactos_impulsa',
+            language: 'en',
+            phone_id: '1021779847693778',
+        });
+
+        expect(result.success).toBe(true);
+        const [url, init] = fetchSpy.mock.calls[0];
+        expect(url).toBe(
+            'https://bot.example.test/api/admin/campaign/start'
+        );
+        expect(JSON.parse(String(init?.body))).toEqual({
+            targets: [
+                { celular: '573001234567' },
+                { celular: '573001234568' },
+            ],
+            template_a: 'contactos_impulsa',
+            template_b: 'contactos_impulsa',
+            language: 'en',
+            phone_id: '1021779847693778',
+        });
+    });
+
+    it('resetBotHandoff: superadmin activo llama reset-handoff con body exacto', async () => {
+        mockSession.email = 'super@test.com';
+        seedAdminUser('super@test.com', {
+            email: 'super@test.com',
+            rol: 'superadmin',
+            active: true,
+        });
+        vi.mocked(requirePermiso).mockResolvedValueOnce({
+            rol: 'superadmin',
+            email: 'super@test.com',
+        });
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await resetBotHandoff({
+            phone: '573001234567',
+            status: false,
+        });
+
+        expect(result.success).toBe(true);
+        const [url, init] = fetchSpy.mock.calls[0];
+        expect(url).toBe(
+            'https://bot.example.test/api/admin/reset-handoff'
+        );
+        expect(init?.headers).toEqual({
+            'Content-Type': 'application/json',
+            'X-Admin-API-Key': SECRETO,
+        });
+        expect(JSON.parse(String(init?.body))).toEqual({
+            phone: '573001234567',
+            status: false,
+        });
+    });
+
+    it('rechaza sin cookie, cookie inválida, usuario ausente/inactivo y asesor sin tocar la red', async () => {
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        mockSession.cookie = null;
+        expect(
+            (
+                await orchestrateCampaign({
+                    targets: [{ celular: '573001234567' }],
+                    template_a: 't',
+                    template_b: 't',
+                    phone_id: 'p',
+                    language: 'es_CO',
+                })
+            ).success
+        ).toBe(false);
+
+        mockSession.reset();
+        mockSession.cookieInvalida = true;
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(
+            (
+                await resetBotHandoff({
+                    phone: '573001234567',
+                    status: true,
+                })
+            ).success
+        ).toBe(false);
+
+        mockSession.reset();
+        expect(
+            (
+                await resetBotHandoff({
+                    phone: '573001234567',
+                    status: true,
+                })
+            ).success
+        ).toBe(false);
+
+        mockSession.reset();
+        seedAdminUser('admin@test.com', {
+            email: 'admin@test.com',
+            rol: 'admin',
+            active: false,
+        });
+        expect(
+            (
+                await resetBotHandoff({
+                    phone: '573001234567',
+                    status: true,
+                })
+            ).success
+        ).toBe(false);
+
+        mockSession.reset();
+        seedAdminUser('admin@test.com', {
+            email: 'admin@test.com',
+            rol: 'asesor',
+            active: true,
+        });
+        expect(
+            (
+                await orchestrateCampaign({
+                    targets: [{ celular: '573001234567' }],
+                    template_a: 't',
+                    template_b: 't',
+                    phone_id: 'p',
+                    language: 'es_CO',
+                })
+            ).success
+        ).toBe(false);
+
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('fail-closed si requirePermiso rechaza y si falta BOT_API_KEY', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        vi.mocked(requirePermiso).mockRejectedValueOnce(
+            new Error('No autorizado: permiso insuficiente.')
+        );
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        const denegado = await resetBotHandoff({
+            phone: '573001234567',
+            status: true,
+        });
+        expect(denegado.success).toBe(false);
+        expect(denegado.message).not.toContain(SECRETO);
+
+        vi.unstubAllEnvs();
+        vi.stubEnv('BOT_API_KEY', '');
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const sinClave = await orchestrateCampaign({
+            targets: [{ celular: '573001234567' }],
+            template_a: 't',
+            template_b: 't',
+            phone_id: 'p',
+            language: 'es_CO',
+        });
+        expect(sinClave.success).toBe(false);
+        expect(sinClave.message).toContain('BOT_API_KEY');
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('rechaza input inválido antes de la red y propaga errores del backend sin filtrar la clave', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const invalido = await orchestrateCampaign({
+            targets: [{ celular: '573001234567' }],
+            // @ts-expect-error contrato v3: limit ya no existe (extra rechazado)
+            limit: 501,
+            template_a: 't',
+            template_b: 't',
+            language: 'en',
+            phone_id: 'p',
+        });
+        expect(invalido.success).toBe(false);
+        expect(fetchSpy).not.toHaveBeenCalled();
+
+        fetchSpy.mockResolvedValueOnce(
+            new Response('bad gateway', { status: 502 })
+        );
+        const error = await resetBotHandoff({
+            phone: '573001234567',
+            status: true,
+        });
+        expect(error.success).toBe(false);
+        expect(error.status).toBe(502);
+        expect(error.errorBody).toBe('bad gateway');
+        expect(JSON.stringify(error)).not.toContain(SECRETO);
+    });
+
+    it('resetBotHandoff coerciona phone numérico legacy (BULK_IMPORT) a string antes de la red', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await resetBotHandoff({
+            phone: 573001234567,
+            status: true,
+        });
+
+        expect(result.success).toBe(true);
+        const [url, init] = fetchSpy.mock.calls[0];
+        expect(url).toBe('https://bot.example.test/api/admin/reset-handoff');
+        expect(JSON.parse(String(init?.body))).toEqual({
+            phone: '573001234567',
+            status: true,
+        });
+    });
+
+    it('orchestrateCampaign individual coerciona celular numérico legacy (BULK_IMPORT) a string', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await orchestrateCampaign({
+            targets: [{ celular: 3001234567 }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+
+        expect(result.success).toBe(true);
+        const [url, init] = fetchSpy.mock.calls[0];
+        expect(url).toBe('https://bot.example.test/api/admin/campaign/start');
+        expect(JSON.parse(String(init?.body))).toEqual({
+            targets: [{ celular: '3001234567' }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+    });
+
+    it('la coerción no se amplía a campos no telefónicos: language numérico se rechaza', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+
+        const result = await orchestrateCampaign({
+            targets: [{ celular: '573001234567' }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 123 as unknown as string,
+        });
+
+        expect(result.success).toBe(false);
+        expect(result.message).toBe('Datos de campaña inválidos.');
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('prospectos/page.tsx resuelve el teléfono con el helper del docId', () => {
+        const fuente = readFileSync('src/app/admin/prospectos/page.tsx', 'utf8');
+
+        expect(fuente).toContain(
+            'targets: [{ celular: telefonoDeProspecto(lead) }]'
+        );
+        expect(fuente).toContain('phone: telefonoDeProspecto(lead)');
+        expect(fuente).not.toContain('lead.celular ?? lead.id');
+    });
+
+    it('ProspectModal.tsx resuelve el teléfono con el helper del docId', () => {
+        const fuente = readFileSync(
+            'src/components/admin/ProspectModal.tsx',
+            'utf8'
+        );
+
+        expect(fuente).toContain('phone: telefonoDeProspecto(prospect)');
+        expect(fuente).not.toContain('prospect.celular ?? prospect.id');
+    });
+
+    it('el guard corre antes de la validación: sin cookie e input inválido no toca la red', async () => {
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        const fetchSpy = fetchOk();
+        mockSession.cookie = null;
+
+        const result = await orchestrateCampaign({
+            targets: [{ celular: '' }],
+            template_a: '',
+            template_b: '',
+            phone_id: '',
+            language: '',
+        });
+
+        expect(result.success).toBe(false);
+        expect(result.message).toBe('No autorizado (Session Cookie Missing)');
+        expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('BOT_API_KEY solo se lee en el transporte server-only; el Faraday Cage sigue en bot-bridge', () => {
+        const transporte = readFileSync('src/lib/bot/server.ts', 'utf8');
+        const acciones = readFileSync('src/app/actions.ts', 'utf8');
+        const puente = readFileSync(
+            'src/app/actions/bot-bridge.ts',
+            'utf8'
+        );
+
+        expect(transporte).toContain("import 'server-only'");
+        expect(transporte).toContain('process.env.BOT_API_KEY');
+        expect(acciones).not.toContain('process.env.BOT_API_KEY');
+        expect(puente).not.toContain('process.env.BOT_API_KEY');
+        expect(transporte).not.toMatch(/\.verifySessionCookie\(/);
+        expect(puente).toMatch(/\.verifySessionCookie\(/);
+        expect(puente).toContain('requirePermiso');
+    });
+
+    it('el fallback al docId normalizado produce payload válido y undefined directo sigue rechazado', async () => {
+        seedAdminUser('admin@test.com');
+        vi.stubEnv('BOT_API_KEY', SECRETO);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://bot.example.test');
+        // Response nueva por llamada: el body de una Response se consume una vez.
+        const fetchSpy = vi
+            .spyOn(globalThis, 'fetch')
+            .mockImplementation(
+                async () =>
+                    new Response(JSON.stringify({ ok: true }), {
+                        status: 200,
+                        headers: { 'Content-Type': 'application/json' },
+                    })
+            );
+
+        // El docId de prospectos ES el celular normalizado (57 + 10 dígitos).
+        const lead = {
+            id: '573001234567',
+            celular: undefined as unknown as string,
+        };
+        const telefonoResuelto = lead.celular ?? lead.id;
+        expect(telefonoResuelto).toBe('573001234567');
+
+        const handoff = await resetBotHandoff({
+            phone: telefonoResuelto,
+            status: true,
+        });
+        expect(handoff.success).toBe(true);
+
+        const campaign = await orchestrateCampaign({
+            targets: [{ celular: telefonoResuelto }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+        expect(campaign.success).toBe(true);
+
+        expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual({
+            phone: '573001234567',
+            status: true,
+        });
+        expect(JSON.parse(String(fetchSpy.mock.calls[1][1]?.body))).toEqual({
+            targets: [{ celular: '573001234567' }],
+            template_a: 'envio_mensaje_prospectos',
+            template_b: 'envio_mensaje_prospectos',
+            phone_id: '1021779847693778',
+            language: 'es_CO',
+        });
+
+        const llamadasPrevias = fetchSpy.mock.calls.length;
+        const directo = await resetBotHandoff({
+            phone: undefined as unknown as string,
+            status: true,
+        });
+        expect(directo.success).toBe(false);
+        expect(directo.message).toBe('Datos de handoff inválidos.');
+        expect(fetchSpy.mock.calls).toHaveLength(llamadasPrevias);
+    });
+});
+
+describe('WEB-REFACTOR-BOT-BRIDGE-001 helper telefonoDeProspecto', () => {
+    it('preserva la semántica ?? del fallback al docId', () => {
+        expect(
+            telefonoDeProspecto({ id: '573001234567', celular: '573009999999' })
+        ).toBe('573009999999');
+        expect(telefonoDeProspecto({ id: '573001234567' })).toBe(
+            '573001234567'
+        );
+        expect(
+            telefonoDeProspecto({ id: '573001234567', celular: null })
+        ).toBe('573001234567');
+        expect(
+            telefonoDeProspecto({ id: '573001234567', celular: 3001234567 })
+        ).toBe(3001234567);
+        expect(telefonoDeProspecto({ id: '573001234567', celular: '' })).toBe(
+            ''
+        );
     });
 });

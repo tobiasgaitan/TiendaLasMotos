@@ -3,15 +3,15 @@
 import { z } from "zod";
 import { getAdminAuth, getDb } from "@/lib/firebase-admin";
 import { resolverRol } from "@/lib/auth/resolve-rol";
+import { BOT_CAMPAIGN_ENDPOINT, postBotPublico } from "@/lib/bot/server";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { after } from "next/server";
 
 // Tipos básicos
 import { Lead } from "@/types";
 
-// ==========================================
 // 1. GESTIÓN DE LEADS (Formulario Web)
-// ==========================================
 /**
  * BOT-SEC-PROSPECTS-RULES-IMPL-001 — submitLead es un Server Action público.
  *
@@ -121,6 +121,42 @@ export type LeadState = {
     message?: string;
 }
 
+/**
+ * WEB-SEC-BOT-KEY-EXPOSURE-001 — Disparo al bot para flujos públicos.
+ *
+ * LeadForm (WEB_COTIZADOR_MODAL) y SmartQuotaSlider (WEB_COTIZADOR_PRO) son
+ * visitantes sin sesión admin: no pueden usar `orchestrateCampaign`
+ * (admin/superadmin). Por eso el aviso al bot vive aquí, server-side, tras
+ * persistir el lead, y se preservan los payloads exactos que antes viajaban
+ * desde el cliente. La clave es server-only (`BOT_API_KEY`) y se inyecta en
+ * el header canónico `X-Admin-API-Key`. Cualquier fallo se loguea sin
+ * secretos y jamás altera el resultado de `submitLead`.
+ */
+async function dispararBotLeadPublico(params: {
+    origen: string;
+    phone: string;
+    name: string;
+    moto: string;
+}): Promise<void> {
+    const isLeadForm = params.origen === 'WEB_COTIZADOR_MODAL';
+    const isSlider = params.origen === 'WEB_COTIZADOR_PRO';
+    if (!isLeadForm && !isSlider) return;
+
+    const body = isLeadForm
+        ? {
+              phone: params.phone,
+              name: params.name,
+              moto: params.moto,
+              template_name: 'contactos_impulsa',
+          }
+        : {
+              campaign_id: 'contactos_impulsa',
+              phones: [params.phone],
+          };
+
+    await postBotPublico(BOT_CAMPAIGN_ENDPOINT, body, 'submitLead');
+}
+
 export async function submitLead(prevState: LeadState, formData: FormData): Promise<LeadState> {
     // 1. Allowlist estricta: claves desconocidas o valores no textuales se rechazan.
     const rawData = extraerLeadFormData(formData);
@@ -192,6 +228,32 @@ export async function submitLead(prevState: LeadState, formData: FormData): Prom
             tx.set(docRef, soloFaltantes, { merge: true });
         });
 
+        // WEB-SEC-BOT-KEY-EXPOSURE-001: aviso al bot server-side, sin bloquear
+        // la confirmación. Solo los dos orígenes públicos con contrato de bot;
+        // el resto (p. ej. ADMIN_QUOTE_GENERATOR) no detona nada.
+        if (
+            validated.data.origen === 'WEB_COTIZADOR_MODAL' ||
+            validated.data.origen === 'WEB_COTIZADOR_PRO'
+        ) {
+            const botParams = {
+                origen: validated.data.origen,
+                phone: validated.data.celular.replace(/\D/g, ''),
+                name: validated.data.nombre,
+                moto: validated.data.moto_interes,
+            };
+            try {
+                after(async () => {
+                    await dispararBotLeadPublico(botParams);
+                });
+            } catch (afterError) {
+                console.error(
+                    'after() no disponible; disparo al bot en segundo plano:',
+                    afterError
+                );
+                void dispararBotLeadPublico(botParams);
+            }
+        }
+
         return { success: true, message: "¡Gracias! Un asesor te contactará pronto." };
     } catch (error: any) {
         console.error("Error saving lead (strict contract):", error);
@@ -202,9 +264,7 @@ export async function submitLead(prevState: LeadState, formData: FormData): Prom
     }
 }
 
-// ==========================================
 // 2. GESTIÓN DE INVENTARIO (Admin V2)
-// ==========================================
 
 // Schema completo para la edición del producto
 // Incluye la CORRECCIÓN DE IMAGEN (Estándar: imagen_url)
@@ -306,9 +366,7 @@ export async function saveProduct(data: z.infer<typeof productSchema>) {
     }
 }
 
-// ==========================================
 // 3. AUTENTICACIÓN (Login Beta)
-// ==========================================
 
 export async function loginAction(prevState: any, formData: FormData) {
     const email = formData.get("email");
@@ -331,9 +389,7 @@ export async function loginAction(prevState: any, formData: FormData) {
 
     return { success: false, message: "Credenciales incorrectas. Intenta de nuevo." };
 }
-// ==========================================
 // 4. CONFIGURACIÓN FINANCIERA (Matrículas)
-// ==========================================
 
 const matrixRowSchema = z.object({
     id: z.string(),
@@ -448,9 +504,7 @@ export async function saveFinancialParams(data: any) {
         };
     }
 }
-// ==========================================
 // 5. GESTIÓN DE PROSPECTOS (UNE v7.0.0)
-// ==========================================
 
 const prospectUpdateSchema = z.object({
     document_id: z.string(),
@@ -542,9 +596,7 @@ export async function updateProspectAction(data: any) {
     }
 }
 
-// ==========================================
 // 6. CARGA MASIVA (Bulk Import v1.1)
-// ==========================================
 
 export async function bulkImportProspectsAction(
     prospects: any[],

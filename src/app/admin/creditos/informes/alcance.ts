@@ -93,9 +93,7 @@ export function creditoEnAlcance(
     return canonizarEmail(asignaciones?.[alcance.campo]) === alcance.email;
 }
 
-// ==========================================
 // Fuente de cada medida (C4) y campo de scope por colección (D7)
-// ==========================================
 
 type Permisos = Partial<Record<ColeccionPermiso, PermisoColeccion>>;
 

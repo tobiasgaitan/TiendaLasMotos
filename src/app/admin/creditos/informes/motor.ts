@@ -28,9 +28,7 @@ import {
     semanaCOT,
 } from './fechas';
 
-// ==========================================
 // 1. Allowlists cerradas
-// ==========================================
 
 export const DIMENSIONES_INFORME = [
     'periodo',
@@ -89,9 +87,7 @@ export type EstadoMoraInforme = 'activo' | 'en_mora' | 'no_aplica' | 'sin_fecha'
 /** Error con mensaje apto para mostrarse al usuario. */
 export class ErrorInforme extends Error {}
 
-// ==========================================
 // 2. Contrato del motor
-// ==========================================
 
 export interface PagoInforme {
     id: string;
@@ -164,9 +160,7 @@ export interface FilaDetalleInforme {
     saldoMora: number;
 }
 
-// ==========================================
 // 3. Validación de la consulta
-// ==========================================
 
 function esDimension(v: unknown): v is DimensionInforme {
     return typeof v === 'string' && (DIMENSIONES_INFORME as readonly string[]).includes(v);
@@ -215,9 +209,7 @@ function validarDia(dia: string): void {
     }
 }
 
-// ==========================================
 // 4. Cálculo por crédito
-// ==========================================
 
 interface MoraCalculada {
     estado: EstadoMoraInforme;
@@ -439,9 +431,7 @@ function prepararFilas(creditos: CreditoInforme[], consulta: ConsultaInforme): F
     };
 }
 
-// ==========================================
 // 5. Agregación
-// ==========================================
 
 function compararValores(a: string, b: string): number {
     const especialA = a === ETIQUETA_SIN_FECHA || a === ETIQUETA_SIN_DATO;
@@ -536,9 +526,7 @@ export function construirDetalle(
     });
 }
 
-// ==========================================
 // 6. Dashboard self-service (052)
-// ==========================================
 
 /**
  * Catálogo ratificado (D7): 12 dimensiones, 10 medidas y 6 filtros.
