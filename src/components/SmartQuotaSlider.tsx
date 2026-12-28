@@ -157,6 +157,14 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
 
     }, [selectedMotoId]); // Keeping only selectedMotoId to protect user autonomy.
 
+    // Director's rule: cash discount is fixed at 2% of the moto price.
+    useEffect(() => {
+        if (!selectedMoto) return;
+        const val = saleMode === 'cash' ? Math.floor(selectedMoto.precio * 0.02) : 0;
+        setDiscount(val);
+        setDiscountStr(val > 0 ? val.toLocaleString('es-CO') : "");
+    }, [saleMode, selectedMotoId]);
+
     // Calculate Quote
     useEffect(() => {
         if (!selectedMoto) return;
@@ -199,8 +207,19 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
             alert("⚠️ Requerido: Debes aceptar la política de tratamiento de datos.");
             return false;
         }
-        // Empty age blocks submit; underage or no-quota profiles still register as RECHAZADO_AUTO.
-        if (requireProfile && isCredit && userProfile.age === null) {
+        // Mirror of submitLead's server-side rules so the user gets the
+        // specific reason instead of the generic catch alert.
+        if (requireProfile && !/^(3\d{9}|573\d{9})$/.test(userPhone.replace(/\D/g, ''))) {
+            alert("El celular debe ser válido (10 dígitos)");
+            return false;
+        }
+        if (requireProfile && userName.trim().length < 3) {
+            alert("El nombre debe tener al menos 3 caracteres");
+            return false;
+        }
+        // Empty or underage credit profiles block submit; no-quota leads still
+        // register as RECHAZADO_AUTO.
+        if (requireProfile && isCredit && (userProfile.age === null || userProfile.age === undefined || userProfile.age < 18)) {
             alert(routingResult.reason || "Perfil incompleto: completa la edad del cliente antes de continuar.");
             return false;
         }
@@ -537,13 +556,9 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
                             <input
                                 id="slider-descuento"
                                 type="text"
+                                readOnly
                                 className="w-full p-3 border border-red-200 bg-red-50 rounded-xl font-black text-red-600"
                                 value={discountStr}
-                                onChange={(e) => {
-                                    const val = Number(e.target.value.replace(/\D/g, ''));
-                                    setDiscount(val);
-                                    setDiscountStr(val > 0 ? val.toLocaleString('es-CO') : "");
-                                }}
                                 placeholder="0"
                             />
                         </div>
