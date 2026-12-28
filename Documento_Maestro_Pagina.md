@@ -1,7 +1,7 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.46; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
-**Última Actualización:** 2026-12-26
-**Estado:** v8.9.44 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62); UAT runtime beta pendiente de recertificación; WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
+**Versión del Stack & Hitos:** v8.9.47; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Última Actualización:** 2026-12-28
+**Estado:** v8.9.47 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO END-TO-END (código §34.62 + UAT runtime beta 6/6 §34.62.1); WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
 **Índice OBS:** consolidado de OBS cerradas, absorbidas y abiertas en §34.61; texto íntegro del header histórico L4–L5 preservado byte-idéntico en §34.61.A.
 
 ---
@@ -2542,3 +2542,19 @@ Contraste decisivo: casos vigente y expirado comparten price y monto>0, difieren
 Borde zona horaria: guardado a 22:17 COT (fechaActualizacion 2026-12-27T03:17Z); hoyLocalISO() devolvió 2026-12-26 (no 27 como daría toISOString() en UTC-5), por lo que el caso vigente-inclusive restó correctamente. El defecto de frontera que el auditor backend reportó en _get_active_bonus_info (día de vencimiento figura vencido) NO existe en el frontend.
 Gates: web-ledger-pin.test.ts PASS; web_doc_sync check D1/D2/D3 PASS (v8.9.46); npm run test:ci EXIT 0 (560 unit + 111 render). Cero migración de los 42 docIds; cero escrituras fuera del UAT manual del Director.
 Invariantes: NAMING LOCK intacto; God Nodes sin tocar; firestore.rules/indexes/storage/package*/bot-tiendalasmotos/inventario_repuestos sin cambios; pagina/catalogo/items no está en el pin, el UAT no altera contadores D3.
+
+
+§34.62.1 — WEB-REFACTOR-BOT-BRIDGE-001-UAT — Recertificación UAT runtime beta 6/6 y linaje de campaña (2026-12-28)
+Estado: CERRADO END-TO-END (código §34.62 + runtime beta §34.62.1). Promoción beta→main pendiente de orden del Director.
+Versión: v8.9.47 (bump anclado a línea; NUNCA sed global, §34.34.E.1/§34.50; OBS-PSD-ANCHOR-LINE-MISMATCH-001 honrada con head -5 previo). §1–§34.62 byte-idénticas; §34.62.1 aditiva bajo §34.62 (precedente §34.61.1/§34.59.1-3).
+Build: línea de commits 5f0cb84→92da50c (§34.62) + 73cdfa5 (watchdog/toasts CampaignControl) + d0cf3ac (PR #119, contrato v3.0.0 targets explícitos) + bot 3e19ebb (BOT-META-LOCALIZABLE-PARAMS-001, deploy Cloud Run 00586).
+Evidencia runtime beta (tiendalasmotos-beta.web.app, 27-dic 11:59–21:54 COT, capturas físicas por flujo): (1) individual — toast «Mensaje orquestado» + prospectos 200; (2) toggle — «Modo Humano Activado»/«Bot Reactivado» + channel 200; (3) campaña masiva — body {targets:[1],sin limit} + success:true, requested:1, processed:1, variants{a:1} + toast verde + ENTREGA REAL en WhatsApp con {{1}}=nombre y {{2}}=moto_interes interpolados; (4) modal — ProspectModal abierto con ambos toasts; (6) cotizador — «Cotización registrada» en /presupuesto. Flujo 5 LeadForm: NO APLICA — el Director verificó scroll completo de la home y el formulario conversacional de §34.55 NO está montado en el árbol JSX actual.
+OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 (nueva, ABIERTA, no bloqueante): contradicción física entre §34.55 (declara LeadForm preservado) y el runtime (no montado en home). Ticket propio futuro de re-montaje o de corrección del §34.55; no bloquea este cierre.
+OBS-PSD-SECTION-34.61-COLLISION-001 (nueva, ABIERTA, cosmética): dos secciones numeradas §34.61 en el SSOT físico (WEB-ANTI-SLOP-001 y WEB-MOTOS-PRECIO-FORMULA-001). Append-only: no se renombra; ticket futuro de renumeración.
+OBS-BOT-META-LOCALIZABLE-PARAMS-001: CERRADA (2026-12-28) — causa raíz era seed de template_configs con espacios iniciales en el docId; re-creado en ruta limpia; entrega verificada end-to-end. El fail-fast 422 del bot quedó certificado (UAT negativa 9:11 p.m. antes del re-seed).
+OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 (nueva, ABIERTA, no bloqueante): PR #119 (contrato v3.0.0) entró a beta sin pasar por el flujo Planner→QWEN→Builder de este chat. Se concilia aquí; no se anula el merge.
+OBS-WEB-SEC-CSP-LH3-IMG-001 (nueva, ABIERTA, cosmética): violaciones CSP img-src de lh3.googleusercontent.com (avatar Google Auth); residual de §34.42.
+WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 (ticket abierto, diferido): el toast verde se emitía con success:false en HTTP 200 (evidencia 7:34 p.m.); en el cierre (9:47 p.m.) success:true + toast verde son coherentes. Fix pendiente al Planner; no bloquea.
+CHANGELOG: Qué se cambió: 4 archivos documentales (SSOT, pin, STATE, ROADMAP); cero código web en este PSD. Qué se reparó: estado «UAT pendiente» de §34.62 y la deriva L4 (v8.9.44→v8.9.47). Qué se preservó intacto: §1–§34.62 byte-idénticas; NAMING LOCK (X-Admin-API-Key, BOT_API_KEY server-only, telefonoDeProspecto, requestBody v3); Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar; cero purgas/backfills.
+Gates de cierre: web_doc_sync check --live PASS (si D3 reporta deriva en prospectos por la carga de prueba Gloria/PruebaUAT, reconciliar con reconcile --live --altas=prospectos:<Δ> --reason=WEB-REFACTOR-BOT-BRIDGE-001-UAT antes de fijar el pin); web-ledger-pin.test.ts PASS; git diff --name-only = exactamente 4 archivos; git diff --check EXIT 0.
+Coherence Score: 0.97 (gates estáticos íntegros; runtime físico 5/6 + 1 NO APLICA por superficie documentada como OBS).

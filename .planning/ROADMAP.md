@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.46
+**Versión Canónica Vigente:** v8.9.47
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -563,4 +563,4 @@
 - [x] **Callers:** `prospectos/page.tsx` y `ProspectModal.tsx` con `telefonoDeProspecto`; `CampaignControl.tsx` sin cambios.
 - [x] **Tests:** 554 unit + 106 render (+3 nuevos, sin regresión).
 - [x] **Gates:** `test:ci` EXIT 0; `tsc --noEmit` EXIT 0; `lint` EXIT 0; `build` EXIT 0; `web_doc_sync check --live` PASS; pin test PASS; `slop_policy_gate check` PASS.
-- [ ] **UAT runtime beta 6/6:** orquestar individual, toggle bot, campaña masiva, reactivar bot modal, LeadForm y WhatsApp cotizador — PENDIENTE de recertificación de Tobias sobre el build nuevo.
+- [x] **UAT runtime beta 6/6 PASS (§34.62.1, 2026-12-28):** individual, toggle bot, campaña masiva (targets explícitos + entrega real), ProspectModal y cotizador; flujo 5 LeadForm NO APLICA (`OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001`).

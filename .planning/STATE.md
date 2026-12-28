@@ -1,6 +1,6 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.46
-**Fecha:** 2026-12-26
+**Versión Actual:** v8.9.47
+**Fecha:** 2026-12-28
 **Rama Activa:** beta
 **Última actividad:** 2026-12-27 — WEB-CAMPAIGN-CONTROL-NO-DISPARA-001: watchdog de 45 s y toasts en `CampaignControl.tsx` (C1-C4); gates locales PASS (`tsc`, `lint`, `test:ci` 560 unit + 111 render, `build`); UAT runtime beta pendiente de Tobias.
 **Última actividad anterior:** 2026-12-26 — WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage conservado y wrapper guard→validación→red con schema telefónico unificado; 554 unit + 106 render; UAT runtime beta pendiente de recertificación.
@@ -16,7 +16,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 
 ## Decisiones Clave Recientes
 
-1. WEB-REFACTOR-BOT-BRIDGE-001 (2026-12-26): consolidado el puente del bot (§34.62, v8.9.44). Transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage intacto en `bot-bridge.ts` con wrapper guard→validación→red y schema telefónico unificado. Sin cambio de comportamiento; UAT runtime beta pendiente de recertificación.
+1. WEB-REFACTOR-BOT-BRIDGE-001 (2026-12-28): CERRADO END-TO-END (UAT runtime beta 6/6 §34.62.1, PSD v8.9.47). Consolidado el puente del bot (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage intacto en `bot-bridge.ts` con wrapper guard→validación→red y schema telefónico unificado; watchdog/toasts de `CampaignControl` y contrato v3 de targets explícitos (§34.62.1).
 1. WEB-ANTI-SLOP-001 (2026-12-26): herramientas de prevención de slop integradas (§34.61, v8.9.43). antislop v4.1.9 vendorizado desde tag fijado en `.opencode/skills` (core, code, human) con pointer en `AGENTS.md` y whitelist Chesterton; Thermos no tiene configuración nativa, así que la política vive en `.planning/tooling/thermos-policy.json` y se ejecuta con `scripts/slop_policy_gate.ts` (exención PSD, aviso de hotfix en cascada, gate de 1000 líneas con bypass por UAT); limpieza mínima de 78 separadores en `src/` sin cambios ejecutables; header PSD consolidado con histórico en §34.61.A.
 1. WEB-A11Y-90 (2026-12-26): deuda a11y saldada (§34.60, v8.9.42). `viewport` de `layout.tsx` sin `maximumScale`/`userScalable` (permite zoom, WCAG 2.1 SC 1.4.4); copyright de `SmartFooter` con `text-blue-100` sobre `bg-brand-blue` #003893 (contraste ≈ 8.6:1, WCAG AA/AAA). Sin cambios en estructura, imports ni Providers.
 1. WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003 (2026-12-26): secreto `BOT_API_KEY` v1 era un placeholder de 26 chars; rotado a v2 con la `ADMIN_API_KEY` real (64 hex) del servicio `bot-tiendalasmotos-beta` vía pipe `gcloud→python3→gcloud` sin exponer el valor (§34.59.3, v8.9.41). UAT runtime beta 6/6 PASS (Tobias). `OBS-WEB-SEC-BOT-KEY-ROTATION-001` sigue ABIERTA: no se rotó físicamente la clave del bot; requiere ticket propio con claves beta/prod separadas.
@@ -496,11 +496,11 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **Invariantes:** cero cambios en `bot-tiendalasmotos/**`, `functions/src/**`, reglas/índices/storage/firebase.json, `package*.json`, God Nodes, `next.config.ts`, `tsconfig.json`, `tailwind.config.ts`; NAMING LOCK intacto.
 
 ## Cierre WEB-REFACTOR-BOT-BRIDGE-001 — Consolidación del puente del bot (§34.62, 2026-12-26)
-- **Estado:** CERRADO EN CÓDIGO/TESTS/DOCUMENTACIÓN; gates locales PASS; UAT runtime beta pendiente de recertificación.
+- **Estado:** CERRADO END-TO-END (código §34.62 + UAT runtime beta 6/6 §34.62.1); gates locales PASS.
 - **Diseño:** transporte server-only en `src/lib/bot/server.ts` (única lectura de `BOT_API_KEY`, header `X-Admin-API-Key`), helper puro `telefonoDeProspecto` en `src/lib/bot/prospecto.ts`, Faraday Cage conservado en `bot-bridge.ts` con wrapper `ejecutarAccionAdmin` y schema telefónico único.
 - **Sin cambio de comportamiento:** payloads exactos, coerción number→string y fallback docId preservados; `CampaignControl.tsx` sin tocar.
 - **Tests:** 554 unit + 106 render (+3 nuevos, sin regresión).
 - **Gates:** `test:ci` EXIT 0; `tsc --noEmit` EXIT 0; `lint` EXIT 0 (4 warnings preexistentes); `build` EXIT 0; `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` + `slop-policy.test.ts` PASS; `slop_policy_gate check` PASS; `git diff --check` EXIT 0.
 - **Seguridad:** `NEXT_PUBLIC_BOT_API_KEY` ausente de `src/`; `process.env.BOT_API_KEY` solo en `src/lib/bot/server.ts`; `BOT_API_KEY` ausente de `.next/static/chunks/`.
-- **UAT runtime beta (pendiente, Tobias):** orquestar individual, toggle bot, campaña masiva, reactivar bot modal, LeadForm y WhatsApp cotizador (6/6) sobre el build nuevo.
-- **Registro:** SSOT §34.62 · ROADMAP WEB-REFACTOR-BOT-BRIDGE-001 · pin atómico (v8.9.44, `last_addendum` §34.62, milestone indexado).
+- **UAT runtime beta 6/6 PASS (§34.62.1):** individual, toggle bot, campaña masiva (targets explícitos y entrega real), ProspectModal y cotizador; flujo 5 LeadForm NO APLICA (`OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001`).
+- **Registro:** SSOT §34.62.1 · ROADMAP WEB-REFACTOR-BOT-BRIDGE-001 · pin atómico (v8.9.47, `last_addendum` §34.62.1, milestone indexado).

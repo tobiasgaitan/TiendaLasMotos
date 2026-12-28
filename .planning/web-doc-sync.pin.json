@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.46",
+  "canonical_version": "v8.9.47",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-26T19:51:26.259Z",
+  "live_verified_at": "2026-12-28T03:17:21.545Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 318331,
-    "sha256": "caffbcff9378d2ddc62e7c1f374815b842ea84a88935743c3fabde1a9dac95ff"
+    "bytes": 322197,
+    "sha256": "72acc7929d773b8d0e6cb6d1f183933ba6ecd72d0e34cf869ffab619ed4183e2"
   },
-  "last_addendum": "§34.61.1",
+  "last_addendum": "§34.62.1",
   "genesis": false,
   "collections": [
     {
@@ -142,12 +142,12 @@
     {
       "name": "prospectos",
       "append_only": false,
-      "n_previo": 36,
-      "altas_gobernadas": 1,
+      "n_previo": 37,
+      "altas_gobernadas": 2,
       "exclusiones": 0,
-      "n_actual": 37,
+      "n_actual": 39,
       "evidence": [
-        "WEB-SEC-BOT-KEY-EXPOSURE-001-HOTFIX-003-UAT"
+        "WEB-REFACTOR-BOT-BRIDGE-001-UAT"
       ]
     },
     {
@@ -462,6 +462,16 @@
       "ticket": "WEB-MOTOS-PRECIO-FORMULA-001-UAT",
       "addendum": "§34.61.1",
       "title": "Certificación UAT runtime beta 4/4 (precio = price - bonusAmount vigente-inclusive; sin resta en expirado y sin-bono)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-REFACTOR-BOT-BRIDGE-001-UAT",
+      "addendum": "§34.62.1",
+      "title": "Recertificación UAT runtime beta 6/6 y linaje de campaña",
       "docs": [
         "SSOT",
         "STATE",
