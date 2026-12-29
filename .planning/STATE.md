@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.49
-**Fecha:** 2026-12-28
+**Versión Actual:** v8.9.50
+**Fecha:** 2026-12-30
 **Rama Activa:** beta
-**Última actividad:** 2026-12-27 — WEB-CAMPAIGN-CONTROL-NO-DISPARA-001: watchdog de 45 s y toasts en `CampaignControl.tsx` (C1-C4); gates locales PASS (`tsc`, `lint`, `test:ci` 560 unit + 111 render, `build`); UAT runtime beta pendiente de Tobias.
+**Última actividad:** 2026-12-30 — WEB-INV-EXPORT-WORLD-OFFICE-001 CERRADO END-TO-END: export XLSX formato World Office (21 columnas), filtro por `revisado_en` desde la UI, fallback legacy y `CHUNK_IN = 10`; gates locales PASS; UAT manual beta pendiente de Director (PSD v8.9.50 §34.73).
 2026-12-28 — WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (beta, PRs #120/#121/#122, CI beta #342/#343/#344, UAT runtime 6/8 casos certificados; PSD v8.9.48 §34.69).
 **Última actividad anterior:** 2026-12-26 — WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage conservado y wrapper guard→validación→red con schema telefónico unificado; 554 unit + 106 render; UAT runtime beta pendiente de recertificación.
 
@@ -545,3 +545,10 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - Estado físico verificado: superadmin/admin CRUD, auditor read, resto AUSENTE.
 - DOCS: 7 (sin documentos nuevos; D3 intacto).
 - Error tiendalasmotos-beta: no-op (proyecto GCP inexistente; beta/prod comparten Firestore tiendalasmotos).
+
+## Cierre WEB-INV-EXPORT-WORLD-OFFICE-001 (2026-12-30)
+- **Estado:** CERRADO END-TO-END (código + tests de integración + gates locales PASS; UAT manual beta pendiente de Director).
+- **Alcance:** export XLSX formato World Office (21 columnas), estáticos y dinámicos, filtro en memoria `revisado_en >= fecha_inicial` desde input date, fallback legacy por `referencia_confirmada` y fallbacks forenses `GAIRA`/`Und.`, lectura de `inventario_repuestos` en lotes `CHUNK_IN = 10`.
+- **Antislop AFTER:** 4 fixes aplicados (text-base móvil, borde 3.67:1, headers sin IDs de ticket, JSDoc redundante eliminado).
+- **Docs:** SSOT §34.73, pin v8.9.50, STATE y ROADMAP sincronizados en el mismo commit.
+- **Invariantes:** NAMING LOCK intacto; cero escrituras Firestore; ledger append-only intacto; God Nodes sin tocar.

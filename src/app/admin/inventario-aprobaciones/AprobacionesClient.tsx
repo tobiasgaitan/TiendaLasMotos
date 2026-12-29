@@ -158,6 +158,7 @@ export default function AprobacionesClient() {
     const [errorExportacion, setErrorExportacion] = useState<string | null>(
         null
     );
+    const [fechaInicial, setFechaInicial] = useState('');
     const [conteoAprobando, setConteoAprobando] =
         useState<PendienteDTO | null>(null);
     const [conteoRechazando, setConteoRechazando] =
@@ -221,10 +222,11 @@ export default function AprobacionesClient() {
 
         try {
             const idToken = await usuario.getIdToken();
-            const resultado = await exportarAprobadosXlsx(
-                {},
-                { uid: usuario.uid, idToken }
-            );
+            const input = fechaInicial ? { fecha_inicial: fechaInicial } : {};
+            const resultado = await exportarAprobadosXlsx(input, {
+                uid: usuario.uid,
+                idToken,
+            });
 
             if (
                 !resultado.success ||
@@ -285,7 +287,25 @@ export default function AprobacionesClient() {
                     </p>
                 </div>
 
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
+                    <div className="flex flex-col gap-1">
+                        <label
+                            htmlFor="exportar-fecha-inicial"
+                            className="text-xs font-semibold text-gray-400"
+                        >
+                            Exportar aprobados desde
+                        </label>
+                        <input
+                            id="exportar-fecha-inicial"
+                            type="date"
+                            value={fechaInicial}
+                            onChange={(evento) =>
+                                setFechaInicial(evento.target.value)
+                            }
+                            disabled={exportando || accionEnCurso}
+                            className="w-full rounded-xl border border-gray-500 bg-gray-900 px-3 py-2 text-base text-gray-100 [color-scheme:dark] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:text-sm"
+                        />
+                    </div>
                     <button
                         type="button"
                         onClick={() => {

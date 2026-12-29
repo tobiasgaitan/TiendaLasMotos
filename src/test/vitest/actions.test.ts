@@ -117,7 +117,13 @@ const mockState = vi.hoisted(() => {
             })
             .filter((snap) =>
                 filters.every(({ field, op, value }) => {
-                    const actual = snap.data()[field];
+                    const actual =
+                        field === '__name__' ? snap.id : snap.data()[field];
+                    if (op === 'in') {
+                        return (
+                            Array.isArray(value) && value.includes(actual)
+                        );
+                    }
                     if (op === 'array-contains') {
                         return (
                             Array.isArray(actual) &&
@@ -326,6 +332,7 @@ const mockState = vi.hoisted(() => {
                 ) => {
                     if (
                         op !== '==' &&
+                        op !== 'in' &&
                         op !== 'array-contains' &&
                         op !== '>=' &&
                         op !== '<='
@@ -461,8 +468,14 @@ import { extraerCodigoDeImagen } from '@/app/admin/inventario-repuestos/actions/
 import { listarPendientes } from '@/app/admin/inventario-aprobaciones/actions/listarPendientes';
 import { exportarAprobadosXlsx } from '@/app/admin/inventario-aprobaciones/actions/exportarAprobadosXlsx';
 import {
-    COLUMNAS_D1_APROBADOS,
+    COLUMNAS_WO_APROBADOS,
+    aCeldasWo,
+    esFechaInicialValida,
     formatearFechaBogota,
+    normalizarConteoWo,
+    normalizarUnidadMedidaWo,
+    notaMesActual,
+    vencimientoMesActual,
 } from '@/lib/inventario/export-aprobados-xlsx';
 import { obtenerRepuestoPorReferencia } from '@/app/admin/inventario-repuestos/actions/obtenerRepuestoPorReferencia';
 import { requireActorInventario } from '@/lib/actions/inventario-actor';
@@ -3080,52 +3093,58 @@ describe('WEB-INV-ESCANEADOR-002 extraerCodigoDeImagen', () => {
     });
 });
 
-describe('QWEN-WEB-20261222-001 P1 exportarAprobadosXlsx', () => {
+describe('WEB-INV-EXPORT-WORLD-OFFICE-001 exportarAprobadosXlsx World Office', () => {
     function seedAprobados() {
         mockState.docs.set('conteos_pendientes_repuestos/APROB-1', {
             estado: 'aprobado',
             sede_id: 'sede-1',
-            asesor_email: 'asesor@test.com',
-            asesor_uid: 'uid-asesor',
-            referencia_sugerida: 'SUG-1',
             referencia_confirmada: 'BRK-001',
-            descripcion: 'Disco de freno',
             cantidad_contada: 4,
-            precio_etiqueta_fisica: 12000,
-            ubicacion: 'A-01-05',
-            anotaciones: 'Sin novedad',
-            foto_url: FOTO_URL,
             inventario_documento_id: 'BRK-001',
-            revisado_por: 'uid-admin',
             revisado_en: new Date('2026-11-21T15:30:00.000Z'),
             creado_en: new Date('2026-11-21T05:00:00.000Z'),
         });
         mockState.docs.set('conteos_pendientes_repuestos/APROB-2', {
             estado: 'aprobado',
-            sede_id: 'sede-inactiva',
-            asesor_email: 'asesor2@test.com',
-            asesor_uid: 'uid-asesor-2',
-            referencia_sugerida: '',
             referencia_confirmada: 'FIL-002',
-            descripcion: 'Filtro',
             cantidad_contada: 1,
-            precio_etiqueta_fisica: null,
-            ubicacion: 'B-02',
-            anotaciones: '',
-            foto_url: '',
             inventario_documento_id: 'FIL-002',
-            revisado_por: '',
             revisado_en: null,
             creado_en: new Date('2026-11-20T05:00:00.000Z'),
         });
         mockState.docs.set('conteos_pendientes_repuestos/PEND-1', {
             estado: 'pendiente_revision',
-            sede_id: 'sede-1',
+            referencia_confirmada: 'PEND-001',
+            cantidad_contada: 9,
+            inventario_documento_id: 'PEND-001',
             creado_en: new Date('2026-11-22T05:00:00.000Z'),
+        });
+        mockState.docs.set('inventario_repuestos/BRK-001', {
+            referencia: 'BRK-001',
+            bodega: 'BODEGA NORTE',
+            unidad_medida: 'unidad',
+        });
+        mockState.docs.set('inventario_repuestos/FIL-002', {
+            referencia: 'FIL-002',
+            bodega: 'GAIRA',
+            unidad_medida: 'litro',
         });
     }
 
-    it('exporta solo aprobados con 17 columnas D1, orden desc y sin limit', async () => {
+    async function leerHoja(contenidoBase64: string | undefined) {
+        const wb = new Workbook();
+        await wb.xlsx.load(
+            Buffer.from(
+                contenidoBase64 ?? '',
+                'base64'
+            ) as unknown as Parameters<typeof wb.xlsx.load>[0]
+        );
+        const hoja = wb.getWorksheet('Aprobados');
+        if (!hoja) throw new Error('sin hoja Aprobados');
+        return hoja;
+    }
+
+    it('exporta solo aprobados con 21 columnas World Office, estáticos y orden desc', async () => {
         seedAprobados();
         const resultado = await exportarAprobadosXlsx({}, ACTOR);
 
@@ -3134,37 +3153,223 @@ describe('QWEN-WEB-20261222-001 P1 exportarAprobadosXlsx', () => {
         expect(resultado.nombreArchivo).toMatch(
             /^conteos-aprobados-\d{8}-\d{6}\.xlsx$/
         );
-        expect(resultado.contenidoBase64).toBeTruthy();
 
-        const buffer = Buffer.from(
-            resultado.contenidoBase64 ?? '',
-            'base64'
-        );
-        const wb = new Workbook();
-        await wb.xlsx.load(buffer as unknown as Parameters<typeof wb.xlsx.load>[0]);
-        const hoja = wb.getWorksheet('Aprobados');
-        if (!hoja) throw new Error('sin hoja Aprobados');
+        const hoja = await leerHoja(resultado.contenidoBase64);
 
-        expect(COLUMNAS_D1_APROBADOS).toHaveLength(17);
+        expect(COLUMNAS_WO_APROBADOS).toHaveLength(21);
         expect(
-            COLUMNAS_D1_APROBADOS.map((_, indice) =>
+            COLUMNAS_WO_APROBADOS.map((_, indice) =>
                 hoja.getCell(1, indice + 1).value
             )
-        ).toEqual([...COLUMNAS_D1_APROBADOS]);
+        ).toEqual([...COLUMNAS_WO_APROBADOS]);
 
-        expect(hoja.getCell(2, 1).value).toBe('APROB-1');
-        expect(hoja.getCell(2, 2).value).toBe('2026-11-21 00:00:00');
-        expect(hoja.getCell(2, 4).value).toBe('Sede Principal');
-        expect(hoja.getCell(2, 10).value).toBe(4);
-        expect(hoja.getCell(2, 11).value).toBe(12000);
-        expect(hoja.getCell(2, 17).value).toBe('2026-11-21 10:30:00');
+        const ahora = new Date();
+        expect(hoja.getCell(2, 1).value).toBe('GAIRA MOTOS S.A.S');
+        expect(hoja.getCell(2, 2).value).toBe('AI');
+        expect(hoja.getCell(2, 3).value).toBe('1');
+        expect(hoja.getCell(2, 4).value).toBe('2026-11-21 00:00:00');
+        expect(hoja.getCell(2, 5).value).toBe('900581684');
+        expect(hoja.getCell(2, 6).value).toBe('1082883146');
+        expect(hoja.getCell(2, 7).value).toBe(notaMesActual(ahora));
+        expect(String(hoja.getCell(2, 7).value)).toMatch(
+            /^AJUSTE MES DE [A-Z]+$/
+        );
+        expect(hoja.getCell(2, 8).value).toBe(0);
+        expect(hoja.getCell(2, 9).value).toBe(0);
+        expect(hoja.getCell(2, 10).value).toBe('BRK-001');
+        expect(hoja.getCell(2, 11).value).toBe('BODEGA NORTE');
+        expect(hoja.getCell(2, 12).value).toBe('Und.');
+        expect(hoja.getCell(2, 13).value).toBe(4);
+        expect(hoja.getCell(2, 14).value).toBe(0);
+        expect(hoja.getCell(2, 15).value).toBe(0);
+        expect(hoja.getCell(2, 16).value).toBe(0);
+        expect(hoja.getCell(2, 17).value).toBe(0);
+        expect(hoja.getCell(2, 18).value).toBe(vencimientoMesActual(ahora));
+        expect(hoja.getCell(2, 19).value).toBeNull();
+        expect(hoja.getCell(2, 20).value).toBeNull();
+        expect(hoja.getCell(2, 21).value).toBeNull();
 
-        expect(hoja.getCell(3, 1).value).toBe('APROB-2');
-        expect(hoja.getCell(3, 4).value).toBe('Sede Inactiva');
-        expect(hoja.getCell(3, 11).value).toBeNull();
-        expect(hoja.getCell(3, 17).value).toBeNull();
+        expect(hoja.getCell(3, 4).value).toBe('2026-11-20 00:00:00');
+        expect(hoja.getCell(3, 10).value).toBe('FIL-002');
+        expect(hoja.getCell(3, 11).value).toBe('GAIRA');
+        expect(hoja.getCell(3, 12).value).toBe('Lt');
+        expect(hoja.getCell(3, 13).value).toBe(1);
         expect(hoja.getCell(4, 1).value).toBeNull();
 
+        expect(mockState.writes).toHaveLength(0);
+    });
+
+    it('filtra en memoria por revisado_en >= fecha_inicial y vacío exporta todos', async () => {
+        seedAprobados();
+
+        const conFiltro = await exportarAprobadosXlsx(
+            { fecha_inicial: '2026-11-21' },
+            ACTOR
+        );
+        expect(conFiltro.success).toBe(true);
+        expect(conFiltro.total).toBe(1);
+        const hoja = await leerHoja(conFiltro.contenidoBase64);
+        expect(hoja.getCell(2, 10).value).toBe('BRK-001');
+        expect(hoja.getCell(3, 1).value).toBeNull();
+
+        const fueraDeRango = await exportarAprobadosXlsx(
+            { fecha_inicial: '2026-11-22' },
+            ACTOR
+        );
+        expect(fueraDeRango.success).toBe(true);
+        expect(fueraDeRango.total).toBe(0);
+
+        const vacio = await exportarAprobadosXlsx(
+            { fecha_inicial: '' },
+            ACTOR
+        );
+        expect(vacio.total).toBe(2);
+
+        const invalido = await exportarAprobadosXlsx(
+            { fecha_inicial: '21/11/2026' },
+            ACTOR
+        );
+        expect(invalido.success).toBe(false);
+
+        const invalidoCalendario = await exportarAprobadosXlsx(
+            { fecha_inicial: '2026-02-30' },
+            ACTOR
+        );
+        expect(invalidoCalendario.success).toBe(false);
+
+        const parametrosInvalidos = await exportarAprobadosXlsx([], ACTOR);
+        expect(parametrosInvalidos.success).toBe(false);
+    });
+
+    it('resuelve legacy por referencia y acepta revisado_en Timestamp-like en el filtro', async () => {
+        mockState.docs.set('conteos_pendientes_repuestos/LEGACY-1', {
+            estado: 'aprobado',
+            referencia_confirmada: 'LEG-001',
+            cantidad_contada: 2,
+            revisado_en: {
+                toDate: () => new Date('2026-12-01T15:00:00.000Z'),
+            },
+            creado_en: new Date('2026-12-01T05:00:00.000Z'),
+        });
+        mockState.docs.set('inventario_repuestos/REP-LEG-1', {
+            referencia: 'LEG-001',
+            bodega: 'BODEGA LEGACY',
+            unidad_medida: 'unidad',
+        });
+
+        const resultado = await exportarAprobadosXlsx(
+            { fecha_inicial: '2026-12-01' },
+            ACTOR
+        );
+        expect(resultado.success).toBe(true);
+        expect(resultado.total).toBe(1);
+        const hoja = await leerHoja(resultado.contenidoBase64);
+        expect(hoja.getCell(2, 10).value).toBe('LEG-001');
+        expect(hoja.getCell(2, 11).value).toBe('BODEGA LEGACY');
+        expect(hoja.getCell(2, 12).value).toBe('Und.');
+    });
+
+    it('aplica fallback GAIRA/Und. con warn forense cuando no resuelve repuesto', async () => {
+        mockState.docs.set('conteos_pendientes_repuestos/HUERFANO-1', {
+            estado: 'aprobado',
+            referencia_confirmada: 'NO-EXISTE',
+            cantidad_contada: 3,
+            inventario_documento_id: 'NO-EXISTE',
+            creado_en: new Date('2026-11-30T05:00:00.000Z'),
+        });
+        mockState.docs.set('conteos_pendientes_repuestos/AMBIGUO-1', {
+            estado: 'aprobado',
+            referencia_confirmada: 'DUP-001',
+            cantidad_contada: 5,
+            creado_en: new Date('2026-11-29T05:00:00.000Z'),
+        });
+        mockState.docs.set('inventario_repuestos/DUP-A', {
+            referencia: 'DUP-001',
+            bodega: 'BODEGA A',
+            unidad_medida: 'unidad',
+        });
+        mockState.docs.set('inventario_repuestos/DUP-B', {
+            referencia: 'DUP-001',
+            bodega: 'BODEGA B',
+            unidad_medida: 'litro',
+        });
+        mockState.docs.set('conteos_pendientes_repuestos/UNIDAD-RARA', {
+            estado: 'aprobado',
+            referencia_confirmada: 'RARA-001',
+            cantidad_contada: 1,
+            inventario_documento_id: 'RARA-001',
+            creado_en: new Date('2026-11-28T05:00:00.000Z'),
+        });
+        mockState.docs.set('inventario_repuestos/RARA-001', {
+            referencia: 'RARA-001',
+            bodega: 'BODEGA RARA',
+            unidad_medida: 'caja',
+        });
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        const resultado = await exportarAprobadosXlsx({}, ACTOR);
+        expect(resultado.success).toBe(true);
+        expect(resultado.total).toBe(3);
+        const hoja = await leerHoja(resultado.contenidoBase64);
+
+        const filas = [2, 3, 4].map((fila) => ({
+            producto: hoja.getCell(fila, 10).value,
+            bodega: hoja.getCell(fila, 11).value,
+            unidad: hoja.getCell(fila, 12).value,
+        }));
+        expect(filas).toEqual(
+            expect.arrayContaining([
+                {
+                    producto: 'NO-EXISTE',
+                    bodega: 'GAIRA',
+                    unidad: 'Und.',
+                },
+                {
+                    producto: 'DUP-001',
+                    bodega: 'GAIRA',
+                    unidad: 'Und.',
+                },
+                {
+                    producto: 'RARA-001',
+                    bodega: 'BODEGA RARA',
+                    unidad: 'Und.',
+                },
+            ])
+        );
+
+        expect(warn).toHaveBeenCalledWith(
+            '[inventario] Repuesto no encontrado por inventario_documento_id en export WO; se usará fallback:',
+            expect.objectContaining({
+                id: 'HUERFANO-1',
+                inventario_documento_id: 'NO-EXISTE',
+            })
+        );
+        expect(warn).toHaveBeenCalledWith(
+            '[inventario] Referencia legacy ambigua en export WO; se usará fallback:',
+            expect.objectContaining({
+                id: 'AMBIGUO-1',
+                referencia_confirmada: 'DUP-001',
+                coincidencias: 2,
+            })
+        );
+        expect(warn).toHaveBeenCalledWith(
+            '[inventario] Bodega no resuelta en export WO; se usará fallback:',
+            expect.objectContaining({
+                id: 'HUERFANO-1',
+                campo: 'bodega',
+                fallback: 'GAIRA',
+            })
+        );
+        expect(warn).toHaveBeenCalledWith(
+            '[inventario] Unidad de medida no resuelta en export WO; se usará fallback:',
+            expect.objectContaining({
+                id: 'UNIDAD-RARA',
+                referencia_confirmada: 'RARA-001',
+                campo: 'unidad_medida',
+                valor: 'caja',
+                fallback: 'Und.',
+            })
+        );
         expect(mockState.writes).toHaveLength(0);
     });
 
@@ -3182,17 +3387,64 @@ describe('QWEN-WEB-20261222-001 P1 exportarAprobadosXlsx', () => {
         expect(mockState.writes).toHaveLength(0);
     });
 
-    it('usa Sede no disponible si falla la lectura de sedes', async () => {
-        seedAprobados();
-        mockState.setFallaSedes(true);
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    it('helpers WO: nota, vencimiento, unidad, celdas y validación', () => {
+        expect(
+            notaMesActual(new Date('2026-12-15T12:00:00.000Z'))
+        ).toBe('AJUSTE MES DE DICIEMBRE');
+        expect(
+            notaMesActual(new Date('2026-12-31T15:00:00.000Z'))
+        ).toBe('AJUSTE MES DE DICIEMBRE');
+        expect(
+            notaMesActual(new Date('2027-01-05T12:00:00.000Z'))
+        ).toBe('AJUSTE MES DE ENERO');
 
-        const resultado = await exportarAprobadosXlsx({}, ACTOR);
-        expect(resultado.success).toBe(true);
-        expect(warn).toHaveBeenCalledWith(
-            '[inventario] No se pudieron cargar las sedes para export XLSX; se usará fallback:',
-            expect.any(Error)
+        expect(
+            vencimientoMesActual(new Date('2026-12-15T12:00:00.000Z'))
+        ).toBe('31/12/2026');
+        expect(
+            vencimientoMesActual(new Date('2027-01-05T12:00:00.000Z'))
+        ).toBe('31/01/2027');
+        expect(
+            vencimientoMesActual(new Date('2028-02-10T12:00:00.000Z'))
+        ).toBe('29/02/2028');
+        // 2027-01-01T02:00Z sigue siendo 31/12/2026 en America/Bogota.
+        expect(
+            vencimientoMesActual(new Date('2027-01-01T02:00:00.000Z'))
+        ).toBe('31/12/2026');
+
+        expect(normalizarUnidadMedidaWo('unidad')).toBe('Und.');
+        expect(normalizarUnidadMedidaWo('litro')).toBe('Lt');
+        expect(normalizarUnidadMedidaWo('caja')).toBe('Und.');
+        expect(normalizarUnidadMedidaWo(null)).toBe('Und.');
+
+        expect(esFechaInicialValida('')).toBe(true);
+        expect(esFechaInicialValida('2026-12-01')).toBe(true);
+        expect(esFechaInicialValida('2026-02-30')).toBe(false);
+        expect(esFechaInicialValida('01/12/2026')).toBe(false);
+        expect(esFechaInicialValida(undefined)).toBe(false);
+
+        const fila = normalizarConteoWo(
+            'APROB-1',
+            {
+                creado_en: new Date('2026-11-21T05:00:00.000Z'),
+                referencia_confirmada: 'BRK-001',
+                cantidad_contada: 4,
+            },
+            {
+                bodega: 'BODEGA NORTE',
+                unidadMedida: 'Und.',
+                nota: 'AJUSTE MES DE DICIEMBRE',
+                vencimiento: '31/12/2026',
+            }
         );
+        const celdas = aCeldasWo(fila);
+        expect(celdas).toHaveLength(21);
+        expect(celdas[0]).toBe('GAIRA MOTOS S.A.S');
+        expect(celdas[9]).toBe('BRK-001');
+        expect(celdas[12]).toBe(4);
+        expect(celdas[18]).toBeNull();
+        expect(celdas[19]).toBeNull();
+        expect(celdas[20]).toBeNull();
     });
 
     it('formatea fechas Bogotá y convierte Timestamp-like', () => {

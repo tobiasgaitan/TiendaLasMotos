@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.49",
+  "canonical_version": "v8.9.50",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-29T00:36:40.437Z",
+  "live_verified_at": "2026-12-29T23:43:22.548Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 338834,
-    "sha256": "fff592ff5864a99e74f034b4a2beca45e459cedc9197cc3bbe8d55b7963767fd"
+    "bytes": 339747,
+    "sha256": "edc07b27ab9a30bda3d4ddb7ce9b00346ad2c899ce4f12ddebdcbb68dbbf0613"
   },
-  "last_addendum": "§34.72",
+  "last_addendum": "§34.73",
   "genesis": false,
   "collections": [
     {
@@ -25,24 +25,20 @@
     {
       "name": "conteos_pendientes_repuestos",
       "append_only": false,
-      "n_previo": 60,
-      "altas_gobernadas": 25,
+      "n_previo": 85,
+      "altas_gobernadas": 0,
       "exclusiones": 0,
       "n_actual": 85,
-      "evidence": [
-        "PSD-WEB-UX-PRESUPUESTO-001-002-003"
-      ]
+      "evidence": []
     },
     {
       "name": "fotos_inventario",
       "append_only": false,
-      "n_previo": 60,
-      "altas_gobernadas": 25,
+      "n_previo": 85,
+      "altas_gobernadas": 0,
       "exclusiones": 0,
       "n_actual": 85,
-      "evidence": [
-        "PSD-WEB-UX-PRESUPUESTO-001-002-003"
-      ]
+      "evidence": []
     },
     {
       "name": "historial_auditoria_inventario",
@@ -146,12 +142,12 @@
     {
       "name": "prospectos",
       "append_only": false,
-      "n_previo": 40,
-      "altas_gobernadas": 4,
+      "n_previo": 44,
+      "altas_gobernadas": 1,
       "exclusiones": 0,
-      "n_actual": 44,
+      "n_actual": 45,
       "evidence": [
-        "PSD-WEB-UX-PRESUPUESTO-001-002-003"
+        "WEB-INV-EXPORT-WORLD-OFFICE-001"
       ]
     },
     {
@@ -566,6 +562,16 @@
       "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001",
       "addendum": "§34.72",
       "title": "Cierre operativo: seed de matriz ejecutado y verificado físicamente",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-EXPORT-WORLD-OFFICE-001",
+      "addendum": "§34.73",
+      "title": "Exportación XLSX formato World Office y filtro por fecha de aprobación",
       "docs": [
         "SSOT",
         "STATE",

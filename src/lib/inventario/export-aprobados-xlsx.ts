@@ -1,52 +1,74 @@
 /**
- * QWEN-WEB-20261222-001 — P1: helpers puros del export XLSX de aprobados.
- *
- * D1 congelado: 17 columnas literales, fechas `YYYY-MM-DD HH:mm:ss` en
- * America/Bogota y `null` como celda vacía. Sin SDK: testeable en Node.
+ * Helpers puros del export XLSX de conteos aprobados en formato World Office
+ * (21 columnas). Fechas en America/Bogota y `null` como celda vacía.
+ * Sin SDK: testeable en Node.
  */
 
-export const COLUMNAS_D1_APROBADOS = [
-    'ID conteo',
-    'Fecha creación',
-    'Estado',
-    'Sede',
-    'Asesor email',
-    'Asesor UID',
-    'Referencia sugerida',
-    'Referencia confirmada',
-    'Descripción',
-    'Cantidad contada',
-    'Precio etiqueta física',
-    'Ubicación',
-    'Anotaciones',
-    'Foto URL',
-    'Documento inventario',
-    'Revisado por',
-    'Fecha revisión',
+export const EMPRESA_WO = 'GAIRA MOTOS S.A.S';
+export const TIPO_DOCUMENTO_WO = 'AI';
+export const DOCUMENTO_NUMERO_WO = '1';
+export const ELABORADO_WO = '900581684';
+export const DESTINO_WO = '1082883146';
+export const BODEGA_FALLBACK_WO = 'GAIRA';
+export const UNIDAD_FALLBACK_WO = 'Und.';
+
+export const COLUMNAS_WO_APROBADOS = [
+    'Empresa',
+    'Tipo Documento',
+    'Documento Número',
+    'Fecha',
+    'Elaborado',
+    'Destino',
+    'Nota',
+    'Verificado',
+    'Anulado',
+    'Producto',
+    'Bodega',
+    'UnidadDeMedida',
+    'Cantidad fisico',
+    'Cantidad sistema',
+    'IVA',
+    'Valor Unitario',
+    'Descuento',
+    'Vencimiento',
+    'Lote',
+    'Talla',
+    'Color',
 ] as const;
 
-export type ColumnaD1Aprobados = (typeof COLUMNAS_D1_APROBADOS)[number];
+export type ColumnaWoAprobados = (typeof COLUMNAS_WO_APROBADOS)[number];
 
 export type CeldaXlsx = string | number | null;
 
-export interface FilaAprobadoXlsx {
-    idConteo: string;
-    fechaCreacion: string;
-    estado: string;
-    sede: string;
-    asesorEmail: string;
-    asesorUid: string;
-    referenciaSugerida: string;
-    referenciaConfirmada: string;
-    descripcion: string;
-    cantidadContada: number | null;
-    precioEtiquetaFisica: number | null;
-    ubicacion: string;
-    anotaciones: string;
-    fotoUrl: string;
-    documentoInventario: string;
-    revisadoPor: string;
-    fechaRevision: string;
+export interface FilaWoXlsx {
+    empresa: string;
+    tipoDocumento: string;
+    documentoNumero: string;
+    fecha: string;
+    elaborado: string;
+    destino: string;
+    nota: string;
+    verificado: number;
+    anulado: number;
+    producto: string;
+    bodega: string;
+    unidadMedida: string;
+    cantidadFisico: number | null;
+    cantidadSistema: number;
+    iva: number;
+    valorUnitario: number;
+    descuento: number;
+    vencimiento: string;
+    lote: string;
+    talla: string;
+    color: string;
+}
+
+export interface ResolucionRepuestoWo {
+    bodega: string;
+    unidadMedida: string;
+    nota: string;
+    vencimiento: string;
 }
 
 export interface ExportarAprobadosXlsxResult {
@@ -57,6 +79,24 @@ export interface ExportarAprobadosXlsxResult {
     total?: number;
 }
 
+// Nombres de mes específicos del formato World Office (no hay utilidad compartida).
+const MESES_ES = [
+    'ENERO',
+    'FEBRERO',
+    'MARZO',
+    'ABRIL',
+    'MAYO',
+    'JUNIO',
+    'JULIO',
+    'AGOSTO',
+    'SEPTIEMBRE',
+    'OCTUBRE',
+    'NOVIEMBRE',
+    'DICIEMBRE',
+] as const;
+
+const PATRON_FECHA_ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
+
 function texto(value: unknown): string {
     return typeof value === 'string' ? value : '';
 }
@@ -65,7 +105,7 @@ function numeroONull(value: unknown): number | null {
     return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-function aFecha(value: unknown): Date | null {
+export function aFecha(value: unknown): Date | null {
     if (value === null || value === undefined) return null;
     if (value instanceof Date) {
         return Number.isNaN(value.getTime()) ? null : value;
@@ -112,7 +152,7 @@ function partesFecha(
     return partes;
 }
 
-/** Formato D1: `YYYY-MM-DD HH:mm:ss` en America/Bogota; inválido → ''. */
+/** Formato WO: `YYYY-MM-DD HH:mm:ss` en America/Bogota; inválido → ''. */
 export function formatearFechaBogota(value: unknown): string {
     const fecha = aFecha(value);
     if (!fecha) return '';
@@ -126,83 +166,104 @@ export function estampaArchivoBogota(fecha: Date): string {
     return `${p.year}${p.month}${p.day}-${p.hour}${p.minute}${p.second}`;
 }
 
-/**
- * Resuelve el nombre de sede con fallbacks forenses:
- * sin sede_id → `Sin sede`; no encontrada → `Sede no disponible` + warn.
- */
-export function resolverNombreSede(
-    sedeId: string,
-    nombres: Map<string, string>,
-    sedesCargadas: boolean,
-    contexto: { id: string; inventarioDocumentoId: string }
-): string {
-    if (!sedeId) return 'Sin sede';
-
-    const nombre = nombres.get(sedeId);
-    if (nombre) return nombre;
-
-    if (sedesCargadas) {
-        console.warn('[inventario] Sede no resuelta en export aprobados:', {
-            sedeId,
-            id: contexto.id,
-            inventarioDocumentoId: contexto.inventarioDocumentoId,
-        });
-    }
-    return 'Sede no disponible';
+/** Nota World Office: `AJUSTE MES DE [MES]` según el mes en Bogotá. */
+export function notaMesActual(fechaEjecucion: Date): string {
+    const p = partesFecha(fechaEjecucion, 'America/Bogota');
+    const mes = MESES_ES[Number(p.month) - 1] ?? '';
+    return `AJUSTE MES DE ${mes}`;
 }
 
-/** Normaliza un documento de conteo a fila D1. */
-export function normalizarConteoAprobado(
+/** Vencimiento World Office: último día del mes en Bogotá, `dd/mm/yyyy`. */
+export function vencimientoMesActual(fechaEjecucion: Date): string {
+    const p = partesFecha(fechaEjecucion, 'America/Bogota');
+    const anio = Number(p.year);
+    const mes = Number(p.month);
+    const ultimoDia = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+    return `${String(ultimoDia).padStart(2, '0')}/${p.month}/${p.year}`;
+}
+
+/** Normaliza `unidad_medida` de Firestore al vocabulario de World Office. */
+export function normalizarUnidadMedidaWo(valor: unknown): string {
+    const normalizado = texto(valor).trim().toLowerCase();
+    if (normalizado === 'unidad') return 'Und.';
+    if (normalizado === 'litro') return 'Lt';
+    return UNIDAD_FALLBACK_WO;
+}
+
+export function normalizarConteoWo(
     id: string,
     data: Record<string, unknown>,
-    nombresSedes: Map<string, string>,
-    sedesCargadas: boolean
-): FilaAprobadoXlsx {
-    const inventarioDocumentoId = texto(data.inventario_documento_id);
-    const sedeId = texto(data.sede_id);
+    resolucion: ResolucionRepuestoWo
+): FilaWoXlsx {
+    void id;
+    const cantidad = numeroONull(data.cantidad_contada);
     return {
-        idConteo: id,
-        fechaCreacion: formatearFechaBogota(data.creado_en),
-        estado: texto(data.estado),
-        sede: resolverNombreSede(sedeId, nombresSedes, sedesCargadas, {
-            id,
-            inventarioDocumentoId,
-        }),
-        asesorEmail: texto(data.asesor_email),
-        asesorUid: texto(data.asesor_uid),
-        referenciaSugerida: texto(data.referencia_sugerida),
-        referenciaConfirmada: texto(data.referencia_confirmada),
-        descripcion: texto(data.descripcion),
-        cantidadContada: numeroONull(data.cantidad_contada),
-        precioEtiquetaFisica: numeroONull(data.precio_etiqueta_fisica),
-        ubicacion: texto(data.ubicacion),
-        anotaciones: texto(data.anotaciones),
-        fotoUrl: texto(data.foto_url),
-        documentoInventario: inventarioDocumentoId,
-        revisadoPor: texto(data.revisado_por),
-        fechaRevision: formatearFechaBogota(data.revisado_en),
+        empresa: EMPRESA_WO,
+        tipoDocumento: TIPO_DOCUMENTO_WO,
+        documentoNumero: DOCUMENTO_NUMERO_WO,
+        fecha: formatearFechaBogota(data.creado_en),
+        elaborado: ELABORADO_WO,
+        destino: DESTINO_WO,
+        nota: resolucion.nota,
+        verificado: 0,
+        anulado: 0,
+        producto: texto(data.referencia_confirmada),
+        bodega: resolucion.bodega,
+        unidadMedida: resolucion.unidadMedida,
+        cantidadFisico: cantidad,
+        cantidadSistema: 0,
+        iva: 0,
+        valorUnitario: 0,
+        descuento: 0,
+        vencimiento: resolucion.vencimiento,
+        lote: '',
+        talla: '',
+        color: '',
     };
 }
 
-/** Orden literal D1 (17 celdas). `null` se traduce a celda vacía. */
-export function aCeldasD1(fila: FilaAprobadoXlsx): CeldaXlsx[] {
+/** Orden literal World Office (21 celdas). `null` se traduce a celda vacía. */
+export function aCeldasWo(fila: FilaWoXlsx): CeldaXlsx[] {
+    const textoONull = (valor: string): string | null =>
+        valor === '' ? null : valor;
     return [
-        fila.idConteo === '' ? null : fila.idConteo,
-        fila.fechaCreacion === '' ? null : fila.fechaCreacion,
-        fila.estado === '' ? null : fila.estado,
-        fila.sede === '' ? null : fila.sede,
-        fila.asesorEmail === '' ? null : fila.asesorEmail,
-        fila.asesorUid === '' ? null : fila.asesorUid,
-        fila.referenciaSugerida === '' ? null : fila.referenciaSugerida,
-        fila.referenciaConfirmada === '' ? null : fila.referenciaConfirmada,
-        fila.descripcion === '' ? null : fila.descripcion,
-        fila.cantidadContada,
-        fila.precioEtiquetaFisica,
-        fila.ubicacion === '' ? null : fila.ubicacion,
-        fila.anotaciones === '' ? null : fila.anotaciones,
-        fila.fotoUrl === '' ? null : fila.fotoUrl,
-        fila.documentoInventario === '' ? null : fila.documentoInventario,
-        fila.revisadoPor === '' ? null : fila.revisadoPor,
-        fila.fechaRevision === '' ? null : fila.fechaRevision,
+        textoONull(fila.empresa),
+        textoONull(fila.tipoDocumento),
+        textoONull(fila.documentoNumero),
+        textoONull(fila.fecha),
+        textoONull(fila.elaborado),
+        textoONull(fila.destino),
+        textoONull(fila.nota),
+        fila.verificado,
+        fila.anulado,
+        textoONull(fila.producto),
+        textoONull(fila.bodega),
+        textoONull(fila.unidadMedida),
+        fila.cantidadFisico,
+        fila.cantidadSistema,
+        fila.iva,
+        fila.valorUnitario,
+        fila.descuento,
+        textoONull(fila.vencimiento),
+        textoONull(fila.lote),
+        textoONull(fila.talla),
+        textoONull(fila.color),
     ];
+}
+
+/** Acepta `''` (sin filtro) o una fecha calendario `YYYY-MM-DD`. */
+export function esFechaInicialValida(valor: unknown): boolean {
+    if (valor === '') return true;
+    if (typeof valor !== 'string') return false;
+    const coincidencia = PATRON_FECHA_ISO.exec(valor);
+    if (!coincidencia) return false;
+    const anio = Number(coincidencia[1]);
+    const mes = Number(coincidencia[2]);
+    const dia = Number(coincidencia[3]);
+    const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+    return (
+        fecha.getUTCFullYear() === anio &&
+        fecha.getUTCMonth() === mes - 1 &&
+        fecha.getUTCDate() === dia
+    );
 }

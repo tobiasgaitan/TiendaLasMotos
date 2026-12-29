@@ -1,5 +1,5 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.49; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Versión del Stack & Hitos:** v8.9.50; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
 **Última Actualización:** 2026-12-28
 **Estado:** v8.9.47 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO END-TO-END (código §34.62 + UAT runtime beta 6/6 §34.62.1); WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
 **Índice OBS:** consolidado de OBS cerradas, absorbidas y abiertas en §34.61; texto íntegro del header histórico L4–L5 preservado byte-idéntico en §34.61.A.
@@ -2718,3 +2718,9 @@ Ledger append-only intacto; cero purgas, backfills ni migraciones de datos de ne
 God Nodes (require-permiso.ts, run-action.ts) sin cambios de firma.
 firestore.rules byte-idéntico (regla propia ya existente en líneas 153-158).
 Hard-check de rol admin/superadmin en las 4 actions intacto (auditor con read en matriz sigue bloqueado a nivel de action, certificado por test C-A.2).
+
+§34.73 — WEB-INV-EXPORT-WORLD-OFFICE-001 — Exportación XLSX formato World Office y filtro por fecha de aprobación (2026-12-30)
+Estado: CERRADO END-TO-END (código + tests de integración + gates locales PASS; UAT manual beta pendiente de Director).
+Versión: v8.9.50 (bump documental anclado a línea 2; NUNCA sed global).
+Alcance: Reemplazo del formato D1 (17 columnas) por el formato de importación World Office (21 columnas) en exportarAprobadosXlsx. Mapeo de estáticos (Empresa, Tipo Documento, Elaborado, Destino), dinámicos (Producto, Bodega, UnidadDeMedida, Cantidad fisico, Fecha, Nota, Vencimiento) y fallback forense para conteos legacy. Filtro en memoria por revisado_en >= fecha_inicial (UI input date). Lectura de inventario_repuestos en lotes CHUNK_IN = 10 (límite Firestore).
+Invariantes: NAMING LOCK intacto; cero escrituras Firestore; ledger append-only intacto; God Nodes sin tocar.

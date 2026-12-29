@@ -1,5 +1,5 @@
 /**
- * QWEN-WEB-20261222-001 — P1: generación XLSX de conteos aprobados.
+ * Generación XLSX de conteos aprobados en formato World Office.
  *
  * SOLO servidor: importa `exceljs` y únicamente se carga desde la Server Action
  * `actions/exportarAprobadosXlsx.ts` mediante `await import('../xlsx')`.
@@ -7,9 +7,9 @@
  */
 
 import {
-    COLUMNAS_D1_APROBADOS,
-    aCeldasD1,
-    type FilaAprobadoXlsx,
+    COLUMNAS_WO_APROBADOS,
+    aCeldasWo,
+    type FilaWoXlsx,
 } from '@/lib/inventario/export-aprobados-xlsx';
 
 // 🛡️ Mismo blindaje de empaquetado que informes/xlsx.ts (firebase-frameworks +
@@ -18,12 +18,13 @@ import {
 // @ts-ignore - Dynamic require for ESM compatibility
 const ExcelJS = eval("require('exceljs')") as typeof import('exceljs');
 
-const ANCHOS_D1: number[] = [
-    38, 22, 14, 22, 28, 30, 18, 18, 34, 16, 20, 20, 30, 44, 24, 28, 22,
+const ANCHOS_WO: number[] = [
+    20, 14, 16, 22, 14, 14, 30, 11, 11, 20, 20, 20, 14, 14, 14, 14, 14, 14, 10,
+    10, 10,
 ];
 
 export async function construirXlsxAprobados(
-    filas: FilaAprobadoXlsx[]
+    filas: FilaWoXlsx[]
 ): Promise<Buffer> {
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'Tienda Las Motos';
@@ -32,9 +33,9 @@ export async function construirXlsxAprobados(
     const hoja = workbook.addWorksheet('Aprobados');
     hoja.views = [{ state: 'frozen', ySplit: 1 }];
 
-    const encabezado = hoja.addRow([...COLUMNAS_D1_APROBADOS]);
+    const encabezado = hoja.addRow([...COLUMNAS_WO_APROBADOS]);
     encabezado.height = 20;
-    for (let columna = 1; columna <= COLUMNAS_D1_APROBADOS.length; columna += 1) {
+    for (let columna = 1; columna <= COLUMNAS_WO_APROBADOS.length; columna += 1) {
         const celda = encabezado.getCell(columna);
         celda.font = { bold: true, color: { argb: 'FFFFFFFF' } };
         celda.fill = {
@@ -43,16 +44,16 @@ export async function construirXlsxAprobados(
             fgColor: { argb: 'FF991B1B' },
         };
         celda.alignment = { vertical: 'middle', horizontal: 'left' };
-        hoja.getColumn(columna).width = ANCHOS_D1[columna - 1];
+        hoja.getColumn(columna).width = ANCHOS_WO[columna - 1];
     }
 
     for (const fila of filas) {
-        const agregada = hoja.addRow(aCeldasD1(fila));
-        for (let columna = 1; columna <= COLUMNAS_D1_APROBADOS.length; columna += 1) {
+        const agregada = hoja.addRow(aCeldasWo(fila));
+        for (let columna = 1; columna <= COLUMNAS_WO_APROBADOS.length; columna += 1) {
             const celda = agregada.getCell(columna);
             celda.alignment = {
                 vertical: 'top',
-                wrapText: columna === 9 || columna === 13,
+                wrapText: columna === 7,
             };
         }
     }

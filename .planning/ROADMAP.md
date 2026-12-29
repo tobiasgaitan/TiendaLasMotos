@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.49
+**Versión Canónica Vigente:** v8.9.50
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -595,3 +595,9 @@
 ### WEB-INV-053-PERMISO-REUTILIZADO-001 — Cierre operativo (2026-12-29)
 - [x] Seed de matriz ejecutado y verificado físicamente (scripts/seed-permissions-categorias.ts)
 - [x] Estado físico: superadmin/admin CRUD, auditor read, resto AUSENTE
+
+### WEB-INV-EXPORT-WORLD-OFFICE-001 — Export XLSX World Office y filtro por fecha (2026-12-30)
+- [x] Export XLSX de conteos aprobados en formato World Office (21 columnas, estáticos y dinámicos)
+- [x] Filtro por `revisado_en >= fecha_inicial` en UI y fallback legacy por `referencia_confirmada` (`CHUNK_IN = 10`)
+- [x] Tests de integración, gates locales PASS y 4 fixes antislop AFTER
+- [ ] UAT manual beta pendiente de Director
