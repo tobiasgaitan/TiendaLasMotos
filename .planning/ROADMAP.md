@@ -591,3 +591,7 @@
 ### WEB-INV-053-PERMISO-REUTILIZADO-001 (2026-12-29)
 - [x] Separación semántica de categorias_repuestos (código + tests + gates locales PASS)
 - [ ] Seed de matriz pendiente de ejecución manual del Director (scripts/seed-permissions-categorias.ts)
+
+### WEB-INV-053-PERMISO-REUTILIZADO-001 — Cierre operativo (2026-12-29)
+- [x] Seed de matriz ejecutado y verificado físicamente (scripts/seed-permissions-categorias.ts)
+- [x] Estado físico: superadmin/admin CRUD, auditor read, resto AUSENTE

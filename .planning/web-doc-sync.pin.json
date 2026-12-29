@@ -10,7 +10,7 @@
     "bytes": 336934,
     "sha256": "19b4dd9375be69dcb5a631e5296dc2a2be1ed1e4a6a84438937f8c869c302a60"
   },
-  "last_addendum": "§34.71",
+  "last_addendum": "§34.72",
   "genesis": false,
   "collections": [
     {
@@ -556,6 +556,16 @@
       "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001",
       "addendum": "§34.71",
       "title": "Separación semántica de categorias_repuestos de inventario_repuestos en la matriz de permisos",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001",
+      "addendum": "§34.72",
+      "title": "Cierre operativo: seed de matriz ejecutado y verificado físicamente",
       "docs": [
         "SSOT",
         "STATE",

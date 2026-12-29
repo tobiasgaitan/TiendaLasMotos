@@ -539,3 +539,9 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - 4 Server Actions migradas; gating cliente (page.tsx + sidebar-visibility.ts) migrado.
 - Script de semilla aditiva creado (scripts/seed-permissions-categorias.ts); pendiente ejecución manual del Director antes de promover a main.
 - Tests: 562 unit + 113 render; gates locales PASS.
+
+## Cierre operativo WEB-INV-053-PERMISO-REUTILIZADO-001 (2026-12-29)
+- Seed ejecutado: GCLOUD_PROJECT=tiendalasmotos npx tsx scripts/seed-permissions-categorias.ts
+- Estado físico verificado: superadmin/admin CRUD, auditor read, resto AUSENTE.
+- DOCS: 7 (sin documentos nuevos; D3 intacto).
+- Error tiendalasmotos-beta: no-op (proyecto GCP inexistente; beta/prod comparten Firestore tiendalasmotos).

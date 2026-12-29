@@ -2689,3 +2689,32 @@ Ledger append-only intacto; cero purgas, backfills ni migraciones de datos de ne
 God Nodes (require-permiso.ts, run-action.ts) sin cambios de firma.
 firestore.rules byte-idéntico (regla propia ya existente en líneas 153-158).
 Hard-check de rol admin/superadmin en las 4 actions intacto (auditor con read en matriz sigue bloqueado a nivel de action, certificado por test C-A.2).
+
+§34.72 — WEB-INV-053-PERMISO-REUTILIZADO-001 — Cierre operativo: seed de matriz ejecutado y verificado (2026-12-29)
+Estado: CERRADO END-TO-END (2026-12-29); código commiteado en cce3ef2; seed ejecutado y verificado físicamente.
+Versión: se mantiene v8.9.49 sin bump (precedente §34.13/§34.18/§34.19; fix de permisos sin cambio de UI visible ni lógica de negocio).
+Inserción: aditiva al final del documento; §1–§34.71 permanecen byte-idénticas.
+
+A. Seed ejecutado
+Comando: GCLOUD_PROJECT=tiendalasmotos npx tsx scripts/seed-permissions-categorias.ts
+Resultado: superadmin/admin/auditor con categorias_repuestos; asesor/cobrador/inversor/admin_creditos AUSENTE.
+DOCS: 7 (sin documentos nuevos; D3 intacto).
+
+B. Estado físico post-seed (verificado)
+superadmin: {"acciones":["create","read","update","delete"]}
+admin: {"acciones":["create","read","update","delete"]}
+auditor: {"acciones":["read"]}
+admin_creditos: AUSENTE
+asesor: AUSENTE
+cobrador: AUSENTE
+inversor: AUSENTE
+
+C. Diagnóstico del error tiendalasmotos-beta
+El script intentó sembrar también el proyecto tiendalasmotos-beta, pero ese ID no existe como proyecto GCP (es solo un hosting site del proyecto tiendalasmotos). El error PERMISSION_DENIED con reason: CONSUMER_INVALID lo confirma. No-op, no desviación: beta y producción comparten el mismo Firestore (tiendalasmotos), por lo que el seed ya cubre ambos entornos.
+
+D. Invariantes
+NAMING LOCK intacto (categorias_repuestos, inventario_repuestos, COLECCIONES, DEFAULT_MATRIZ).
+Ledger append-only intacto; cero purgas, backfills ni migraciones de datos de negocio.
+God Nodes (require-permiso.ts, run-action.ts) sin cambios de firma.
+firestore.rules byte-idéntico (regla propia ya existente en líneas 153-158).
+Hard-check de rol admin/superadmin en las 4 actions intacto (auditor con read en matriz sigue bloqueado a nivel de action, certificado por test C-A.2).
