@@ -581,8 +581,8 @@
 - [x] **OBS-PSD-SECTION-34.61-COLLISION-001 → CERRADA CONCILIADA (§34.68):** colisión cosmética L2447 vs L2525; parser tolera ambos; append-only prohíbe renumeración.
 - [x] **Docs/pin:** SSOT §34.66, §34.67, §34.68 (instancia única cada uno); pin atómico v8.9.47 (`last_addendum` §34.68, milestones indexados); STATE y ROADMAP sincronizados.
 
-## WEB-UX-PRESUPUESTO-001/002/003 — Corrección UX del cotizador /presupuesto (§34.69; v8.9.49)
-- [x] **WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (2026-12-28; PRs #120/#121/#122; CI beta #342/#343/#344; UAT runtime 6/8 casos; PSD v8.9.49 §34.69).**
+## WEB-UX-PRESUPUESTO-001/002/003 — Corrección UX del cotizador /presupuesto (§34.69; v8.9.48)
+- [x] **WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (2026-12-28; PRs #120/#121/#122; CI beta #342/#343/#344; UAT runtime 6/8 casos; PSD v8.9.48 §34.69).**
 
 ### v8.9.49 (2026-12-29)
 - [x] Cierre OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001
