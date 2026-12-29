@@ -70,6 +70,28 @@ check('cobrador sin acceso a inventario de repuestos',
     !puede(M.cobrador, 'inventario_repuestos', 'read') &&
     !puede(M.cobrador, 'conteos_pendientes_repuestos', 'read') &&
     !puede(M.cobrador, 'fotos_inventario', 'read'));
+check('admin CRUD categorías de repuestos con delete',
+    puede(M.admin, 'categorias_repuestos', 'create') &&
+    puede(M.admin, 'categorias_repuestos', 'read') &&
+    puede(M.admin, 'categorias_repuestos', 'update') &&
+    puede(M.admin, 'categorias_repuestos', 'delete'));
+check('superadmin CRUD categorías de repuestos',
+    puede(M.superadmin, 'categorias_repuestos', 'create') &&
+    puede(M.superadmin, 'categorias_repuestos', 'read') &&
+    puede(M.superadmin, 'categorias_repuestos', 'update') &&
+    puede(M.superadmin, 'categorias_repuestos', 'delete'));
+check('auditor solo lee categorías de repuestos',
+    puede(M.auditor, 'categorias_repuestos', 'read') &&
+    !puede(M.auditor, 'categorias_repuestos', 'create') &&
+    !puede(M.auditor, 'categorias_repuestos', 'update') &&
+    !puede(M.auditor, 'categorias_repuestos', 'delete'));
+for (const rol of ['asesor', 'cobrador', 'inversor', 'admin_creditos'] as const) {
+    check(`${rol} sin acceso a categorías de repuestos`,
+        !puede(M[rol], 'categorias_repuestos', 'read') &&
+        !puede(M[rol], 'categorias_repuestos', 'create') &&
+        !puede(M[rol], 'categorias_repuestos', 'update') &&
+        !puede(M[rol], 'categorias_repuestos', 'delete'));
+}
 check('cobrador crea pagos', puede(M.cobrador, 'pagos_y_multas', 'create'));
 check('cobrador no crea creditos', !puede(M.cobrador, 'creditos', 'create'));
 check('cobrador no toca inversores', !puede(M.cobrador, 'pagos_inversores', 'read'));

@@ -7,8 +7,7 @@ import CategoriasTable from './CategoriasTable';
 /**
  * WEB-INV-053 — Página de gestión de categorías canónicas de repuestos.
  *
- * Solo admin/superadmin con `read` de inventario. El CRUD reutiliza el
- * permiso `inventario_repuestos` (deuda documentada en §34.31).
+ * Solo admin/superadmin con `read` sobre `categorias_repuestos`.
  */
 export default function InventarioCategoriasPage() {
     const { user, role, loading, puedeAccion } = useAuth();
@@ -36,10 +35,10 @@ export default function InventarioCategoriasPage() {
     }
 
     const esAdmin = role === 'admin' || role === 'superadmin';
-    const puedeLeer = puedeAccion('inventario_repuestos', 'read');
-    const puedeCrear = puedeAccion('inventario_repuestos', 'create');
-    const puedeEditar = puedeAccion('inventario_repuestos', 'update');
-    const puedeEliminar = puedeAccion('inventario_repuestos', 'delete');
+    const puedeLeer = puedeAccion('categorias_repuestos', 'read');
+    const puedeCrear = puedeAccion('categorias_repuestos', 'create');
+    const puedeEditar = puedeAccion('categorias_repuestos', 'update');
+    const puedeEliminar = puedeAccion('categorias_repuestos', 'delete');
 
     if (
         !esAdmin ||

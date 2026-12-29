@@ -62,9 +62,9 @@ export const MAPA_NODOS: Record<NodoSidebar, RequisitoNodo> = {
         accion: 'update',
         rolesPermitidos: ['admin', 'superadmin'],
     },
-    // WEB-INV-053 — CRUD de categorías canónicas (reusa el permiso de repuestos).
+    // WEB-INV-053 — CRUD de categorías canónicas.
     'inventario-categorias': {
-        coleccion: 'inventario_repuestos',
+        coleccion: 'categorias_repuestos',
         accion: 'update',
         rolesPermitidos: ['admin', 'superadmin'],
     },
