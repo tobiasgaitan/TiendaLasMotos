@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.47",
+  "canonical_version": "v8.9.48",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-28T15:54:19.753Z",
+  "live_verified_at": "2026-12-29T00:36:40.437Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 328609,
-    "sha256": "e50b5c66f717a501e5cfca335eab97c3094e160bf4a225ee42b5c66080604425"
+    "bytes": 331733,
+    "sha256": "43530e6b7d837c552337acc2af26f291545a4ce818aca1f8c5c940c6c564e3a5"
   },
-  "last_addendum": "§34.68",
+  "last_addendum": "§34.69",
   "genesis": false,
   "collections": [
     {
@@ -25,23 +25,23 @@
     {
       "name": "conteos_pendientes_repuestos",
       "append_only": false,
-      "n_previo": 59,
-      "altas_gobernadas": 1,
+      "n_previo": 60,
+      "altas_gobernadas": 25,
       "exclusiones": 0,
-      "n_actual": 60,
+      "n_actual": 85,
       "evidence": [
-        "BACKLOG-3-OBS-CLOSURE-001"
+        "PSD-WEB-UX-PRESUPUESTO-001-002-003"
       ]
     },
     {
       "name": "fotos_inventario",
       "append_only": false,
-      "n_previo": 59,
-      "altas_gobernadas": 1,
+      "n_previo": 60,
+      "altas_gobernadas": 25,
       "exclusiones": 0,
-      "n_actual": 60,
+      "n_actual": 85,
       "evidence": [
-        "BACKLOG-3-OBS-CLOSURE-001"
+        "PSD-WEB-UX-PRESUPUESTO-001-002-003"
       ]
     },
     {
@@ -147,10 +147,12 @@
       "name": "prospectos",
       "append_only": false,
       "n_previo": 40,
-      "altas_gobernadas": 0,
+      "altas_gobernadas": 4,
       "exclusiones": 0,
-      "n_actual": 40,
-      "evidence": []
+      "n_actual": 44,
+      "evidence": [
+        "PSD-WEB-UX-PRESUPUESTO-001-002-003"
+      ]
     },
     {
       "name": "anomalias",
@@ -524,6 +526,16 @@
       "ticket": "OBS-PSD-SECTION-34.61-COLLISION-001",
       "addendum": "§34.68",
       "title": "Cierre CONCILIADA de OBS-PSD-SECTION-34.61-COLLISION-001 (colisión cosmética §34.61)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-UX-PRESUPUESTO-001-002-003",
+      "addendum": "§34.69",
+      "title": "Corrección UX del cotizador /presupuesto (contraste, validación de perfil, bloqueo de menor, descuento 2% read-only)",
       "docs": [
         "SSOT",
         "STATE",

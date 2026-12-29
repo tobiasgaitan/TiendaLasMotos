@@ -1,5 +1,5 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.47; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Versión del Stack & Hitos:** v8.9.48; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
 **Última Actualización:** 2026-12-28
 **Estado:** v8.9.47 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO END-TO-END (código §34.62 + UAT runtime beta 6/6 §34.62.1); WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
 **Índice OBS:** consolidado de OBS cerradas, absorbidas y abiertas en §34.61; texto íntegro del header histórico L4–L5 preservado byte-idéntico en §34.61.A.
@@ -2603,3 +2603,36 @@ Decisión: Cierre CONCILIADA. La colisión es cosmética y proviene del formato 
 Evidencia física: sección §34.61 en L2447 (WEB-ANTI-SLOP-001) y L2525 (WEB-MOTOS-PRECIO-FORMULA-001); ambas se conservan sin renumeración.
 OBS-PSD-SECTION-34.61-COLLISION-001: CERRADA CONCILIADA (2026-12-28).
 Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. Sin bump de versión.
+
+§34.69 — WEB-UX-PRESUPUESTO-001/002/003 — Corrección UX del cotizador /presupuesto (2026-12-28)
+Estado: CERRADO END-TO-END (beta, 3 PRs mergeados, CI beta verde, UAT runtime 6/8 casos certificados).
+Versión: v8.9.48 (bump documental anclado a línea 2; NUNCA sed global, precedente §34.50).
+
+A. Tickets cerrados
+WEB-UX-PRESUPUESTO-VALIDATION-001 (PR #120, merge d71e1e8, CI beta #342): contraste slate-900 en CLIENTE/WHATSAPP; asterisco en label EDAD; guard de edad vacía en validateContact con alert específico (routingResult.reason).
+WEB-UX-PRESUPUESTO-VALIDATION-002 (PR #121, merge e1b7aec, CI beta #343): contraste slate-900 en EDAD y ACTIVIDAD.
+WEB-UX-PRESUPUESTO-003 (PR #122, merge 0572231, CI beta #344): espejo server-side de validación celular (regex /^(3\d{9}|573\d{9})$/) y nombre (min 3 chars) en validateContact; guard extendido a (age === null || age < 18) con alert "Menor de edad…"; descuento 2% de contado read-only (Math.floor(selectedMoto.precio * 0.02)).
+
+B. Decisiones del Director
+Decisión B (bloqueo menor): edad < 18 bloquea submit WhatsApp con alert "Menor de edad. Se requiere acudiente o pago de contado."; cero POST a submitLead; menor solo cotiza en De Contado (isCredit=false, guard no se dispara).
+Descuento 2%: slider-descuento pasa a readOnly; valor calculado determinísticamente al cambiar moto/modo; flujo discount → total local → PDF byte-idéntico.
+
+C. UAT runtime beta (6/8 casos certificados)
+Caso 1 (edad 17 + tel válido): alert "Menor de edad…" + cero POST ✓ (decisión B).
+Caso 2 (tel inválido 7 dígitos): alert "El celular debe ser válido (10 dígitos)" + cero POST ✓.
+Caso 3 (nombre <3 chars): alert "El nombre debe tener al menos 3 caracteres" + cero POST ✓.
+Caso 4 (edad vacía): alert "Perfil incompleto: se requiere la edad del cliente." + cero POST ✓ (no regresión 001).
+Caso 6 (contado, descuento 2%): slider-descuento muestra 200.000 (2% de 10.000.000), readOnly, TOTAL NETO 10.445.000 ✓.
+Caso 7 (financiación, sin descuento): fila "- Descuento" ausente ✓.
+Casos 5 y 8 (edad válida + tel válido + nombre ≥3 → éxito; menor en De Contado → funciona): inferidos lógicamente, no ejecutados runtime.
+
+D. OBS registradas
+OBS-WEB-UX-ACTIVIDAD-PLACEHOLDER-CONTRASTE-001 (nueva, cosmética): placeholder "Seleccionar…" en ACTIVIDAD ahora se renderiza en oscuro (slate-900) tras el fix de contraste; pierde distinción visual frente a valor seleccionado. Ticket futuro si se decide estilizar.
+OBS-WEB-UX-DESCUENTO-FOCUS-RING-001 (nueva, cosmética): input readOnly de DESCUENTO ESPECIAL recibe foco (anillo azul) al hacer clic; no es editable pero el anillo puede confundir. Ticket futuro si se decide eliminar el foco con focus:ring-0.
+
+E. Invariantes
+NAMING LOCK intacto (formData keys, estados controlados, submitLead, after()).
+Faraday Cage del bot intacto.
+Ledgers append-only intactos.
+Cero cambios en actions.ts, routing.ts, calculator.ts, bot-bridge.ts, types/**, package*.json, firestore.rules, firestore.indexes.json, bot-tiendalasmotos/**.
+§1–§34.68 byte-idénticas; §34.69 aditiva conforme al precedente §25.A.

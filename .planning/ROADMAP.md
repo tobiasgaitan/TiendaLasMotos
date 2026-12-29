@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.47
+**Versión Canónica Vigente:** v8.9.48
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -580,3 +580,6 @@
 - [x] **OBS-WEB-SEC-CSP-LH3-IMG-001 → CERRADA OBSOLETA (§34.67):** `grep lh3.googleusercontent` vacío en `src/`; CSP de `firebase.json` no incluye lh3.
 - [x] **OBS-PSD-SECTION-34.61-COLLISION-001 → CERRADA CONCILIADA (§34.68):** colisión cosmética L2447 vs L2525; parser tolera ambos; append-only prohíbe renumeración.
 - [x] **Docs/pin:** SSOT §34.66, §34.67, §34.68 (instancia única cada uno); pin atómico v8.9.47 (`last_addendum` §34.68, milestones indexados); STATE y ROADMAP sincronizados.
+
+## WEB-UX-PRESUPUESTO-001/002/003 — Corrección UX del cotizador /presupuesto (§34.69; v8.9.48)
+- [x] **WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (2026-12-28; PRs #120/#121/#122; CI beta #342/#343/#344; UAT runtime 6/8 casos; PSD v8.9.48 §34.69).**
