@@ -157,6 +157,14 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
 
     }, [selectedMotoId]); // Keeping only selectedMotoId to protect user autonomy.
 
+    // Director's rule: cash discount is fixed at 2% of the moto price.
+    useEffect(() => {
+        if (!selectedMoto) return;
+        const val = saleMode === 'cash' ? Math.floor(selectedMoto.precio * 0.02) : 0;
+        setDiscount(val);
+        setDiscountStr(val > 0 ? val.toLocaleString('es-CO') : "");
+    }, [saleMode, selectedMotoId]);
+
     // Calculate Quote
     useEffect(() => {
         if (!selectedMoto) return;
@@ -190,13 +198,29 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
     }, [selectedScenarioId, selectedFinancialId, months, downPayment, selectedMoto, soatRates, availableEntities, matrix, activeScenario, isCredit, isExempt, saleMode]);
 
     // Validation
-    const validateContact = () => {
+    const validateContact = (requireProfile = false) => {
         if (!userName.trim() || userPhone.length < 7) {
             alert("⚠️ Requerido: Por favor ingresa el Nombre Completo y WhatsApp del cliente.");
             return false;
         }
         if (!habeasAccepted) {
             alert("⚠️ Requerido: Debes aceptar la política de tratamiento de datos.");
+            return false;
+        }
+        // Mirror of submitLead's server-side rules so the user gets the
+        // specific reason instead of the generic catch alert.
+        if (requireProfile && !/^(3\d{9}|573\d{9})$/.test(userPhone.replace(/\D/g, ''))) {
+            alert("El celular debe ser válido (10 dígitos)");
+            return false;
+        }
+        if (requireProfile && userName.trim().length < 3) {
+            alert("El nombre debe tener al menos 3 caracteres");
+            return false;
+        }
+        // Empty or underage credit profiles block submit; no-quota leads still
+        // register as RECHAZADO_AUTO.
+        if (requireProfile && isCredit && (userProfile.age === null || userProfile.age === undefined || userProfile.age < 18)) {
+            alert(routingResult.reason || "Perfil incompleto: completa la edad del cliente antes de continuar.");
             return false;
         }
         return true;
@@ -233,7 +257,7 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
     // WhatsApp Handler [MODIFICADO PARA ORQUESTADOR IA]
     const handleWhatsapp = async () => {
         if (!quote || !selectedMoto) return;
-        if (!validateContact()) return;
+        if (!validateContact(true)) return;
 
         setIsSaving(true);
         const cleanPhone = userPhone.replace(/\D/g, '');
@@ -372,12 +396,12 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
                         <div>
                             <label htmlFor="slider-cliente" className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Cliente *</label>
                             <input id="slider-cliente" type="text" placeholder="Nombre Completo" value={userName} onChange={e => setUserName(e.target.value)}
-                                className="w-full p-3 border border-slate-300 rounded-xl text-sm font-bold" />
+                                className="w-full p-3 border border-slate-300 rounded-xl text-sm font-bold text-slate-900" />
                         </div>
                         <div>
                             <label htmlFor="slider-whatsapp" className="block text-[10px] font-bold text-slate-500 uppercase mb-1">WhatsApp *</label>
                             <input id="slider-whatsapp" type="tel" placeholder="300 000 0000" value={userPhone} onChange={e => setUserPhone(e.target.value)}
-                                className="w-full p-3 border border-slate-300 rounded-xl text-sm font-bold" />
+                                className="w-full p-3 border border-slate-300 rounded-xl text-sm font-bold text-slate-900" />
                         </div>
                     </div>
                     <label htmlFor="slider-habeas" className="flex items-start gap-2 cursor-pointer bg-slate-50 p-2 rounded-lg border border-slate-200">
@@ -403,7 +427,7 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label htmlFor="slider-edad" className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Edad</label>
+                                <label htmlFor="slider-edad" className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Edad *</label>
                                 <input 
                                     id="slider-edad"
                                     type="number" 
@@ -413,7 +437,7 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
                                         setUserProfile({ ...userProfile, age: e.target.value === "" ? null : Number(e.target.value) });
                                     }}
                                     placeholder="Ej: 25"
-                                    className="w-full p-2 border border-slate-300 rounded-lg text-sm font-bold" 
+                                    className="w-full p-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-900"
                                 />
                             </div>
                             <div>
@@ -425,7 +449,7 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
                                         setHasInteractedWithProfile(true);
                                         setUserProfile({ ...userProfile, activity: e.target.value });
                                     }}
-                                    className="w-full p-2 border border-slate-300 rounded-lg text-sm font-bold"
+                                    className="w-full p-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-900"
                                 >
                                     <option value="">Seleccionar...</option>
                                     <option value="Empleado">Empleado</option>
@@ -532,13 +556,9 @@ export default function SmartQuotaSlider({ motos, soatRates, financialEntities: 
                             <input
                                 id="slider-descuento"
                                 type="text"
+                                readOnly
                                 className="w-full p-3 border border-red-200 bg-red-50 rounded-xl font-black text-red-600"
                                 value={discountStr}
-                                onChange={(e) => {
-                                    const val = Number(e.target.value.replace(/\D/g, ''));
-                                    setDiscount(val);
-                                    setDiscountStr(val > 0 ? val.toLocaleString('es-CO') : "");
-                                }}
                                 placeholder="0"
                             />
                         </div>
