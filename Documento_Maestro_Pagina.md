@@ -1,5 +1,5 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.48; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Versión del Stack & Hitos:** v8.9.49; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
 **Última Actualización:** 2026-12-28
 **Estado:** v8.9.47 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO END-TO-END (código §34.62 + UAT runtime beta 6/6 §34.62.1); WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
 **Índice OBS:** consolidado de OBS cerradas, absorbidas y abiertas en §34.61; texto íntegro del header histórico L4–L5 preservado byte-idéntico en §34.61.A.
@@ -2636,3 +2636,21 @@ Faraday Cage del bot intacto.
 Ledgers append-only intactos.
 Cero cambios en actions.ts, routing.ts, calculator.ts, bot-bridge.ts, types/**, package*.json, firestore.rules, firestore.indexes.json, bot-tiendalasmotos/**.
 §1–§34.68 byte-idénticas; §34.69 aditiva conforme al precedente §25.A.
+
+§34.70 — Cierre de Gobernanza: OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 y OBS-PROMOTE-PR14-SKIP-BETA-001 (2026-12-29)
+Estado: CERRADAS (2026-12-29); cierre documental sin cambios de código.
+Versión: v8.9.49 (bump documental anclado a línea 2; NUNCA sed global, precedente §34.50).
+Inserción: aditiva al final del documento; §1–§34.69 permanecen byte-idénticas.
+
+A. OBS-PROMOTE-PR14-SKIP-BETA-001
+Causa: desviación única del pipeline canónico (feature → main directo) en PR #14 (2026-11-20).
+Cierre: verificada la restauración inmediata y sostenida del pipeline canónico (feature → beta → main) en 15+ promociones posteriores (PR #15, #16, #112, #115, #119, etc.). No hay código que tocar. Deuda saldada por cumplimiento operativo.
+
+B. OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001
+Causa: el squash en promociones beta→main crea un commit sintético que rompe la linealidad del historial, impidiendo merges limpios subsiguientes.
+Cierre: verificada la adopción de la regla operativa declarada en §34.29.A. Todas las promociones desde §34.29 en adelante han utilizado merge normal (`--merge`, sin squash), garantizando la linealidad del historial. No hay código que tocar.
+
+C. Invariantes
+Cero cambios en código, reglas, índices, package*.json ni God Nodes.
+NAMING LOCK intacto.
+§1–§34.69 byte-idénticas; §34.70 aditiva conforme al precedente §25.A.

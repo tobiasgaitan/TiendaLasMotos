@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.48",
+  "canonical_version": "v8.9.49",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-29T00:36:40.437Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 331733,
-    "sha256": "43530e6b7d837c552337acc2af26f291545a4ce818aca1f8c5c940c6c564e3a5"
+    "bytes": 333127,
+    "sha256": "c441986e8f1c29177fd5dbc4557ffb950547af80f4dc3babd94f8b86589beac2"
   },
-  "last_addendum": "§34.69",
+  "last_addendum": "§34.70",
   "genesis": false,
   "collections": [
     {
@@ -536,6 +536,16 @@
       "ticket": "WEB-UX-PRESUPUESTO-001-002-003",
       "addendum": "§34.69",
       "title": "Corrección UX del cotizador /presupuesto (contraste, validación de perfil, bloqueo de menor, descuento 2% read-only)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-GOBERNANZA-PROMOTE-001",
+      "addendum": "§34.70",
+      "title": "Cierre de Gobernanza: OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 y OBS-PROMOTE-PR14-SKIP-BETA-001",
       "docs": [
         "SSOT",
         "STATE",
