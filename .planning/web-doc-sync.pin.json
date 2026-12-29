@@ -10,7 +10,7 @@
     "bytes": 333127,
     "sha256": "c441986e8f1c29177fd5dbc4557ffb950547af80f4dc3babd94f8b86589beac2"
   },
-  "last_addendum": "§34.70",
+  "last_addendum": "§34.71",
   "genesis": false,
   "collections": [
     {
@@ -546,6 +546,16 @@
       "ticket": "WEB-GOBERNANZA-PROMOTE-001",
       "addendum": "§34.70",
       "title": "Cierre de Gobernanza: OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 y OBS-PROMOTE-PR14-SKIP-BETA-001",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001",
+      "addendum": "§34.71",
+      "title": "Separación semántica de categorias_repuestos de inventario_repuestos en la matriz de permisos",
       "docs": [
         "SSOT",
         "STATE",

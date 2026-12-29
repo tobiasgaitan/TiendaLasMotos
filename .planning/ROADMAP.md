@@ -587,3 +587,7 @@
 ### v8.9.49 (2026-12-29)
 - [x] Cierre OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001
 - [x] Cierre OBS-PROMOTE-PR14-SKIP-BETA-001
+
+### WEB-INV-053-PERMISO-REUTILIZADO-001 (2026-12-29)
+- [x] Separación semántica de categorias_repuestos (código + tests + gates locales PASS)
+- [ ] Seed de matriz pendiente de ejecución manual del Director (scripts/seed-permissions-categorias.ts)

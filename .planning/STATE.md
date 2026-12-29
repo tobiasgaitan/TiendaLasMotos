@@ -533,3 +533,9 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - Cierre documental de OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 y OBS-PROMOTE-PR14-SKIP-BETA-001.
 - Pipeline canónico feature → beta → main restaurado y verificado en 15+ promociones.
 - Merge normal (--merge) adoptado como regla operativa para preservar linealidad del historial.
+
+## Hito WEB-INV-053-PERMISO-REUTILIZADO-001 (2026-12-29)
+- Separación semántica de categorias_repuestos de inventario_repuestos en la matriz de permisos.
+- 4 Server Actions migradas; gating cliente (page.tsx + sidebar-visibility.ts) migrado.
+- Script de semilla aditiva creado (scripts/seed-permissions-categorias.ts); pendiente ejecución manual del Director antes de promover a main.
+- Tests: 562 unit + 113 render; gates locales PASS.

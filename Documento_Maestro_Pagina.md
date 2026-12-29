@@ -2654,3 +2654,38 @@ C. Invariantes
 Cero cambios en código, reglas, índices, package*.json ni God Nodes.
 NAMING LOCK intacto.
 §1–§34.69 byte-idénticas; §34.70 aditiva conforme al precedente §25.A.
+
+§34.71 — WEB-INV-053-PERMISO-REUTILIZADO-001 — Separación semántica de categorias_repuestos (2026-12-29)
+Estado: CERRADO (2026-12-29); código, tests y gates locales PASS; seed de matriz pendiente de ejecución manual del Director antes de promover a main.
+Versión: se mantiene v8.9.49 sin bump (precedente §34.13/§34.18/§34.19; fix de permisos sin cambio de UI visible ni lógica de negocio).
+Inserción: aditiva al final del documento; §1–§34.70 permanecen byte-idénticas.
+
+A. Causa raíz
+Las 4 Server Actions de categorías (crearCategoria.ts, editarCategoria.ts, eliminarCategoria.ts, listarCategorias.ts en src/app/admin/inventario-categorias/actions/) reutilizaban el permiso 'inventario_repuestos' porque 'categorias_repuestos' no existía en el tipo ColeccionPermiso de src/types/roles.ts. DEFAULT_MATRIZ no tenía entrada para categorias_repuestos. Los 7 docs vivos de sys_permissions_matrix tampoco contenían la clave. cargarPermisosRol() (require-permiso.ts:70) prefiere el doc de Firestore sobre DEFAULT_MATRIZ, por lo que sin sembrar la matriz la migración rompería la gestión de categorías para todos los roles en producción. firestore.rules líneas 153-158 ya tenían regla propia para categorias_repuestos (lectura superadmin/admin/auditor, escrituras if false).
+
+B. Cambios físicos certificados
+src/types/roles.ts: 'categorias_repuestos' añadido a COLECCIONES; DEFAULT_MATRIZ → superadmin/admin CRUD, auditor read, resto sin entrada.
+4 Server Actions: literal migrado de 'inventario_repuestos' a 'categorias_repuestos'; hard-check admin/superadmin, transacciones y ledger intactos.
+Gating cliente: page.tsx (4 puedeAccion) y sidebar-visibility.ts (mapeo del nodo) migrados.
+scripts/seed-permissions-categorias.ts (nuevo): merge aditivo e idempotente vía lectura → spread en memoria → ref.update({ permisos }); documentado en cabecera (C-A.1). Sin set ni arrayUnion. Patrón espejo de scripts/seed-permissions-inventario.ts.
+Tests: categorias-repuestos.test.ts (aserción de literal actualizada); actions.test.ts (4 tests de requirePermiso con 'categorias_repuestos' + test C-A.2 de auditor bloqueado); roles.test.ts (checks de puede() para los 7 roles).
+
+C. Gates ejecutados
+npx tsc --noEmit EXIT 0; npm run lint EXIT 0 (4 warnings preexistentes); npm run test:ci EXIT 0 (562 unit + 113 render, baseline 560+111, Δ +2/+2); npm run build EXIT 0; git diff --check EXIT 0; web_doc_sync check PASS (sin bump); web-ledger-pin.test.ts 1/1 PASS.
+grep categorias_repuestos src/types/roles.ts: presente en COLECCIONES + 3 roles.
+grep requirePermiso.*inventario_repuestos src/app/admin/inventario-categorias/: vacío.
+grep puedeAccion.*inventario_repuestos src/app/admin/inventario-categorias/page.tsx: vacío.
+sidebar-visibility.ts: mapeado a categorias_repuestos.
+
+D. Paso de despliegue pendiente (obligatorio)
+Ejecutar npx tsx scripts/seed-permissions-categorias.ts contra beta ANTES de promover a main. Sin la semilla, cargarPermisosRol() prefiere el doc de Firestore sobre DEFAULT_MATRIZ y las actions migradas fallarán fail-closed para todos los roles. El script es aditivo e idempotente; no toca datos de negocio.
+
+E. Observaciones
+Ninguna nueva. Las OBS derivadas del ticket original (OBS-WEB-INV-053-PERMISO-REUTILIZADO-001) quedan CERRADAS por este addendum.
+
+F. Invariantes
+NAMING LOCK intacto (categorias_repuestos, inventario_repuestos, COLECCIONES, DEFAULT_MATRIZ).
+Ledger append-only intacto; cero purgas, backfills ni migraciones de datos de negocio.
+God Nodes (require-permiso.ts, run-action.ts) sin cambios de firma.
+firestore.rules byte-idéntico (regla propia ya existente en líneas 153-158).
+Hard-check de rol admin/superadmin en las 4 actions intacto (auditor con read en matriz sigue bloqueado a nivel de action, certificado por test C-A.2).
