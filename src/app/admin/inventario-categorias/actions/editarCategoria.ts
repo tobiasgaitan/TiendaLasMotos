@@ -38,7 +38,7 @@ export async function editarCategoriaRepuesto(
         const me = await requireActorInventario(a.idToken);
         const permiso = await requirePermiso(
             me,
-            'inventario_repuestos',
+            'categorias_repuestos',
             'update'
         );
         if (permiso.rol !== 'admin' && permiso.rol !== 'superadmin') {

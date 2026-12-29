@@ -48,7 +48,7 @@ export async function listarCategoriasRepuestos(
         const me = await requireActorInventario(a.idToken);
         const permiso = await requirePermiso(
             me,
-            'inventario_repuestos',
+            'categorias_repuestos',
             'read'
         );
         if (permiso.rol !== 'admin' && permiso.rol !== 'superadmin') {

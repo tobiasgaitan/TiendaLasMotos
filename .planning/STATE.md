@@ -1,8 +1,9 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.47
+**Versión Actual:** v8.9.49
 **Fecha:** 2026-12-28
 **Rama Activa:** beta
 **Última actividad:** 2026-12-27 — WEB-CAMPAIGN-CONTROL-NO-DISPARA-001: watchdog de 45 s y toasts en `CampaignControl.tsx` (C1-C4); gates locales PASS (`tsc`, `lint`, `test:ci` 560 unit + 111 render, `build`); UAT runtime beta pendiente de Tobias.
+2026-12-28 — WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (beta, PRs #120/#121/#122, CI beta #342/#343/#344, UAT runtime 6/8 casos certificados; PSD v8.9.48 §34.69).
 **Última actividad anterior:** 2026-12-26 — WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage conservado y wrapper guard→validación→red con schema telefónico unificado; 554 unit + 106 render; UAT runtime beta pendiente de recertificación.
 
 _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla granular financial_config validada en emulador; deploy de reglas pendiente de GO. (2026-12-21): Purga P3 aplicada y paridad certificada: 49/49/21257/21289; asiento ledger kzuPIjGuUQnAPO4l8Cwp._
@@ -504,3 +505,43 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **Seguridad:** `NEXT_PUBLIC_BOT_API_KEY` ausente de `src/`; `process.env.BOT_API_KEY` solo en `src/lib/bot/server.ts`; `BOT_API_KEY` ausente de `.next/static/chunks/`.
 - **UAT runtime beta 6/6 PASS (§34.62.1):** individual, toggle bot, campaña masiva (targets explícitos y entrega real), ProspectModal y cotizador; flujo 5 LeadForm NO APLICA (`OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001`).
 - **Registro:** SSOT §34.62.1 · ROADMAP WEB-REFACTOR-BOT-BRIDGE-001 · pin atómico (v8.9.47, `last_addendum` §34.62.1, milestone indexado).
+
+## Cierre WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 — Cierre OBSOLETO (§34.64, 2026-12-28)
+- **Estado:** CERRADO OBSOLETO; autopsia física certificada; cero cambios de código.
+- **Veredicto:** el toast verde con `success:false` en HTTP 200 ocurrió antes de §34.62 (commit `5f0cb84`) y del guard `if (!result.success)` de `73cdfa5`; el código actual inspecciona `result.success` (L336 de `CampaignControl.tsx`).
+- **Docs:** §34.64 en SSOT (instancia única tras eliminar la copia duplicada por reintentos); pin atómico v8.9.47 (`last_addendum` §34.64, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
+- **Gates:** `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` PASS; `git diff --check` EXIT 0.
+- **Invariantes:** NAMING LOCK, Faraday Cage y ledgers append-only intactos; cero cambios de código, reglas, índices, `package*.json` ni God Nodes.
+
+## Cierre OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 — CERRADA CONCILIADA (§34.65, 2026-12-28)
+- **Estado:** CERRADA CONCILIADA; registro histórico de desviación de gobernanza; regla operativa establecida; cero cambios de código.
+- **Veredicto:** PR #119 (contrato v3.0.0, commit `d0cf3ac`) entró a beta fuera del flujo canónico Planner→QWEN→Builder; la observación ya fue conciliada en §34.62.1; el merge y el contrato v3.0.0 permanecen vigentes.
+- **Regla operativa:** futuros PRs directos a beta requieren ticket QWEN previo con certificación de Fase 0 y plan atómico del Planner; excepciones solo con autorización explícita del Director y registro de OBS de gobernanza.
+- **Docs:** SSOT §34.65 (instancia única tras eliminar duplicados); pin atómico v8.9.47 (`last_addendum` §34.65, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
+- **Gates:** `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` PASS; `git diff --check` EXIT 0.
+- **Invariantes:** NAMING LOCK, Faraday Cage y ledgers append-only intactos; cero cambios de código, reglas, índices, `package*.json` ni God Nodes.
+
+## Cierre BACKLOG-3-OBS-CLOSURE-001 — 3 OBS del backlog cerradas (§34.66, §34.67, §34.68; 2026-12-28)
+- **Estado:** 3 OBS del backlog cerradas documentalmente; cero cambios de código.
+- **OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 → CERRADA OBSOLETA (§34.66):** hipótesis incorrecta; LeadForm es un modal condicional (`if (!isOpen) return null` en `src/components/LeadForm.tsx` L184) montado globalmente en `src/app/layout.tsx` L76 y consumido por `LeadModalContext`.
+- **OBS-WEB-SEC-CSP-LH3-IMG-001 → CERRADA OBSOLETA (§34.67):** sin componente que consuma `lh3.googleusercontent.com` en `src/`; el CSP de `firebase.json` (L51 y L135) no incluye lh3.
+- **OBS-PSD-SECTION-34.61-COLLISION-001 → CERRADA CONCILIADA (§34.68):** colisión cosmética de formato aditivo heredado (L2447 vs L2525); el parser tolera ambos encabezados; append-only prohíbe renumerar.
+- **Docs/pin:** addenda §34.66, §34.67 y §34.68 en SSOT (una instancia cada uno); pin atómico v8.9.47 (`last_addendum` §34.68, milestones indexados); STATE y ROADMAP sincronizados en el mismo commit.
+- **Gates:** `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` PASS; `git diff --check` EXIT 0.
+
+## Hito v8.9.49 (2026-12-29)
+- Cierre documental de OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 y OBS-PROMOTE-PR14-SKIP-BETA-001.
+- Pipeline canónico feature → beta → main restaurado y verificado en 15+ promociones.
+- Merge normal (--merge) adoptado como regla operativa para preservar linealidad del historial.
+
+## Hito WEB-INV-053-PERMISO-REUTILIZADO-001 (2026-12-29)
+- Separación semántica de categorias_repuestos de inventario_repuestos en la matriz de permisos.
+- 4 Server Actions migradas; gating cliente (page.tsx + sidebar-visibility.ts) migrado.
+- Script de semilla aditiva creado (scripts/seed-permissions-categorias.ts); pendiente ejecución manual del Director antes de promover a main.
+- Tests: 562 unit + 113 render; gates locales PASS.
+
+## Cierre operativo WEB-INV-053-PERMISO-REUTILIZADO-001 (2026-12-29)
+- Seed ejecutado: GCLOUD_PROJECT=tiendalasmotos npx tsx scripts/seed-permissions-categorias.ts
+- Estado físico verificado: superadmin/admin CRUD, auditor read, resto AUSENTE.
+- DOCS: 7 (sin documentos nuevos; D3 intacto).
+- Error tiendalasmotos-beta: no-op (proyecto GCP inexistente; beta/prod comparten Firestore tiendalasmotos).

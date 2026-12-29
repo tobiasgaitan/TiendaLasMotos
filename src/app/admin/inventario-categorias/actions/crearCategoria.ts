@@ -38,7 +38,7 @@ export async function crearCategoriaRepuesto(
         const me = await requireActorInventario(a.idToken);
         const permiso = await requirePermiso(
             me,
-            'inventario_repuestos',
+            'categorias_repuestos',
             'create'
         );
         if (permiso.rol !== 'admin' && permiso.rol !== 'superadmin') {

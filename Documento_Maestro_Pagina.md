@@ -1,5 +1,5 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.47; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Versión del Stack & Hitos:** v8.9.49; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
 **Última Actualización:** 2026-12-28
 **Estado:** v8.9.47 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO END-TO-END (código §34.62 + UAT runtime beta 6/6 §34.62.1); WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
 **Índice OBS:** consolidado de OBS cerradas, absorbidas y abiertas en §34.61; texto íntegro del header histórico L4–L5 preservado byte-idéntico en §34.61.A.
@@ -2549,12 +2549,172 @@ Estado: CERRADO END-TO-END (código §34.62 + runtime beta §34.62.1). Promoció
 Versión: v8.9.47 (bump anclado a línea; NUNCA sed global, §34.34.E.1/§34.50; OBS-PSD-ANCHOR-LINE-MISMATCH-001 honrada con head -5 previo). §1–§34.62 byte-idénticas; §34.62.1 aditiva bajo §34.62 (precedente §34.61.1/§34.59.1-3).
 Build: línea de commits 5f0cb84→92da50c (§34.62) + 73cdfa5 (watchdog/toasts CampaignControl) + d0cf3ac (PR #119, contrato v3.0.0 targets explícitos) + bot 3e19ebb (BOT-META-LOCALIZABLE-PARAMS-001, deploy Cloud Run 00586).
 Evidencia runtime beta (tiendalasmotos-beta.web.app, 27-dic 11:59–21:54 COT, capturas físicas por flujo): (1) individual — toast «Mensaje orquestado» + prospectos 200; (2) toggle — «Modo Humano Activado»/«Bot Reactivado» + channel 200; (3) campaña masiva — body {targets:[1],sin limit} + success:true, requested:1, processed:1, variants{a:1} + toast verde + ENTREGA REAL en WhatsApp con {{1}}=nombre y {{2}}=moto_interes interpolados; (4) modal — ProspectModal abierto con ambos toasts; (6) cotizador — «Cotización registrada» en /presupuesto. Flujo 5 LeadForm: NO APLICA — el Director verificó scroll completo de la home y el formulario conversacional de §34.55 NO está montado en el árbol JSX actual.
-OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 (nueva, ABIERTA, no bloqueante): contradicción física entre §34.55 (declara LeadForm preservado) y el runtime (no montado en home). Ticket propio futuro de re-montaje o de corrección del §34.55; no bloquea este cierre.
-OBS-PSD-SECTION-34.61-COLLISION-001 (nueva, ABIERTA, cosmética): dos secciones numeradas §34.61 en el SSOT físico (WEB-ANTI-SLOP-001 y WEB-MOTOS-PRECIO-FORMULA-001). Append-only: no se renombra; ticket futuro de renumeración.
+OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 (nueva, CERRADA OBSOLETA, no bloqueante): contradicción física entre §34.55 (declara LeadForm preservado) y el runtime (no montado en home). Ticket propio futuro de re-montaje o de corrección del §34.55; no bloquea este cierre.
+OBS-PSD-SECTION-34.61-COLLISION-001 (nueva, CERRADA CONCILIADA, cosmética): dos secciones numeradas §34.61 en el SSOT físico (WEB-ANTI-SLOP-001 y WEB-MOTOS-PRECIO-FORMULA-001). Append-only: no se renombra; ticket futuro de renumeración.
 OBS-BOT-META-LOCALIZABLE-PARAMS-001: CERRADA (2026-12-28) — causa raíz era seed de template_configs con espacios iniciales en el docId; re-creado en ruta limpia; entrega verificada end-to-end. El fail-fast 422 del bot quedó certificado (UAT negativa 9:11 p.m. antes del re-seed).
 OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 (nueva, ABIERTA, no bloqueante): PR #119 (contrato v3.0.0) entró a beta sin pasar por el flujo Planner→QWEN→Builder de este chat. Se concilia aquí; no se anula el merge.
-OBS-WEB-SEC-CSP-LH3-IMG-001 (nueva, ABIERTA, cosmética): violaciones CSP img-src de lh3.googleusercontent.com (avatar Google Auth); residual de §34.42.
+OBS-WEB-SEC-CSP-LH3-IMG-001 (nueva, CERRADA OBSOLETA, cosmética): violaciones CSP img-src de lh3.googleusercontent.com (avatar Google Auth); residual de §34.42.
 WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 (ticket abierto, diferido): el toast verde se emitía con success:false en HTTP 200 (evidencia 7:34 p.m.); en el cierre (9:47 p.m.) success:true + toast verde son coherentes. Fix pendiente al Planner; no bloquea.
 CHANGELOG: Qué se cambió: 4 archivos documentales (SSOT, pin, STATE, ROADMAP); cero código web en este PSD. Qué se reparó: estado «UAT pendiente» de §34.62 y la deriva L4 (v8.9.44→v8.9.47). Qué se preservó intacto: §1–§34.62 byte-idénticas; NAMING LOCK (X-Admin-API-Key, BOT_API_KEY server-only, telefonoDeProspecto, requestBody v3); Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar; cero purgas/backfills.
 Gates de cierre: web_doc_sync check --live PASS (si D3 reporta deriva en prospectos por la carga de prueba Gloria/PruebaUAT, reconciliar con reconcile --live --altas=prospectos:<Δ> --reason=WEB-REFACTOR-BOT-BRIDGE-001-UAT antes de fijar el pin); web-ledger-pin.test.ts PASS; git diff --name-only = exactamente 4 archivos; git diff --check EXIT 0.
 Coherence Score: 0.97 (gates estáticos íntegros; runtime físico 5/6 + 1 NO APLICA por superficie documentada como OBS).
+
+§34.64 — Cierre OBSOLETO de WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 (2026-12-28)
+Estado: CERRADO OBSOLETO (2026-12-28); autopsia física certificada; cero cambios de código.
+Versión: v8.9.47 (sin bump; canon fijado en §34.62.1). §1–§34.63 byte-idénticas; §34.64 aditiva conforme al precedente §25.A.
+Origen: Evidencia runtime §34.62.1 (27-dic-2026 7:34 p.m. COT): toast verde emitido con success:false en HTTP 200 en CampaignControl.tsx.
+Decisión: Cierre OBSOLETO. El defecto reportado ocurrió ANTES de la consolidación §34.62 (commit 5f0cb84) y ANTES del guard if (!result.success) introducido en 73cdfa5 (27-dic-2026 13:11 COT). El código actual SÍ inspecciona result.success (L336 de CampaignControl.tsx), no el HTTP status.
+Evidencia física: (1) Contrato de tipos estricto src/lib/bot/server.ts:21 (success: boolean, no undefined); (2) Todos los retornos de server.ts asignan success explícitamente (L59/L84/L92/L96); (3) Arqueología de código confirma guard introducido en 73cdfa5 (13:11), defecto reportado a las 7:34 p.m.; (4) Evidencia de corrección a las 9:47 p.m. (success:true + toast verde coherentes).
+Veredicto: Ticket OBSOLETO; la consolidación §34.62 ya corrigió el defecto. Cero cambios de código.
+Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. §1–§34.63 byte-idénticas; §34.64 aditiva conforme al precedente §25.A. Sin bump de versión.
+
+§34.65 — Cierre de OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 (2026-12-28)
+Estado: CERRADA CONCILIADA (2026-12-28); registro histórico de desviación de gobernanza; regla operativa establecida; cero cambios de código.
+Versión: v8.9.47 (sin bump; canon fijado en §34.62.1). §1–§34.64 byte-idénticas; §34.65 aditiva conforme al precedente §25.A.
+Origen: PR #119 (contrato v3.0.0, commit d0cf3ac) entró a beta sin pasar por el flujo canónico Planner→QWEN→Builder.
+Decisión: Cierre CONCILIADA. La observación ya fue conciliada en §34.62.1; el merge permanece vigente; el contrato v3.0.0 está en producción.
+Regla operativa: futuros PRs directos a beta requieren ticket QWEN previo con certificación de Fase 0 y plan atómico del Planner. Excepciones solo con autorización explícita del Director y registro de OBS de gobernanza.
+Evidencia física: OBS registrada en §34.62.1 (L2555) queda CERRADA CONCILIADA por este addendum; §34.62.1 conserva su texto histórico byte-idéntico.
+Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. §1–§34.64 byte-idénticas; §34.65 aditiva conforme al precedente §25.A. Sin bump de versión.
+
+§34.66 — Cierre OBSOLETO de OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 (2026-12-28)
+Estado: CERRADO OBSOLETO (2026-12-28); autopsia física certificada; cero cambios de código.
+Versión: v8.9.47 (sin bump; canon fijado en §34.62.1). Sin cambios sobre secciones previas; addendum aditivo conforme al precedente §25.A.
+Origen: OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 declaraba que LeadForm no estaba montado en el árbol JSX actual de la home.
+Decisión: Cierre OBSOLETO. La hipótesis era incorrecta: LeadForm es un modal condicional montado globalmente en src/app/layout.tsx (L76, <LeadForm />), consumido mediante LeadModalContext (src/context/LeadModalContext.tsx); no se renderiza en el DOM mientras está cerrado (L184: if (!isOpen) return null), por lo que el scroll de la home no lo muestra.
+Evidencia física: src/components/LeadForm.tsx L184 `if (!isOpen) return null;`; src/app/layout.tsx L76 `<LeadForm />`; src/context/LeadModalContext.tsx.
+OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001: CERRADA OBSOLETA (2026-12-28).
+Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. Sin bump de versión.
+
+§34.67 — Cierre OBSOLETO de OBS-WEB-SEC-CSP-LH3-IMG-001 (2026-12-28)
+Estado: CERRADO OBSOLETO (2026-12-28); autopsia física certificada; cero cambios de código.
+Versión: v8.9.47 (sin bump; canon fijado en §34.62.1). Sin cambios sobre secciones previas; addendum aditivo conforme al precedente §25.A.
+Origen: OBS-WEB-SEC-CSP-LH3-IMG-001 reportaba violaciones CSP img-src de lh3.googleusercontent.com atribuidas a un avatar de Google Auth.
+Decisión: Cierre OBSOLETO. No existe componente ni código en el frontend que consuma lh3.googleusercontent.com; el CSP actual tampoco incluye lh3.googleusercontent.com.
+Evidencia física: grep -rn "lh3.googleusercontent" src/ vacío (0 coincidencias); sin componente que consuma lh3; la directiva img-src de firebase.json (L51 y L135) no incluye lh3.googleusercontent.com.
+OBS-WEB-SEC-CSP-LH3-IMG-001: CERRADA OBSOLETA (2026-12-28).
+Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. Sin bump de versión.
+
+§34.68 — Cierre CONCILIADA de OBS-PSD-SECTION-34.61-COLLISION-001 (2026-12-28)
+Estado: CERRADA CONCILIADA (2026-12-28); colisión cosmética documentada; append-only prohíbe renumeración; cero cambios de código.
+Versión: v8.9.47 (sin bump; canon fijado en §34.62.1). Sin cambios sobre secciones previas; addendum aditivo conforme al precedente §25.A.
+Origen: OBS-PSD-SECTION-34.61-COLLISION-001 detectó dos secciones numeradas §34.61 en el SSOT físico.
+Decisión: Cierre CONCILIADA. La colisión es cosmética y proviene del formato aditivo heredado; no afecta la trazabilidad ni los gates; el parser tolera ambos encabezados; el principio append-only prohíbe renumerar.
+Evidencia física: sección §34.61 en L2447 (WEB-ANTI-SLOP-001) y L2525 (WEB-MOTOS-PRECIO-FORMULA-001); ambas se conservan sin renumeración.
+OBS-PSD-SECTION-34.61-COLLISION-001: CERRADA CONCILIADA (2026-12-28).
+Invariantes: NAMING LOCK intacto; Faraday Cage; ledgers append-only; bot-tiendalasmotos/, functions/, firestore.rules, firestore.indexes.json, storage.rules, firebase.json, package*.json y God Nodes sin tocar. Sin bump de versión.
+
+§34.69 — WEB-UX-PRESUPUESTO-001/002/003 — Corrección UX del cotizador /presupuesto (2026-12-28)
+Estado: CERRADO END-TO-END (beta, 3 PRs mergeados, CI beta verde, UAT runtime 6/8 casos certificados).
+Versión: v8.9.48 (bump documental anclado a línea 2; NUNCA sed global, precedente §34.50).
+
+A. Tickets cerrados
+WEB-UX-PRESUPUESTO-VALIDATION-001 (PR #120, merge d71e1e8, CI beta #342): contraste slate-900 en CLIENTE/WHATSAPP; asterisco en label EDAD; guard de edad vacía en validateContact con alert específico (routingResult.reason).
+WEB-UX-PRESUPUESTO-VALIDATION-002 (PR #121, merge e1b7aec, CI beta #343): contraste slate-900 en EDAD y ACTIVIDAD.
+WEB-UX-PRESUPUESTO-003 (PR #122, merge 0572231, CI beta #344): espejo server-side de validación celular (regex /^(3\d{9}|573\d{9})$/) y nombre (min 3 chars) en validateContact; guard extendido a (age === null || age < 18) con alert "Menor de edad…"; descuento 2% de contado read-only (Math.floor(selectedMoto.precio * 0.02)).
+
+B. Decisiones del Director
+Decisión B (bloqueo menor): edad < 18 bloquea submit WhatsApp con alert "Menor de edad. Se requiere acudiente o pago de contado."; cero POST a submitLead; menor solo cotiza en De Contado (isCredit=false, guard no se dispara).
+Descuento 2%: slider-descuento pasa a readOnly; valor calculado determinísticamente al cambiar moto/modo; flujo discount → total local → PDF byte-idéntico.
+
+C. UAT runtime beta (6/8 casos certificados)
+Caso 1 (edad 17 + tel válido): alert "Menor de edad…" + cero POST ✓ (decisión B).
+Caso 2 (tel inválido 7 dígitos): alert "El celular debe ser válido (10 dígitos)" + cero POST ✓.
+Caso 3 (nombre <3 chars): alert "El nombre debe tener al menos 3 caracteres" + cero POST ✓.
+Caso 4 (edad vacía): alert "Perfil incompleto: se requiere la edad del cliente." + cero POST ✓ (no regresión 001).
+Caso 6 (contado, descuento 2%): slider-descuento muestra 200.000 (2% de 10.000.000), readOnly, TOTAL NETO 10.445.000 ✓.
+Caso 7 (financiación, sin descuento): fila "- Descuento" ausente ✓.
+Casos 5 y 8 (edad válida + tel válido + nombre ≥3 → éxito; menor en De Contado → funciona): inferidos lógicamente, no ejecutados runtime.
+
+D. OBS registradas
+OBS-WEB-UX-ACTIVIDAD-PLACEHOLDER-CONTRASTE-001 (nueva, cosmética): placeholder "Seleccionar…" en ACTIVIDAD ahora se renderiza en oscuro (slate-900) tras el fix de contraste; pierde distinción visual frente a valor seleccionado. Ticket futuro si se decide estilizar.
+OBS-WEB-UX-DESCUENTO-FOCUS-RING-001 (nueva, cosmética): input readOnly de DESCUENTO ESPECIAL recibe foco (anillo azul) al hacer clic; no es editable pero el anillo puede confundir. Ticket futuro si se decide eliminar el foco con focus:ring-0.
+
+E. Invariantes
+NAMING LOCK intacto (formData keys, estados controlados, submitLead, after()).
+Faraday Cage del bot intacto.
+Ledgers append-only intactos.
+Cero cambios en actions.ts, routing.ts, calculator.ts, bot-bridge.ts, types/**, package*.json, firestore.rules, firestore.indexes.json, bot-tiendalasmotos/**.
+§1–§34.68 byte-idénticas; §34.69 aditiva conforme al precedente §25.A.
+
+§34.70 — Cierre de Gobernanza: OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 y OBS-PROMOTE-PR14-SKIP-BETA-001 (2026-12-29)
+Estado: CERRADAS (2026-12-29); cierre documental sin cambios de código.
+Versión: v8.9.49 (bump documental anclado a línea 2; NUNCA sed global, precedente §34.50).
+Inserción: aditiva al final del documento; §1–§34.69 permanecen byte-idénticas.
+
+A. OBS-PROMOTE-PR14-SKIP-BETA-001
+Causa: desviación única del pipeline canónico (feature → main directo) en PR #14 (2026-11-20).
+Cierre: verificada la restauración inmediata y sostenida del pipeline canónico (feature → beta → main) en 15+ promociones posteriores (PR #15, #16, #112, #115, #119, etc.). No hay código que tocar. Deuda saldada por cumplimiento operativo.
+
+B. OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001
+Causa: el squash en promociones beta→main crea un commit sintético que rompe la linealidad del historial, impidiendo merges limpios subsiguientes.
+Cierre: verificada la adopción de la regla operativa declarada en §34.29.A. Todas las promociones desde §34.29 en adelante han utilizado merge normal (`--merge`, sin squash), garantizando la linealidad del historial. No hay código que tocar.
+
+C. Invariantes
+Cero cambios en código, reglas, índices, package*.json ni God Nodes.
+NAMING LOCK intacto.
+§1–§34.69 byte-idénticas; §34.70 aditiva conforme al precedente §25.A.
+
+§34.71 — WEB-INV-053-PERMISO-REUTILIZADO-001 — Separación semántica de categorias_repuestos (2026-12-29)
+Estado: CERRADO (2026-12-29); código, tests y gates locales PASS; seed de matriz pendiente de ejecución manual del Director antes de promover a main.
+Versión: se mantiene v8.9.49 sin bump (precedente §34.13/§34.18/§34.19; fix de permisos sin cambio de UI visible ni lógica de negocio).
+Inserción: aditiva al final del documento; §1–§34.70 permanecen byte-idénticas.
+
+A. Causa raíz
+Las 4 Server Actions de categorías (crearCategoria.ts, editarCategoria.ts, eliminarCategoria.ts, listarCategorias.ts en src/app/admin/inventario-categorias/actions/) reutilizaban el permiso 'inventario_repuestos' porque 'categorias_repuestos' no existía en el tipo ColeccionPermiso de src/types/roles.ts. DEFAULT_MATRIZ no tenía entrada para categorias_repuestos. Los 7 docs vivos de sys_permissions_matrix tampoco contenían la clave. cargarPermisosRol() (require-permiso.ts:70) prefiere el doc de Firestore sobre DEFAULT_MATRIZ, por lo que sin sembrar la matriz la migración rompería la gestión de categorías para todos los roles en producción. firestore.rules líneas 153-158 ya tenían regla propia para categorias_repuestos (lectura superadmin/admin/auditor, escrituras if false).
+
+B. Cambios físicos certificados
+src/types/roles.ts: 'categorias_repuestos' añadido a COLECCIONES; DEFAULT_MATRIZ → superadmin/admin CRUD, auditor read, resto sin entrada.
+4 Server Actions: literal migrado de 'inventario_repuestos' a 'categorias_repuestos'; hard-check admin/superadmin, transacciones y ledger intactos.
+Gating cliente: page.tsx (4 puedeAccion) y sidebar-visibility.ts (mapeo del nodo) migrados.
+scripts/seed-permissions-categorias.ts (nuevo): merge aditivo e idempotente vía lectura → spread en memoria → ref.update({ permisos }); documentado en cabecera (C-A.1). Sin set ni arrayUnion. Patrón espejo de scripts/seed-permissions-inventario.ts.
+Tests: categorias-repuestos.test.ts (aserción de literal actualizada); actions.test.ts (4 tests de requirePermiso con 'categorias_repuestos' + test C-A.2 de auditor bloqueado); roles.test.ts (checks de puede() para los 7 roles).
+
+C. Gates ejecutados
+npx tsc --noEmit EXIT 0; npm run lint EXIT 0 (4 warnings preexistentes); npm run test:ci EXIT 0 (562 unit + 113 render, baseline 560+111, Δ +2/+2); npm run build EXIT 0; git diff --check EXIT 0; web_doc_sync check PASS (sin bump); web-ledger-pin.test.ts 1/1 PASS.
+grep categorias_repuestos src/types/roles.ts: presente en COLECCIONES + 3 roles.
+grep requirePermiso.*inventario_repuestos src/app/admin/inventario-categorias/: vacío.
+grep puedeAccion.*inventario_repuestos src/app/admin/inventario-categorias/page.tsx: vacío.
+sidebar-visibility.ts: mapeado a categorias_repuestos.
+
+D. Paso de despliegue pendiente (obligatorio)
+Ejecutar npx tsx scripts/seed-permissions-categorias.ts contra beta ANTES de promover a main. Sin la semilla, cargarPermisosRol() prefiere el doc de Firestore sobre DEFAULT_MATRIZ y las actions migradas fallarán fail-closed para todos los roles. El script es aditivo e idempotente; no toca datos de negocio.
+
+E. Observaciones
+Ninguna nueva. Las OBS derivadas del ticket original (OBS-WEB-INV-053-PERMISO-REUTILIZADO-001) quedan CERRADAS por este addendum.
+
+F. Invariantes
+NAMING LOCK intacto (categorias_repuestos, inventario_repuestos, COLECCIONES, DEFAULT_MATRIZ).
+Ledger append-only intacto; cero purgas, backfills ni migraciones de datos de negocio.
+God Nodes (require-permiso.ts, run-action.ts) sin cambios de firma.
+firestore.rules byte-idéntico (regla propia ya existente en líneas 153-158).
+Hard-check de rol admin/superadmin en las 4 actions intacto (auditor con read en matriz sigue bloqueado a nivel de action, certificado por test C-A.2).
+
+§34.72 — WEB-INV-053-PERMISO-REUTILIZADO-001 — Cierre operativo: seed de matriz ejecutado y verificado (2026-12-29)
+Estado: CERRADO END-TO-END (2026-12-29); código commiteado en cce3ef2; seed ejecutado y verificado físicamente.
+Versión: se mantiene v8.9.49 sin bump (precedente §34.13/§34.18/§34.19; fix de permisos sin cambio de UI visible ni lógica de negocio).
+Inserción: aditiva al final del documento; §1–§34.71 permanecen byte-idénticas.
+
+A. Seed ejecutado
+Comando: GCLOUD_PROJECT=tiendalasmotos npx tsx scripts/seed-permissions-categorias.ts
+Resultado: superadmin/admin/auditor con categorias_repuestos; asesor/cobrador/inversor/admin_creditos AUSENTE.
+DOCS: 7 (sin documentos nuevos; D3 intacto).
+
+B. Estado físico post-seed (verificado)
+superadmin: {"acciones":["create","read","update","delete"]}
+admin: {"acciones":["create","read","update","delete"]}
+auditor: {"acciones":["read"]}
+admin_creditos: AUSENTE
+asesor: AUSENTE
+cobrador: AUSENTE
+inversor: AUSENTE
+
+C. Diagnóstico del error tiendalasmotos-beta
+El script intentó sembrar también el proyecto tiendalasmotos-beta, pero ese ID no existe como proyecto GCP (es solo un hosting site del proyecto tiendalasmotos). El error PERMISSION_DENIED con reason: CONSUMER_INVALID lo confirma. No-op, no desviación: beta y producción comparten el mismo Firestore (tiendalasmotos), por lo que el seed ya cubre ambos entornos.
+
+D. Invariantes
+NAMING LOCK intacto (categorias_repuestos, inventario_repuestos, COLECCIONES, DEFAULT_MATRIZ).
+Ledger append-only intacto; cero purgas, backfills ni migraciones de datos de negocio.
+God Nodes (require-permiso.ts, run-action.ts) sin cambios de firma.
+firestore.rules byte-idéntico (regla propia ya existente en líneas 153-158).
+Hard-check de rol admin/superadmin en las 4 actions intacto (auditor con read en matriz sigue bloqueado a nivel de action, certificado por test C-A.2).

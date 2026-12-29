@@ -28,6 +28,8 @@ export const COLECCIONES = [
     'conteos_pendientes_repuestos',
     'fotos_inventario',
     'historial_auditoria_inventario',
+    // Categorías canónicas de repuestos (WEB-INV-053)
+    'categorias_repuestos',
 ] as const;
 export type ColeccionPermiso = (typeof COLECCIONES)[number];
 
@@ -102,6 +104,9 @@ export const DEFAULT_MATRIZ: MatrizRol = {
         conteos_pendientes_repuestos: { acciones: ['create', 'read', 'update'] },
         fotos_inventario: { acciones: ['create', 'read', 'update'] },
         historial_auditoria_inventario: { acciones: ['read'] },
+        categorias_repuestos: {
+            acciones: ['create', 'read', 'update', 'delete'],
+        },
     },
     admin: {
         creditos: { acciones: ['create', 'read', 'update'] },
@@ -119,6 +124,9 @@ export const DEFAULT_MATRIZ: MatrizRol = {
         conteos_pendientes_repuestos: { acciones: ['create', 'read', 'update'] },
         fotos_inventario: { acciones: ['create', 'read', 'update'] },
         historial_auditoria_inventario: { acciones: ['read'] },
+        categorias_repuestos: {
+            acciones: ['create', 'read', 'update', 'delete'],
+        },
     },
     asesor: {
         inventario_repuestos: { acciones: ['read'] },
@@ -155,6 +163,7 @@ export const DEFAULT_MATRIZ: MatrizRol = {
         conteos_pendientes_repuestos: { acciones: ['read'] },
         fotos_inventario: { acciones: ['read'] },
         historial_auditoria_inventario: { acciones: ['read'] },
+        categorias_repuestos: { acciones: ['read'] },
     },
     admin_creditos: {
         creditos: { acciones: ['create', 'read', 'update'] },

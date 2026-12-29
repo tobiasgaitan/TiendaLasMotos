@@ -2692,6 +2692,77 @@ describe('WEB-INV-053 categorías canónicas', () => {
             mockState.docs.get('inventario_repuestos/doc-brk-001')?.categoria
         ).toBe('FRENOS');
     });
+
+    it('las 4 acciones piden permiso sobre categorias_repuestos', async () => {
+        prepararAdmin();
+
+        await crearCategoriaRepuesto({ nombre: 'Encendido' }, ACTOR);
+        await editarCategoriaRepuesto(
+            { clave: 'FRENOS', nombre: 'FRENOS', cambios: { orden: 5 } },
+            ACTOR
+        );
+        await eliminarCategoriaRepuesto(
+            { clave: 'GENERICOS', nombre: 'GENERICOS' },
+            ACTOR
+        );
+        await listarCategoriasRepuestos({}, ACTOR);
+
+        const actor = { uid: 'uid-admin', email: 'admin@test.com' };
+        expect(requirePermiso).toHaveBeenCalledWith(
+            actor,
+            'categorias_repuestos',
+            'create'
+        );
+        expect(requirePermiso).toHaveBeenCalledWith(
+            actor,
+            'categorias_repuestos',
+            'update'
+        );
+        expect(requirePermiso).toHaveBeenCalledWith(
+            actor,
+            'categorias_repuestos',
+            'delete'
+        );
+        expect(requirePermiso).toHaveBeenCalledWith(
+            actor,
+            'categorias_repuestos',
+            'read'
+        );
+        for (const llamada of vi.mocked(requirePermiso).mock.calls) {
+            expect(llamada[1]).toBe('categorias_repuestos');
+        }
+    });
+
+    it('auditor con read en la matriz sigue bloqueado a nivel de action', async () => {
+        vi.mocked(requireActorInventario).mockResolvedValue({
+            uid: 'uid-auditor',
+            email: 'auditor@test.com',
+        });
+        vi.mocked(requirePermiso).mockResolvedValue({
+            rol: 'auditor',
+            email: 'auditor@test.com',
+        });
+
+        const crear = await crearCategoriaRepuesto(
+            { nombre: 'Encendido' },
+            ACTOR
+        );
+        const editar = await editarCategoriaRepuesto(
+            { clave: 'FRENOS', nombre: 'FRENOS', cambios: { orden: 5 } },
+            ACTOR
+        );
+        const eliminar = await eliminarCategoriaRepuesto(
+            { clave: 'GENERICOS', nombre: 'GENERICOS' },
+            ACTOR
+        );
+        const listar = await listarCategoriasRepuestos({}, ACTOR);
+
+        for (const resultado of [crear, editar, eliminar, listar]) {
+            expect(resultado.success).toBe(false);
+            expect(resultado.message).toContain('administrador');
+        }
+        expect(mockState.writes).toHaveLength(0);
+    });
 });
 
 describe('WEB-INV-ESCANEADOR-002 extraerCodigoDeImagen', () => {

@@ -260,7 +260,7 @@ describe('WEB-INV-053 — Firestore, servidor y UI', () => {
             expect(accion).toContain('validarActor(actor)');
             expect(accion).toContain('requireActorInventario(a.idToken)');
             expect(accion).toContain('requirePermiso(');
-            expect(accion).toContain("'inventario_repuestos'");
+            expect(accion).toContain("'categorias_repuestos'");
             expect(accion).toContain("permiso.rol !== 'admin'");
             expect(accion).toContain("permiso.rol !== 'superadmin'");
             expect(accion).toContain('runTransaction');
@@ -269,6 +269,7 @@ describe('WEB-INV-053 — Firestore, servidor y UI', () => {
         expect(LISTAR).toContain('validarActor(actor)');
         expect(LISTAR).toContain('requireActorInventario(a.idToken)');
         expect(LISTAR).toContain('requirePermiso(');
+        expect(LISTAR).toContain("'categorias_repuestos'");
         expect(LISTAR).toContain("'read'");
     });
 

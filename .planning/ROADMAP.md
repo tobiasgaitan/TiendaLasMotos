@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.47
+**Versión Canónica Vigente:** v8.9.49
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -564,3 +564,34 @@
 - [x] **Tests:** 554 unit + 106 render (+3 nuevos, sin regresión).
 - [x] **Gates:** `test:ci` EXIT 0; `tsc --noEmit` EXIT 0; `lint` EXIT 0; `build` EXIT 0; `web_doc_sync check --live` PASS; pin test PASS; `slop_policy_gate check` PASS.
 - [x] **UAT runtime beta 6/6 PASS (§34.62.1, 2026-12-28):** individual, toggle bot, campaña masiva (targets explícitos + entrega real), ProspectModal y cotizador; flujo 5 LeadForm NO APLICA (`OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001`).
+
+## WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 — Cierre OBSOLETO (LOW; §34.64; v8.9.47)
+- [x] **Cierre OBSOLETO:** defecto reportado antes de §34.62 (`5f0cb84`) y del guard `if (!result.success)` (`73cdfa5`); el código actual inspecciona `result.success` (L336 de `CampaignControl.tsx`).
+- [x] **Docs/pin:** §34.64 único en SSOT (duplicado eliminado); pin atómico v8.9.47 (`last_addendum` §34.64, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
+- [x] **Invariantes:** NAMING LOCK, Faraday Cage y ledgers append-only intactos; cero cambios de código.
+
+## OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 — CERRADA CONCILIADA (OBS; §34.65; v8.9.47)
+- [x] **Cierre CONCILIADO:** PR #119 (contrato v3.0.0, commit `d0cf3ac`) entró a beta fuera del flujo Planner→QWEN→Builder; la observación ya fue conciliada en §34.62.1; merge y contrato vigentes.
+- [x] **Regla operativa:** futuros PRs directos a beta requieren ticket QWEN previo con certificación de Fase 0 y plan atómico del Planner; excepciones solo con autorización explícita del Director y registro de OBS de gobernanza.
+- [x] **Docs/pin:** §34.65 único en SSOT; pin atómico v8.9.47 (`last_addendum` §34.65, milestone indexado); STATE y ROADMAP sincronizados en el mismo commit.
+
+## BACKLOG-3-OBS-CLOSURE-001 — 3 OBS del backlog cerradas (§34.66, §34.67, §34.68; v8.9.47)
+- [x] **OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 → CERRADA OBSOLETA (§34.66):** LeadForm es modal condicional (`if (!isOpen) return null`, `LeadForm.tsx` L184), montado en `layout.tsx` L76 vía `LeadModalContext`.
+- [x] **OBS-WEB-SEC-CSP-LH3-IMG-001 → CERRADA OBSOLETA (§34.67):** `grep lh3.googleusercontent` vacío en `src/`; CSP de `firebase.json` no incluye lh3.
+- [x] **OBS-PSD-SECTION-34.61-COLLISION-001 → CERRADA CONCILIADA (§34.68):** colisión cosmética L2447 vs L2525; parser tolera ambos; append-only prohíbe renumeración.
+- [x] **Docs/pin:** SSOT §34.66, §34.67, §34.68 (instancia única cada uno); pin atómico v8.9.47 (`last_addendum` §34.68, milestones indexados); STATE y ROADMAP sincronizados.
+
+## WEB-UX-PRESUPUESTO-001/002/003 — Corrección UX del cotizador /presupuesto (§34.69; v8.9.48)
+- [x] **WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (2026-12-28; PRs #120/#121/#122; CI beta #342/#343/#344; UAT runtime 6/8 casos; PSD v8.9.48 §34.69).**
+
+### v8.9.49 (2026-12-29)
+- [x] Cierre OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001
+- [x] Cierre OBS-PROMOTE-PR14-SKIP-BETA-001
+
+### WEB-INV-053-PERMISO-REUTILIZADO-001 (2026-12-29)
+- [x] Separación semántica de categorias_repuestos (código + tests + gates locales PASS)
+- [ ] Seed de matriz pendiente de ejecución manual del Director (scripts/seed-permissions-categorias.ts)
+
+### WEB-INV-053-PERMISO-REUTILIZADO-001 — Cierre operativo (2026-12-29)
+- [x] Seed de matriz ejecutado y verificado físicamente (scripts/seed-permissions-categorias.ts)
+- [x] Estado físico: superadmin/admin CRUD, auditor read, resto AUSENTE

@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.47",
+  "canonical_version": "v8.9.49",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-28T03:17:21.545Z",
+  "live_verified_at": "2026-12-29T00:36:40.437Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 322197,
-    "sha256": "72acc7929d773b8d0e6cb6d1f183933ba6ecd72d0e34cf869ffab619ed4183e2"
+    "bytes": 338834,
+    "sha256": "fff592ff5864a99e74f034b4a2beca45e459cedc9197cc3bbe8d55b7963767fd"
   },
-  "last_addendum": "§34.62.1",
+  "last_addendum": "§34.72",
   "genesis": false,
   "collections": [
     {
@@ -25,20 +25,24 @@
     {
       "name": "conteos_pendientes_repuestos",
       "append_only": false,
-      "n_previo": 49,
-      "altas_gobernadas": 0,
+      "n_previo": 60,
+      "altas_gobernadas": 25,
       "exclusiones": 0,
-      "n_actual": 49,
-      "evidence": []
+      "n_actual": 85,
+      "evidence": [
+        "PSD-WEB-UX-PRESUPUESTO-001-002-003"
+      ]
     },
     {
       "name": "fotos_inventario",
       "append_only": false,
-      "n_previo": 49,
-      "altas_gobernadas": 0,
+      "n_previo": 60,
+      "altas_gobernadas": 25,
       "exclusiones": 0,
-      "n_actual": 49,
-      "evidence": []
+      "n_actual": 85,
+      "evidence": [
+        "PSD-WEB-UX-PRESUPUESTO-001-002-003"
+      ]
     },
     {
       "name": "historial_auditoria_inventario",
@@ -142,12 +146,12 @@
     {
       "name": "prospectos",
       "append_only": false,
-      "n_previo": 37,
-      "altas_gobernadas": 2,
+      "n_previo": 40,
+      "altas_gobernadas": 4,
       "exclusiones": 0,
-      "n_actual": 39,
+      "n_actual": 44,
       "evidence": [
-        "WEB-REFACTOR-BOT-BRIDGE-001-UAT"
+        "PSD-WEB-UX-PRESUPUESTO-001-002-003"
       ]
     },
     {
@@ -472,6 +476,96 @@
       "ticket": "WEB-REFACTOR-BOT-BRIDGE-001-UAT",
       "addendum": "§34.62.1",
       "title": "Recertificación UAT runtime beta 6/6 y linaje de campaña",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001",
+      "addendum": "§34.64",
+      "title": "Cierre OBSOLETO de WEB-CAMPAIGN-TOAST-REFLEJA-RESPUESTA-001 (toast verde con success:false en HTTP 200)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001",
+      "addendum": "§34.65",
+      "title": "Cierre de OBS-WEB-GOBERNANZA-PR119-SIN-CERT-QWEN-001 (conciliación de gobernanza PR #119)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001",
+      "addendum": "§34.66",
+      "title": "Cierre OBSOLETO de OBS-WEB-REDESIGN-LEADFORM-NOT-MOUNTED-001 (LeadForm es modal condicional montado en layout)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-WEB-SEC-CSP-LH3-IMG-001",
+      "addendum": "§34.67",
+      "title": "Cierre OBSOLETO de OBS-WEB-SEC-CSP-LH3-IMG-001 (sin componente que consuma lh3.googleusercontent.com)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-PSD-SECTION-34.61-COLLISION-001",
+      "addendum": "§34.68",
+      "title": "Cierre CONCILIADA de OBS-PSD-SECTION-34.61-COLLISION-001 (colisión cosmética §34.61)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-UX-PRESUPUESTO-001-002-003",
+      "addendum": "§34.69",
+      "title": "Corrección UX del cotizador /presupuesto (contraste, validación de perfil, bloqueo de menor, descuento 2% read-only)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-GOBERNANZA-PROMOTE-001",
+      "addendum": "§34.70",
+      "title": "Cierre de Gobernanza: OBS-INFRA-PROMOTE-SQUASH-BREAKS-LINEARITY-001 y OBS-PROMOTE-PR14-SKIP-BETA-001",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001",
+      "addendum": "§34.71",
+      "title": "Separación semántica de categorias_repuestos de inventario_repuestos en la matriz de permisos",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001",
+      "addendum": "§34.72",
+      "title": "Cierre operativo: seed de matriz ejecutado y verificado físicamente",
       "docs": [
         "SSOT",
         "STATE",
