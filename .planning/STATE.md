@@ -73,6 +73,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 | WEB-SEC-FIREBASE-FUNCTIONS-V2-MIGRATION-001 | Migración de Cloud Functions triggers a v2 API (scheduledSync, manualSyncBot, updateUsuryRates); cutover gen1→gen2 con delete+deploy; runtime 3/3 v2; smoke 403 | 2026-12-24 | `f9fb865` + `e4a1a49` | `functions/src/` |
 | WEB-SEC-CONFIG-PRECEDENCE-001 | Escritura de configuracion/general_info y configuracion/general/sedes/** endurecida a esAdminActivo(); emulador 14/14 PASS; deploy reglas al proyecto compartido + UAT runtime beta (asesor denegado, admin activo escribe); lint y diff --check EXIT 0; tsc con 34 errores preexistentes de entorno idénticos antes/después; Coherence 0.96 | 2026-12-24 | `396f55f` + `c4f61e3` | `.planning/quick/WEB-SEC-CONFIG-PRECEDENCE-001.md` |
 | WEB-CAMPAIGN-CONTROL-NO-DISPARA-001 | Watchdog 45 s + toasts en CampaignControl; autopsia sin handler roto; gates locales PASS; UAT runtime beta pendiente | 2026-12-27 | `73cdfa5` | `.planning/quick/WEB-CAMPAIGN-CONTROL-NO-DISPARA-001/` |
+| 050 | WEB-INV-053-PERMISO-REUTILIZADO-001-COMPLEMENTO-001: ceremonia documental (PLAN/SUMMARY) + UAT/smoke desplegado: smoke HTTP/bundle/matriz read-only PASS; UAT de roles BLOCKED por ausencia de sesión/credenciales y auditor activo (NO CERRADO end-to-end) | 2026-12-29 | `e2f8a1b` + `cce3ef2` + `d0fe4dc` + `d944ab5`; PR #123 merge `4738f55`, PR #124 merge `65dc557` | `.planning/quick/050-web-inv-053-permiso-reutilizado-001/` |
 
 - **WEB-LEGACY-CONFIG-001 (Migración params mailer):** COMPLETADO. Resolver .value() en runtime dentro de sendErrorEmail, cero functions.config(), deploy beta exitoso (commits 25388fc, dedbabf).
 - **WEB-044-P1 Tier A (CERTIFICADO):** O-38 forward-only certificado en runtime beta (`revisado_por` UID; ledger UID+email; sin backfill). MT-02 cerrado como `NO_GHOST_OBSERVADO`; MT-03 sin trigger; O-37 reconvertido a `OBS-O37-NO-REPRODUCIBLE-PERFIL-NORMAL`. MT-04.C estático OK; runtime no curable en Tier A por `sw.js` byte-idéntico y prohibición de bump/unregister; derivado a Tier B. MT-06 ALL PASSED. Commits `c02e5e3`/`1cf14b6`/`1dc538e`/`5707b9e`; CI #183 success.
@@ -545,6 +546,16 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - Estado físico verificado: superadmin/admin CRUD, auditor read, resto AUSENTE.
 - DOCS: 7 (sin documentos nuevos; D3 intacto).
 - Error tiendalasmotos-beta: no-op (proyecto GCP inexistente; beta/prod comparten Firestore tiendalasmotos).
+
+## Complemento UAT/smoke WEB-INV-053-PERMISO-REUTILIZADO-001 — quick-050 (2026-12-29)
+- **Estado:** UAT de roles **BLOCKED por acceso**; smoke desplegado y matriz viva verificados read-only. Ticket **NO CERRADO end-to-end** (no se convierte ausencia de UAT en PASS).
+- **Smoke desplegado:** `GET /admin/inventario-categorias` sin sesión → `307` a `/admin/login?callbackUrl=%2Fadmin%2Finventario-categorias` en beta (`https://tiendalasmotos-beta.web.app`) y prod (`https://tiendalasmotos.com`); `/admin/login` `200`; chunks beta `2ys3t359bq1s0.js` y prod `3hf6wagcyu-g9.js` contienen `categorias_repuestos` e `inventario-categorias`.
+- **Deploy:** beta run `52652157515` success (`a35448a`); prod run `52639292473` success (`51b061e`); `cce3ef2` ancestro de `origin/beta` y `origin/main`.
+- **Matriz viva (read-only, Firestore `tiendalasmotos`):** superadmin/admin CRUD; auditor read; asesor/cobrador/inversor/admin_creditos AUSENTE/`null`.
+- **Cuentas:** `sys_admin_users` 6 docs: 3 admin activos, 1 asesor activo, 1 superadmin activo, 1 auditor INACTIVO; sin auditor activo.
+- **Bloqueo UAT:** sin sesión/credenciales de superadmin/admin/auditor/asesor en el entorno del Builder; prohibido crear/activar usuarios; no ejecutadas acciones autenticadas ni rechazo de Server Action en vivo.
+- **Limpieza:** `prospectos/573154625477` y `prospectos/+573154625477` no existen (read-only; no repetir borrado).
+- **Docs:** quick/050 `PLAN.md`+`SUMMARY.md`; SSOT §34.74; pin `ssot.bytes`/`sha256` actualizado; v8.9.50 sin bump.
 
 ## Cierre WEB-INV-EXPORT-WORLD-OFFICE-001 (2026-12-30)
 - **Estado:** CERRADO END-TO-END (código + tests de integración + gates locales PASS; UAT beta 3/3 PASS en §34.73.1).

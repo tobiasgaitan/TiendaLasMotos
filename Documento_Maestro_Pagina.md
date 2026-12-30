@@ -2733,3 +2733,33 @@ Causa raíz: el commit 51b061e (formato World Office) fue pusheado directo a mai
 Mitigación: fast-forward de origin/main a beta (4738f55→51b061e, sin force push ni squash) y push a beta; Deploy to Firebase Hosting (BETA) run 52650844456 headSha 51b061e conclusion success. Cero cambios de código y cero commits nuevos en main.
 UAT beta (2026-12-30): Gate A input "Exportar aprobados desde" visible junto al botón de descarga; Gate B descarga sin filtro con 21 columnas World Office, 48 filas, Empresa='GAIRA MOTOS S.A.S', Tipo Documento='AI', Documento Número='1', Elaborado='900581684', Destino='1082883146', Nota='AJUSTE MES DE DICIEMBRE', Vencimiento='31/12/2026', orden descendente por creado_en; Gate C con fecha_inicial=2026-12-19 (payload {"fecha_inicial":"2026-12-19"}) 48 filas (48/48 aprobados con revisado_en entre 2026-12-21T22:50:12Z y 2026-12-21T23:00:04Z) y control fecha_inicial=2026-12-22 → 0 filas.
 Invariantes: cero cambios de código; main sin commits nuevos; NAMING LOCK intacto; cero escrituras Firestore; ledger append-only intacto; God Nodes sin tocar.
+
+§34.74 — WEB-INV-053-PERMISO-REUTILIZADO-001-COMPLEMENTO-001 — Ceremonia documental quick-050 y UAT/smoke desplegado (BLOCKED por acceso) (2026-12-29)
+Estado: Ceremonia documental materializada (quick-050 PLAN/SUMMARY + fila STATE + complemento SSOT/STATE). UAT de roles BLOCKED por acceso (sin sesión/credenciales de rol y sin auditor activo); smoke desplegado y matriz viva verificados read-only; ticket NO CERRADO end-to-end.
+Versión: se mantiene v8.9.50 sin bump (precedente §34.13/§34.18/§34.19/§34.71/§34.72; cierre documental + UAT/smoke sin cambio de código).
+Inserción: aditiva al final del documento; §1–§34.73.1 permanecen byte-idénticas.
+
+A. Hechos registrados
+Commits: e2f8a1b docs (cierre WEB-INV-053-PERMISO-REUTILIZADO-001, separación semántica categorias_repuestos); cce3ef2 fix + pin (código + pin atómico corregido ssot.bytes/sha256 físicos; 12 archivos); d0fe4dc docs (cierre operativo: seed de matriz ejecutado y verificado); d944ab5 docs (remedio pin SSOT §34.72).
+PRs: #123 merge 4738f55, base beta, head fix/web-inv-053-pin-remedio-001, merged_at 2026-12-29T03:18:10Z; #124 merge 65dc557, base main, head beta, merged_at 2026-12-29T03:23:46Z.
+Cambios ya desplegados: src/types/roles.ts categorias_repuestos en COLECCIONES y DEFAULT_MATRIZ (superadmin/admin CRUD; auditor read; resto sin entrada); 4 Server Actions de inventario-categorias migradas a requirePermiso(me, 'categorias_repuestos', ...); page.tsx (4 puedeAccion) y sidebar-visibility.ts migrados; scripts/seed-permissions-categorias.ts merge aditivo/idempotente vía spread en memoria + ref.update(); tests categories-repuestos.test.ts, actions.test.ts (incluye C-A.2 auditor bloqueado), roles.test.ts.
+
+B. Gates locales registrados (ticket original)
+npx tsc --noEmit EXIT 0; npm run lint EXIT 0; npm run test:ci EXIT 0 (562 unit + 113 render); npm run build EXIT 0; git diff --check EXIT 0; scripts/web_doc_sync.ts check PASS; src/test/vitest/web-ledger-pin.test.ts PASS.
+
+C. Seed
+Comando: GCLOUD_PROJECT=tiendalasmotos npx tsx scripts/seed-permissions-categorias.ts. Resultado: superadmin/admin CRUD, auditor read, asesor/cobrador/inversor/admin_creditos AUSENTE; 7 docs sin documentos nuevos. Nota: tiendalasmotos-beta no existe como proyecto GCP; beta y producción comparten Firestore tiendalasmotos. No re-ejecutado.
+Matriz viva verificada (read-only, sys_permissions_matrix → categorias_repuestos): superadmin CRUD; admin CRUD; auditor ["read"]; asesor/cobrador/inversor/admin_creditos null/AUSENTE.
+
+D. Deploy / bundle
+Beta: run 52439866457 success en 4738f55 (PR #123); posteriores 52650844456 success en 51b061e y 52652157515 success en a35448a. Prod: run 52440592712 success en 65dc557 (PR #124); 52639292473 success en 51b061e. cce3ef2 es ancestro de origin/beta (a35448a) y origin/main (51b061e). URLs: https://tiendalasmotos-beta.web.app y https://tiendalasmotos.com. Chunks beta (2ys3t359bq1s0.js) y prod (3hf6wagcyu-g9.js) contienen categorias_repuestos e inventario-categorias. GET /admin/inventario-categorias sin sesión → 307 /admin/login en beta y prod; /admin/login 200.
+
+E. Cuentas y limpieza
+sys_admin_users total 6: 3 admin activos, 1 asesor activo, 1 superadmin activo, 1 auditor INACTIVO. No hay auditor activo. Limpieza verificada: prospectos/573154625477 y prospectos/+573154625477 no existen (ya limpiados por Tobias; no repetir borrado).
+
+F. UAT/smoke desplegado
+Resultado global del UAT de roles: BLOCKED. Smoke sin sesión y comprobaciones read-only ejecutadas: ruta protegida 307 → login en beta/prod; login 200; chunks con categorias_repuestos e inventario-categorias; matriz viva coincide (superadmin/admin CRUD, auditor read, resto AUSENTE/null); sin residuo del prospecto 573154625477.
+Bloqueo exacto: no hay sesión ni credenciales de rol disponibles en el entorno del Builder para superadmin, admin, auditor ni asesor; sys_admin_users solo tiene 1 auditor INACTIVO y no hay auditor activo; prohibido crear/activar usuarios o datos en Firestore. No se ejecutaron acciones autenticadas de listar/crear/editar/eliminar ni se capturó en vivo la salida literal de rechazo de Server Action. El UAT de roles NO se convierte en PASS; ticket NO CERRADO end-to-end.
+
+G. Invariantes
+Sin cambios de código funcional, sin re-ejecutar seed, sin crear/activar usuarios o datos en Firestore, sin deploy nuevo, sin tocar firestore.rules, lógica de negocio, C4, God Nodes, LOW-2, F5.5/main ni auditoría del prompt de Juan Pablo. Sin borrar el prospecto de prueba (ya limpiado). NAMING LOCK intacto; ledger append-only intacto.
