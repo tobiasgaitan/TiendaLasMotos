@@ -7,10 +7,10 @@
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 339747,
-    "sha256": "edc07b27ab9a30bda3d4ddb7ce9b00346ad2c899ce4f12ddebdcbb68dbbf0613"
+    "bytes": 341503,
+    "sha256": "f04d8283f164ff5a70ddbc4fc1a83f9e5919ae9e621a0206d11607e6f09adbbe"
   },
-  "last_addendum": "§34.73",
+  "last_addendum": "§34.73.1",
   "genesis": false,
   "collections": [
     {
@@ -572,6 +572,16 @@
       "ticket": "WEB-INV-EXPORT-WORLD-OFFICE-001",
       "addendum": "§34.73",
       "title": "Exportación XLSX formato World Office y filtro por fecha de aprobación",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-EXPORT-WORLD-OFFICE-001-HOTFIX-DEPLOY-BETA-001",
+      "addendum": "§34.73.1",
+      "title": "OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001: realineación beta por ff-merge y UAT beta 3/3",
       "docs": [
         "SSOT",
         "STATE",

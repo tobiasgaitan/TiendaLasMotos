@@ -2,7 +2,7 @@
 **Versión Actual:** v8.9.50
 **Fecha:** 2026-12-30
 **Rama Activa:** beta
-**Última actividad:** 2026-12-30 — WEB-INV-EXPORT-WORLD-OFFICE-001 CERRADO END-TO-END: export XLSX formato World Office (21 columnas), filtro por `revisado_en` desde la UI, fallback legacy y `CHUNK_IN = 10`; gates locales PASS; UAT manual beta pendiente de Director (PSD v8.9.50 §34.73).
+**Última actividad:** 2026-12-30 — WEB-INV-EXPORT-WORLD-OFFICE-001-HOTFIX-DEPLOY-BETA-001 CERRADO: beta realineado por ff-merge 4738f55→51b061e, deploy BETA run 52650844456 success y UAT beta 3/3 PASS (21 columnas WO, filtro por fecha); OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001 cerrada (PSD v8.9.50 §34.73.1).
 2026-12-28 — WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (beta, PRs #120/#121/#122, CI beta #342/#343/#344, UAT runtime 6/8 casos certificados; PSD v8.9.48 §34.69).
 **Última actividad anterior:** 2026-12-26 — WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage conservado y wrapper guard→validación→red con schema telefónico unificado; 554 unit + 106 render; UAT runtime beta pendiente de recertificación.
 
@@ -547,8 +547,14 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - Error tiendalasmotos-beta: no-op (proyecto GCP inexistente; beta/prod comparten Firestore tiendalasmotos).
 
 ## Cierre WEB-INV-EXPORT-WORLD-OFFICE-001 (2026-12-30)
-- **Estado:** CERRADO END-TO-END (código + tests de integración + gates locales PASS; UAT manual beta pendiente de Director).
+- **Estado:** CERRADO END-TO-END (código + tests de integración + gates locales PASS; UAT beta 3/3 PASS en §34.73.1).
 - **Alcance:** export XLSX formato World Office (21 columnas), estáticos y dinámicos, filtro en memoria `revisado_en >= fecha_inicial` desde input date, fallback legacy por `referencia_confirmada` y fallbacks forenses `GAIRA`/`Und.`, lectura de `inventario_repuestos` en lotes `CHUNK_IN = 10`.
 - **Antislop AFTER:** 4 fixes aplicados (text-base móvil, borde 3.67:1, headers sin IDs de ticket, JSDoc redundante eliminado).
 - **Docs:** SSOT §34.73, pin v8.9.50, STATE y ROADMAP sincronizados en el mismo commit.
 - **Invariantes:** NAMING LOCK intacto; cero escrituras Firestore; ledger append-only intacto; God Nodes sin tocar.
+
+## Cierre WEB-INV-EXPORT-WORLD-OFFICE-001-HOTFIX-DEPLOY-BETA-001 (2026-12-30)
+- **Estado:** CERRADO END-TO-END; beta realineado por ff-merge 4738f55→51b061e sin force push ni squash; deploy BETA run 52650844456 (`headSha 51b061e`) success; cero commits nuevos en main y cero cambios de código.
+- **OBS:** OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001 abierta por push directo 51b061e a main y cerrada por este remedio.
+- **UAT beta 3/3 PASS:** Gate A input `Exportar aprobados desde` visible; Gate B sin filtro 21 columnas WO, 48 filas, estáticos/Nota/Vencimiento correctos y orden descendente; Gate C `fecha_inicial=2026-12-19` 48 filas (esperado por `revisado_en` 2026-12-21T22:50:12Z–23:00:04Z) y control `2026-12-22` 0 filas.
+- **Docs:** SSOT §34.73.1 (v8.9.50 sin bump), pin atómico con `last_addendum §34.73.1` y milestone; STATE/ROADMAP sincronizados.

@@ -600,4 +600,4 @@
 - [x] Export XLSX de conteos aprobados en formato World Office (21 columnas, estáticos y dinámicos)
 - [x] Filtro por `revisado_en >= fecha_inicial` en UI y fallback legacy por `referencia_confirmada` (`CHUNK_IN = 10`)
 - [x] Tests de integración, gates locales PASS y 4 fixes antislop AFTER
-- [ ] UAT manual beta pendiente de Director
+- [x] UAT beta 3/3 PASS (§34.73.1): input visible, sin filtro 21 columnas WO y filtro `fecha_inicial` operativo

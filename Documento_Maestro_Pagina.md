@@ -2724,3 +2724,12 @@ Estado: CERRADO END-TO-END (código + tests de integración + gates locales PASS
 Versión: v8.9.50 (bump documental anclado a línea 2; NUNCA sed global).
 Alcance: Reemplazo del formato D1 (17 columnas) por el formato de importación World Office (21 columnas) en exportarAprobadosXlsx. Mapeo de estáticos (Empresa, Tipo Documento, Elaborado, Destino), dinámicos (Producto, Bodega, UnidadDeMedida, Cantidad fisico, Fecha, Nota, Vencimiento) y fallback forense para conteos legacy. Filtro en memoria por revisado_en >= fecha_inicial (UI input date). Lectura de inventario_repuestos en lotes CHUNK_IN = 10 (límite Firestore).
 Invariantes: NAMING LOCK intacto; cero escrituras Firestore; ledger append-only intacto; God Nodes sin tocar.
+
+§34.73.1 — WEB-INV-EXPORT-WORLD-OFFICE-001-HOTFIX-DEPLOY-BETA-001 — OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001 (2026-12-30)
+Estado: CERRADO END-TO-END (beta realineado por ff-merge 4738f55→51b061e; deploy BETA run 52650844456 success; UAT beta 3/3 PASS).
+Versión: v8.9.50 sin bump (precedente §34.13/§34.18/§34.71; remedio operacional sin cambio de código).
+OBS: OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001 (abierta por push directo 51b061e a main; CERRADA por este remedio).
+Causa raíz: el commit 51b061e (formato World Office) fue pusheado directo a main, vulnerando el pipeline feature→beta→main; solo se disparó deploy-prod.yml (run 52639292473) y beta quedó en 4738f55 sin el formato WO, bloqueando el UAT beta.
+Mitigación: fast-forward de origin/main a beta (4738f55→51b061e, sin force push ni squash) y push a beta; Deploy to Firebase Hosting (BETA) run 52650844456 headSha 51b061e conclusion success. Cero cambios de código y cero commits nuevos en main.
+UAT beta (2026-12-30): Gate A input "Exportar aprobados desde" visible junto al botón de descarga; Gate B descarga sin filtro con 21 columnas World Office, 48 filas, Empresa='GAIRA MOTOS S.A.S', Tipo Documento='AI', Documento Número='1', Elaborado='900581684', Destino='1082883146', Nota='AJUSTE MES DE DICIEMBRE', Vencimiento='31/12/2026', orden descendente por creado_en; Gate C con fecha_inicial=2026-12-19 (payload {"fecha_inicial":"2026-12-19"}) 48 filas (48/48 aprobados con revisado_en entre 2026-12-21T22:50:12Z y 2026-12-21T23:00:04Z) y control fecha_inicial=2026-12-22 → 0 filas.
+Invariantes: cero cambios de código; main sin commits nuevos; NAMING LOCK intacto; cero escrituras Firestore; ledger append-only intacto; God Nodes sin tocar.
