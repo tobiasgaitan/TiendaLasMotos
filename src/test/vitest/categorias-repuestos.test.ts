@@ -14,12 +14,30 @@ import {
     esNombreCanonicoV1,
 } from '@/lib/inventario/categorias-canonicas';
 import {
+    RENOMBRE_LIMITE_REFERENCIAS,
     cambiosCategoriaRepuestoSchema,
     crearCategoriaRepuestoSchema,
     editarCategoriaRepuestoSchema,
     eliminarCategoriaRepuestoSchema,
     listarCategoriasRepuestosSchema,
+    renombrarCategoriaRepuestoSchema,
 } from '@/lib/actions/categorias-repuestos-schemas';
+
+/**
+ * Los 7 valores de `categoria` presentes en los 21.257 documentos de
+ * `inventario_repuestos` (Firestore tiendalasmotos, 2026-12-30). No es fuente
+ * de runtime: la fuente operativa es la colección; este fixture solo fija la
+ * foto física que motivó el rename.
+ */
+const VALORES_CATEGORIA_EN_INVENTARIO_20261230 = [
+    'REPUESTOS',
+    'LOS ORIGINALES',
+    'ACCESORIOS',
+    'LUBRICANTES',
+    'GENERICOS',
+    'LINEA DE CUIDADO',
+    'BOMBILLERIA',
+] as const;
 
 function source(ruta: string): string {
     return readFileSync(ruta, 'utf8');
@@ -79,7 +97,7 @@ describe('WEB-INV-053 — normalización de categorías', () => {
 });
 
 describe('WEB-INV-053 — semilla canónica (opción A)', () => {
-    it('declara exactamente los seis valores existentes', () => {
+    it('declara exactamente los seis valores bootstrap en NOMBRES_CANONICOS_V1', () => {
         expect(NOMBRES_CANONICOS_V1).toEqual([
             'REPUESTOS',
             'LOS ORIGINALES',
@@ -88,6 +106,21 @@ describe('WEB-INV-053 — semilla canónica (opción A)', () => {
             'GENERICOS',
             'LINEA DE CUIDADO',
         ]);
+        expect(NOMBRES_CANONICOS_V1).toHaveLength(6);
+
+        const canonicas = source(
+            'src/lib/inventario/categorias-canonicas.ts'
+        );
+        expect(canonicas).not.toContain('BOMBILLER');
+    });
+
+    it('el inventario usa siete valores de categoría con BOMBILLERIA', () => {
+        expect(VALORES_CATEGORIA_EN_INVENTARIO_20261230).toHaveLength(7);
+        expect(VALORES_CATEGORIA_EN_INVENTARIO_20261230).toContain(
+            'BOMBILLERIA'
+        );
+        expect(new Set(VALORES_CATEGORIA_EN_INVENTARIO_20261230).size).toBe(7);
+        expect(esNombreCanonicoV1('BOMBILLERIA')).toBe(false);
     });
 
     it('usa claves únicas y orden editable con default', () => {
@@ -208,6 +241,43 @@ describe('WEB-INV-053 — schemas de categorías', () => {
             }).success
         ).toBe(false);
     });
+
+    it('renombrar normaliza el nuevo nombre y exige clave y nombre actuales', () => {
+        const parsed = renombrarCategoriaRepuestoSchema.parse({
+            clave: 'BOMBILLERIA',
+            nombre: 'BOMBILLERIA',
+            nuevoNombre: '  bombillería ',
+        });
+        expect(parsed.nuevoNombre).toBe('BOMBILLERÍA');
+
+        expect(
+            renombrarCategoriaRepuestoSchema.safeParse({
+                clave: 'BOMBILLERIA',
+                nombre: 'BOMBILLERIA',
+                nuevoNombre: '   ',
+            }).success
+        ).toBe(false);
+        expect(
+            renombrarCategoriaRepuestoSchema.safeParse({
+                clave: 'BOMBILLERIA',
+                nombre: 'BOMBILLERIA',
+                nuevoNombre: 'BOMBILLERÍA',
+                extra: true,
+            }).success
+        ).toBe(false);
+        expect(
+            renombrarCategoriaRepuestoSchema.safeParse({
+                clave: '   ',
+                nombre: 'BOMBILLERIA',
+                nuevoNombre: 'BOMBILLERÍA',
+            }).success
+        ).toBe(false);
+    });
+
+    it('expone el umbral de 490 derivado del límite de 500 operaciones por transacción', () => {
+        expect(RENOMBRE_LIMITE_REFERENCIAS).toBe(490);
+        expect(500 - 3 - 7).toBe(RENOMBRE_LIMITE_REFERENCIAS);
+    });
 });
 
 describe('WEB-INV-053 — Firestore, servidor y UI', () => {
@@ -221,8 +291,17 @@ describe('WEB-INV-053 — Firestore, servidor y UI', () => {
     const ELIMINAR = source(
         'src/app/admin/inventario-categorias/actions/eliminarCategoria.ts'
     );
+    const RENOMBRAR = source(
+        'src/app/admin/inventario-categorias/actions/renombrarCategoria.ts'
+    );
     const LISTAR = source(
         'src/app/admin/inventario-categorias/actions/listarCategorias.ts'
+    );
+    const RENAME_MODAL = source(
+        'src/app/admin/inventario-categorias/CategoriaRenameModal.tsx'
+    );
+    const CATEGORIAS_TABLE = source(
+        'src/app/admin/inventario-categorias/CategoriasTable.tsx'
     );
     const CREAR_REPUESTO = source(
         'src/app/admin/inventario-repuestos/actions/crearRepuesto.ts'
@@ -255,7 +334,7 @@ describe('WEB-INV-053 — Firestore, servidor y UI', () => {
     });
 
     it('las acciones aplican Faraday Cage completo', () => {
-        for (const accion of [CREAR, EDITAR, ELIMINAR]) {
+        for (const accion of [CREAR, EDITAR, ELIMINAR, RENOMBRAR]) {
             expect(accion.startsWith("'use server';")).toBe(true);
             expect(accion).toContain('validarActor(actor)');
             expect(accion).toContain('requireActorInventario(a.idToken)');
@@ -274,13 +353,32 @@ describe('WEB-INV-053 — Firestore, servidor y UI', () => {
     });
 
     it('el ledger solo se escribe con tx.create', () => {
-        for (const accion of [CREAR, EDITAR, ELIMINAR]) {
+        for (const accion of [CREAR, EDITAR, ELIMINAR, RENOMBRAR]) {
             expect(accion).toContain('tx.create(ledgerRef');
             expect(accion).not.toContain('tx.set(');
             expect(accion).not.toContain('tx.add(');
             expect(accion).not.toContain('.add(');
         }
         expect(ELIMINAR).toContain('tx.delete(categoriaRef)');
+    });
+
+    it('renombrar conserva la clave, usa el umbral y falla cerrada', () => {
+        expect(RENOMBRAR).toContain('RENOMBRE_LIMITE_REFERENCIAS');
+        expect(RENOMBRAR).toContain("collection('inventario_repuestos')");
+        expect(RENOMBRAR).toContain('BATCH_RENAME:');
+        expect(RENOMBRAR).toContain('Demasiados documentos referenciados');
+        expect(RENOMBRAR).toContain('tx.update(categoriaRef');
+        expect(RENOMBRAR).toContain('nombre: data.nuevoNombre');
+        expect(RENOMBRAR).not.toContain('.doc(data.nuevoNombre)');
+    });
+
+    it('la UI expone Renombrar en la tabla y su modal de confirmación', () => {
+        expect(CATEGORIAS_TABLE).toContain('CategoriaRenameModal');
+        expect(CATEGORIAS_TABLE).toContain('setCategoriaARenombrar');
+        expect(CATEGORIAS_TABLE).toContain('Renombrar');
+        expect(CATEGORIAS_TABLE).toContain('puedeEditar');
+        expect(RENAME_MODAL).toContain('renombrarCategoriaRepuesto');
+        expect(RENAME_MODAL).toContain('RENOMBRE_LIMITE_REFERENCIAS');
     });
 
     it('crearRepuesto y editarRepuesto validan la categoría canónica', () => {

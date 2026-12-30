@@ -11,8 +11,9 @@ import {
 /**
  * WEB-INV-053 — Contrato de entrada del CRUD de categorías canónicas.
  *
- * Este archivo NO lleva 'use server' y no importa SDKs. El nombre es inmutable
- * en v1: la edición solo acepta descripción, orden y estado activo.
+ * Este archivo NO lleva 'use server' y no importa SDKs. La edición solo acepta
+ * descripción, orden y estado activo; el nombre se cambia con el schema y la
+ * acción de rename, que conservan la clave documental.
  */
 
 const nombreCategoriaSchema = z
@@ -72,6 +73,26 @@ export const eliminarCategoriaRepuestoSchema = z
     })
     .strict();
 
+/**
+ * WEB-INV-053 — Tope de documentos referenciados que un rename migra en una
+ * sola transacción.
+ *
+ * Firestore admite 500 operaciones por transacción. El rename consume 3
+ * operaciones fijas (update de `categorias_repuestos`, asiento de categorías y
+ * asiento consolidado de inventario), así que `N` documentos referenciados
+ * consumen `N + 3`. Se dejan 7 operaciones de margen:
+ * 500 − 3 − 7 = 490.
+ */
+export const RENOMBRE_LIMITE_REFERENCIAS = 490;
+
+export const renombrarCategoriaRepuestoSchema = z
+    .object({
+        clave: z.string().trim().min(1).max(CATEGORIA_NOMBRE_MAX),
+        nombre: nombreCategoriaSchema,
+        nuevoNombre: nombreCategoriaSchema,
+    })
+    .strict();
+
 export const listarCategoriasRepuestosSchema = z
     .object({
         incluirArchivadas: z.boolean().optional().default(true),
@@ -86,6 +107,9 @@ export type EditarCategoriaRepuestoInput = z.infer<
 >;
 export type EliminarCategoriaRepuestoInput = z.infer<
     typeof eliminarCategoriaRepuestoSchema
+>;
+export type RenombrarCategoriaRepuestoInput = z.infer<
+    typeof renombrarCategoriaRepuestoSchema
 >;
 export type ListarCategoriasRepuestosInput = z.infer<
     typeof listarCategoriasRepuestosSchema
