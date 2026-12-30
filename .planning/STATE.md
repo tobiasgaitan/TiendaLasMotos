@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.50
+**Versión Actual:** v8.9.51
 **Fecha:** 2026-12-30
 **Rama Activa:** beta
-**Última actividad:** 2026-12-30 — WEB-INV-EXPORT-WORLD-OFFICE-001-HOTFIX-DEPLOY-BETA-001 CERRADO: beta realineado por ff-merge 4738f55→51b061e, deploy BETA run 52650844456 success y UAT beta 3/3 PASS (21 columnas WO, filtro por fecha); OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001 cerrada (PSD v8.9.50 §34.73.1).
+**Última actividad:** 2026-12-30 — WEB-INV-053-RENAME-FUTURO-001 CERRADO EN CÓDIGO + TESTS + GATES LOCALES: rename atómico de categorías con umbral 490, botón Renombrar + modal, 576 unit + 113 render; UAT runtime beta pendiente de Director (PSD v8.9.51 §34.75).
 2026-12-28 — WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (beta, PRs #120/#121/#122, CI beta #342/#343/#344, UAT runtime 6/8 casos certificados; PSD v8.9.48 §34.69).
 **Última actividad anterior:** 2026-12-26 — WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage conservado y wrapper guard→validación→red con schema telefónico unificado; 554 unit + 106 render; UAT runtime beta pendiente de recertificación.
 
@@ -571,3 +571,10 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **OBS:** OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001 abierta por push directo 51b061e a main y cerrada por este remedio.
 - **UAT beta 3/3 PASS:** Gate A input `Exportar aprobados desde` visible; Gate B sin filtro 21 columnas WO, 48 filas, estáticos/Nota/Vencimiento correctos y orden descendente; Gate C `fecha_inicial=2026-12-19` 48 filas (esperado por `revisado_en` 2026-12-21T22:50:12Z–23:00:04Z) y control `2026-12-22` 0 filas.
 - **Docs:** SSOT §34.73.1 (v8.9.50 sin bump), pin atómico con `last_addendum §34.73.1` y milestone; STATE/ROADMAP sincronizados.
+
+## Cierre WEB-INV-053-RENAME-FUTURO-001 (2026-12-30)
+- **Estado:** CERRADO EN CÓDIGO + TESTS + GATES LOCALES; UAT runtime beta pendiente de Director.
+- **Alcance:** Server Action `renombrarCategoriaRepuesto` (Faraday Cage + transacción única con AggregateQuery y tope `RENOMBRE_LIMITE_REFERENCIAS = 490`: 500 − 3 fijas − 7 margen) con migración de `categoria` en `inventario_repuestos`, `nombre` en `categorias_repuestos/{clave}` (docId inmutable) y 2 asientos append-only (categorías + `BATCH_RENAME:<clave>`); schema `renombrarCategoriaRepuestoSchema`; UI Renombrar + `CategoriaRenameModal`.
+- **Tests:** 576 unit + 113 render (baseline 562 + 113; Δ +14 unit); ancla de 6 valores bootstrap en `NOMBRES_CANONICOS_V1` y 7 valores físicos de categoría en `inventario_repuestos`.
+- **Docs:** SSOT §34.75, pin v8.9.51 (`last_addendum §34.75`, `ssot.bytes`/`sha256` físicos, milestone); STATE y ROADMAP sincronizados en el mismo commit.
+- **Invariantes:** NAMING LOCK intacto; `categorias-canonicas.ts` intocado (C-3.1); ledger append-only intacto; cero cambios en reglas, God Nodes y archivos prohibidos.

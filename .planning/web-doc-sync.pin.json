@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.50",
+  "canonical_version": "v8.9.51",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-29T23:43:22.548Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 350355,
-    "sha256": "86e2f0d5d21f0f6160ab7a9c4dc8922d4a2c8e48ee95e89d51ef918325442dbe"
+    "bytes": 353603,
+    "sha256": "62554099e07ef9abb1f06654d17a87e1320a7f8a3987897fe25fb231d50e7ecc"
   },
-  "last_addendum": "§34.74.1",
+  "last_addendum": "§34.75",
   "genesis": false,
   "collections": [
     {
@@ -604,6 +604,16 @@
       "docs": [
         "SSOT",
         "STATE"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-RENAME-FUTURO-001",
+      "addendum": "§34.75",
+      "title": "Rename atómico de categorías con umbral de seguridad de 490 documentos",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
       ]
     }
   ],
