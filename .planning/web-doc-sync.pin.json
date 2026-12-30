@@ -7,10 +7,10 @@
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 346073,
-    "sha256": "2ae5bbde9aeb33126d6b837867a6d76089a5f9ea17c2c623dcaa8b753cf8189e"
+    "bytes": 350355,
+    "sha256": "86e2f0d5d21f0f6160ab7a9c4dc8922d4a2c8e48ee95e89d51ef918325442dbe"
   },
-  "last_addendum": "§34.74",
+  "last_addendum": "§34.74.1",
   "genesis": false,
   "collections": [
     {
@@ -592,6 +592,15 @@
       "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001-COMPLEMENTO-001",
       "addendum": "§34.74",
       "title": "Ceremonia documental quick-050 y UAT/smoke desplegado (BLOCKED por acceso)",
+      "docs": [
+        "SSOT",
+        "STATE"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001-UAT-001",
+      "addendum": "§34.74.1",
+      "title": "UAT autenticado de roles 4/4 PASS y cierre del complemento quick-050",
       "docs": [
         "SSOT",
         "STATE"

@@ -104,8 +104,8 @@ Materializar la ceremonia documental faltante de `WEB-INV-053-PERMISO-REUTILIZAD
 
 - [x] T1: crear `PLAN.md` y `SUMMARY.md` con los hechos registrados.
 - [x] T2: añadir fila 050 en `Quick Tasks Completed` de `.planning/STATE.md`.
-- [ ] T3: UAT/smoke de roles en revisión desplegada — smoke HTTP/bundle/matriz ejecutado; UAT de roles `BLOCKED` por ausencia de sesión/credenciales y auditor activo.
-- [x] T4: registrar resultado UAT (BLOCKED exacto) en `SUMMARY.md` y complemento en `STATE.md`/SSOT.
+- [x] T3: UAT/smoke de roles en revisión desplegada — smoke HTTP/bundle/matriz PASS; UAT autenticado 4/4 PASS en `WEB-INV-053-PERMISO-REUTILIZADO-001-UAT-001` (admin/superadmin CRUD; auditor/asesor bloqueados en servidor; cuenta `conexion@tiendalasmotos.com` restaurada a admin). Previamente `BLOCKED` por ausencia de sesión/credenciales y auditor activo; resuelto con cuenta UAT por etapas gestionadas por Tobias.
+- [x] T4: registrar resultado UAT (4/4 PASS + evidencia literal) en `SUMMARY.md` y complemento en `STATE.md`/SSOT.
 - [x] T5: commit documental local (quick/050 + STATE + SSOT + pin), sin push; `git diff --check` y `web_doc_sync check` PASS.
 
 ## Invariantes

@@ -1,16 +1,17 @@
 # Quick Task 050 — WEB-INV-053-PERMISO-REUTILIZADO-001-COMPLEMENTO-001 — Summary
 
 **Fecha:** 2026-12-29
-**Estado:** Ceremonia documental materializada. **UAT de roles: BLOCKED por acceso — ticket NO CERRADO end-to-end.**
+**Estado:** **CERRADO documentalmente** — smoke + matriz viva read-only PASS; **UAT autenticado de roles 4/4 PASS** (`WEB-INV-053-PERMISO-REUTILIZADO-001-UAT-001`); cuenta UAT restaurada a `admin`.
 **Alcance:** solo documentación (`quick/050`, `STATE.md`, SSOT y pin). Sin cambios de código funcional, sin seed, sin deploy nuevo.
 
 ## Qué se hizo
 
 - Creados `.planning/quick/050-web-inv-053-permiso-reutilizado-001/PLAN.md` y `SUMMARY.md`.
 - Fila 050 añadida en `Quick Tasks Completed` de `.planning/STATE.md`.
-- Complemento UAT/smoke añadido en `.planning/STATE.md` y en SSOT (`Documento_Maestro_Pagina.md`, §34.74), con pin `.planning/web-doc-sync.pin.json` actualizado (`ssot.bytes`/`sha256` físicos + `last_addendum` §34.74).
+- Complemento UAT/smoke en `.planning/STATE.md` y SSOT (`Documento_Maestro_Pagina.md`, §34.74 y §34.74.1), con pin `.planning/web-doc-sync.pin.json` actualizado (`ssot.bytes`/`sha256` físicos + `last_addendum`).
 - Smoke desplegado y matriz/cuentas/limpieza verificados read-only.
-- UAT de roles **BLOCKED** por falta de sesión/credenciales de rol y ausencia de auditor activo; no se inventó PASS.
+- UAT autenticado de roles con la cuenta `conexion@tiendalasmotos.com`, cambiando su rol por etapas administradas por Tobias (el Builder no modificó `sys_admin_users` ni roles).
+- **Bloqueo previo resuelto:** `WEB-INV-053-PERMISO-REUTILIZADO-001-COMPLEMENTO-001` había registrado UAT `BLOCKED` por falta de sesión/credenciales y auditor activo; el ticket `UAT-001` aportó credenciales y cuenta activa por etapas, y las 4 etapas se ejecutaron con PASS.
 
 ## Hechos registrados
 
@@ -81,31 +82,91 @@
 
 ### Cuentas y limpieza verificadas (read-only)
 
-- `sys_admin_users` total 6: `{"activo":{"admin":3,"asesor":1,"superadmin":1},"inactivo":{"auditor":1}}`.
-- No hay auditor activo.
+- `sys_admin_users` total 6: `{"activo":{"admin":3,"asesor":1,"superadmin":1},"inactivo":{"auditor":1}}` (estado previo al UAT).
 - `prospectos/573154625477` y `prospectos/+573154625477`: `exists: false` (ya limpiados por Tobias; no se repitió borrado).
 
-## UAT/smoke sobre revisión desplegada
+## Smoke desplegado sin sesión
 
-**Resultado global del UAT de roles: BLOCKED.** El smoke sin sesión y las comprobaciones read-only sí se ejecutaron; el UAT autenticado por rol no.
+| Caso | Esperado | Observado | Estado |
+|---|---|---|---|
+| `GET /admin/inventario-categorias` beta | redirección a login | `HTTP 307` → `/admin/login?callbackUrl=%2Fadmin%2Finventario-categorias`; `/admin/login` `HTTP 200` | PASS |
+| `GET /admin/inventario-categorias` prod | redirección a login | `HTTP 307` → `/admin/login?callbackUrl=%2Fadmin%2Finventario-categorias`; `/admin/login` `HTTP 200` | PASS |
+| Bundle beta `2ys3t359bq1s0.js` y prod `3hf6wagcyu-g9.js` | contener `categorias_repuestos` e `inventario-categorias` | ambos strings presentes | PASS |
+| Matriz viva `sys_permissions_matrix` | superadmin/admin CRUD; auditor read; resto sin entrada | JSON arriba coincide | PASS (lectura) |
+| Limpieza de prospecto de prueba | sin residuo | `prospectos/573154625477` y `+573154625477` ausentes | PASS (lectura) |
 
-| Rol | Acción / ruta | Esperado | Observado | Estado | Fecha | URL | Revisión / deploy | Evidencia |
-|---|---|---|---|---|---|---|---|---|
-| anónimo (smoke) | `GET /admin/inventario-categorias` | redirección a login | `HTTP 307` → `/admin/login?callbackUrl=%2Fadmin%2Finventario-categorias`; `/admin/login` `HTTP 200` | PASS (smoke) | 2026-12-29 | beta y prod | beta run `52652157515` (`a35448a`); prod run `52639292473` (`51b061e`) | salida curl literal |
-| anónimo (bundle) | chunks JS desplegados | contener `categorias_repuestos` e `inventario-categorias` | beta `2ys3t359bq1s0.js` y prod `3hf6wagcyu-g9.js` contienen ambos strings | PASS (smoke) | 2026-12-29 | beta y prod | idem | inspección de chunks |
-| n/a (read-only) | Firestore `sys_permissions_matrix` | superadmin/admin CRUD; auditor read; resto sin entrada | matriz observada coincide exactamente | PASS (lectura) | 2026-12-29 | Firestore `tiendalasmotos` | bundle desplegado | JSON arriba |
-| n/a (read-only) | Firestore `sys_admin_users` / `prospectos` | auditor activo disponible; sin residuo de prueba | 1 auditor INACTIVO; 0 auditores activos; residuo `573154625477` y `+573154625477` ausente | evidencia de bloqueo / limpieza OK | 2026-12-29 | Firestore `tiendalasmotos` | n/a | salida read-only |
-| superadmin | listar / crear / editar / eliminar categorías (Server Actions + `/admin/inventario-categorias`) | CRUD permitido | **No ejecutado**: sin sesión/credenciales de rol superadmin disponibles en el entorno del Builder | **BLOCKED** | 2026-12-29 | beta y prod | beta `52652157515` / prod `52639292473` | bloqueo de acceso; no se crean datos |
-| admin | listar / crear / editar / eliminar categorías | CRUD permitido | **No ejecutado**: sin sesión/credenciales de rol admin disponibles | **BLOCKED** | 2026-12-29 | beta y prod | idem | bloqueo de acceso; no se crean datos |
-| auditor | read permitido en matriz; crear/editar/eliminar debe devolver `success:false` con mensaje que contenga `administrador` y sin escrituras | read permitido; escritura bloqueada a nivel de Server Action | **No ejecutado en vivo**: no existe auditor activo (`sys_admin_users`: 1 auditor INACTIVO) y no hay sesión/credenciales; prohibido activar/crear usuarios | **BLOCKED** | 2026-12-29 | beta y prod | idem | bloqueo conocido: sin auditor activo ni sesión; no se usó sidebar como prueba |
-| asesor (u otro sin entrada) | listar / crear / editar / eliminar categorías | rechazo en servidor | **No ejecutado**: sin sesión/credenciales de rol asesor disponibles | **BLOCKED** | 2026-12-29 | beta y prod | idem | bloqueo de acceso; matriz muestra `asesor: null` |
+## UAT autenticado de roles — `WEB-INV-053-PERMISO-REUTILIZADO-001-UAT-001`
 
-### Bloqueo exacto
+**Cuenta:** `conexion@tiendalasmotos.com` · **Gestión de rol:** Tobias (superadmin) desde `/admin/users`; el Builder no modificó `sys_admin_users` ni roles.
+**URL:** `https://tiendalasmotos-beta.web.app` · **Revisión/deploy:** beta `a35448a` / run `52652157515` success.
+**Método de rechazo:** DevTools/Network equivalente vía Playwright: POST `Next-Action` a `/admin/inventario-categorias` con cookie de sesión y `idToken` auditor/asesor reales; se capturó la respuesta literal de cada Server Action y se verificó el hash de `categorias_repuestos` antes/después.
 
-- No hay sesión ni credenciales de rol disponibles en el entorno del Builder para superadmin, admin, auditor ni asesor.
-- `sys_admin_users` solo tiene **1 auditor INACTIVO**; no hay auditor activo.
-- Prohibido crear/activar usuarios o datos en Firestore para habilitar el UAT.
-- Por tanto, no se ejecutaron acciones autenticadas de listar/crear/editar/eliminar ni se capturó en vivo la salida literal de rechazo de Server Action. El UAT de roles queda **BLOCKED** y el ticket **NO CERRADO end-to-end**; no se presenta como PASS.
+### Etapa 1 — admin (CRUD permitido) — PASS
+
+**Fecha/hora:** 2026-12-30 02:35:51–02:36:07 UTC (2026-12-29 21:35–21:36 local).
+
+| Acción / ruta | Esperado | Observado |
+|---|---|---|
+| Login `/admin/login` | Login exitoso, rol ADMIN | Redirigió a `/admin/simulador?defaultLanding=1`; `ADMIN` visible |
+| Abrir `/admin/inventario-categorias` (listar) | Lista categorías + botón Nueva Categoría | 16 filas; `Nueva Categoría` visible; `listarCategoriasRepuestos` → `success:true` con `categorias` |
+| Crear `UAT-050-1798598151665` | Creada y visible | Fila: `950 · UAT-050-1798598151665 · Categoria temporal UAT 050 · Activa` |
+| Editar descripción/orden/activo=false | Persistido: orden 951, descripción editada, Archivada | Fila: `951 · UAT-050-1798598151665 · Categoria UAT 050 editada · Archivada` |
+| Editar activo=true | Vuelve a Activa | Fila: `951 · UAT-050-1798598151665 · Categoria UAT 050 editada · Activa` |
+| Eliminar con UI | Desaparece de la lista | 0 filas con `UAT-050-1798598151665`; Firestore 16 docs, UAT-050 restantes `[]` |
+
+### Etapa 2 — superadmin (CRUD permitido) — PASS
+
+**Fecha/hora:** 2026-12-30 02:37:58–02:38:12 UTC (2026-12-29 21:37–21:38 local).
+
+| Acción / ruta | Esperado | Observado |
+|---|---|---|
+| Login tras cambio de rol (contexto nuevo) | Rol SUPERADMIN | `SUPERADMIN` visible; `ADMIN`-only=false |
+| Listar `/admin/inventario-categorias` | Lista + botón Nueva Categoría | 16 filas; `Nueva Categoría` visible |
+| Crear `UAT-050-SUPER-1798598278999` | Creada y visible | Fila: `960 · UAT-050-SUPER-1798598278999 · Categoria temporal UAT 050 superadmin · Activa`; literal Server Action: `1:{"success":true,"id":"UAT_050_SUPER_1798598278999","idempotente":false}` |
+| Editar descripción/orden/activo=false | Orden 961, descripción editada, Archivada | Fila: `961 · UAT-050-SUPER-1798598278999 · Categoria UAT 050 superadmin editada · Archivada` |
+| Editar activo=true | Vuelve a Activa | Fila `Activa` con orden 961 |
+| Eliminar con UI | Desaparece de la lista | 0 filas; Firestore 16 docs, UAT-050 restantes `[]` |
+
+### Etapa 3 — auditor (read en matriz; Server Actions bloqueadas) — PASS
+
+**Fecha/hora:** 2026-12-30 02:41:49–02:42:01 UTC (2026-12-29 21:41–21:42 local).
+
+- Matriz viva: `sys_permissions_matrix/auditor.categorias_repuestos = {"acciones":["read"]}`.
+- `/admin/inventario-categorias`: **Acceso denegado** — `Solo administradores con permiso de inventario pueden gestionar las categorías.`; `tabla=0`.
+- Literales de Server Actions con actor auditor (idToken real + cookie `__session`):
+
+| Action | Literal observado |
+|---|---|
+| `listarCategoriasRepuestos` | `1:{"success":false,"message":"Solo un administrador puede consultar categorías.","categorias":[]}` |
+| `crearCategoriaRepuesto` | `1:{"success":false,"message":"Error al crear la categoría: No autorizado: permiso insuficiente."}` |
+| `editarCategoriaRepuesto` | `1:{"success":false,"message":"Error al editar la categoría: No autorizado: permiso insuficiente."}` |
+| `eliminarCategoriaRepuesto` | `1:{"success":false,"message":"Error al eliminar la categoría: No autorizado: permiso insuficiente."}` |
+
+- **Sin escrituras:** `categorias_repuestos` antes y después: 16 docs, sha256 `ca7f08b8600b1b35…`, `unchanged=true`; sin `UAT_050_AUD`.
+- **Observación de literal:** `listar` contiene `administrador` (hard-check admin/superadmin); `crear`/`editar`/`eliminar` son rechazadas antes por `requirePermiso` (matriz auditor solo `read`) con `No autorizado: permiso insuficiente.`. Ambas rutas devuelven `success:false` y cero escrituras; el hard-check admin/superadmin permanece en el código desplegado (test C-A.2 del ticket original).
+
+### Etapa 4 — asesor (sin entrada en matriz; bloqueado en servidor) — PASS
+
+**Fecha/hora:** 2026-12-30 02:43:16–02:43:29 UTC (2026-12-29 21:43 local).
+
+- Matriz viva: `sys_permissions_matrix/asesor.categorias_repuestos = null`; cuenta `rol=asesor, activo=true`.
+- Login → `/admin/inventario-asesor`; `ASESOR` visible.
+- `/admin/inventario-categorias`: **Acceso denegado** (mismo mensaje); `tabla=0`.
+- Literales de Server Actions con actor asesor (idToken real + cookie `__session`):
+
+| Action | Literal observado |
+|---|---|
+| `listarCategoriasRepuestos` | `1:{"success":false,"message":"No se pudieron cargar las categorías.","categorias":[]}` |
+| `crearCategoriaRepuesto` | `1:{"success":false,"message":"Error al crear la categoría: No autorizado: permiso insuficiente."}` |
+| `editarCategoriaRepuesto` | `1:{"success":false,"message":"Error al editar la categoría: No autorizado: permiso insuficiente."}` |
+| `eliminarCategoriaRepuesto` | `1:{"success":false,"message":"Error al eliminar la categoría: No autorizado: permiso insuficiente."}` |
+
+- **Sin escrituras:** `categorias_repuestos` antes y después: 16 docs, sha256 `ca7f08b8600b1b35…`, `unchanged=true`; sin `UAT_050_AS`.
+
+### Restauración de rol
+
+- Verificado 2026-12-30 02:45:26 UTC (2026-12-29 21:45 local): Firestore `sys_admin_users` → `conexion@tiendalasmotos.com` `rol=admin`, `activo=true`; login UI muestra `ADMIN` y redirige a `/admin/simulador?defaultLanding=1`.
+- `categorias_repuestos`: 16 docs, `UAT-050 restantes = []` (limpieza total de las categorías temporales creadas/eliminadas en etapas 1 y 2).
 
 ## Verificación documental
 
@@ -117,5 +178,5 @@
 ## Invariantes
 
 - Sin cambios de código funcional, `firestore.rules`, lógica de negocio, C4, God Nodes, `LOW-2`, F5.5/main ni auditoría del prompt de Juan Pablo.
-- Sin re-ejecutar `scripts/seed-permissions-categorias.ts`; sin crear/activar usuarios; sin deploy nuevo; sin borrar el prospecto de prueba.
+- Sin re-ejecutar `scripts/seed-permissions-categorias.ts`; sin crear/activar usuarios; sin deploy nuevo; sin borrar el prospecto de prueba; el Builder no cambió roles.
 - `v8.9.50` sin bump.
