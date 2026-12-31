@@ -1,8 +1,8 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.50
+**Versión Actual:** v8.9.51
 **Fecha:** 2026-12-30
 **Rama Activa:** beta
-**Última actividad:** 2026-12-30 — WEB-INV-EXPORT-WORLD-OFFICE-001 CERRADO END-TO-END: export XLSX formato World Office (21 columnas), filtro por `revisado_en` desde la UI, fallback legacy y `CHUNK_IN = 10`; gates locales PASS; UAT manual beta pendiente de Director (PSD v8.9.50 §34.73).
+**Última actividad:** 2026-12-30 — WEB-INV-053-RENAME-FUTURO-001 CERRADO EN CÓDIGO + TESTS + GATES LOCALES: rename atómico de categorías con umbral 490, botón Renombrar + modal, 576 unit + 113 render; UAT runtime beta pendiente de Director (PSD v8.9.51 §34.75).
 2026-12-28 — WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (beta, PRs #120/#121/#122, CI beta #342/#343/#344, UAT runtime 6/8 casos certificados; PSD v8.9.48 §34.69).
 **Última actividad anterior:** 2026-12-26 — WEB-REFACTOR-BOT-BRIDGE-001 CERRADO en código/tests (§34.62, v8.9.44): transporte server-only único (`src/lib/bot/server.ts`), helper puro `telefonoDeProspecto`, Faraday Cage conservado y wrapper guard→validación→red con schema telefónico unificado; 554 unit + 106 render; UAT runtime beta pendiente de recertificación.
 
@@ -73,6 +73,7 @@ _Última actividad anterior (2026-12-23): hotfix 500 en /presupuesto: regla gran
 | WEB-SEC-FIREBASE-FUNCTIONS-V2-MIGRATION-001 | Migración de Cloud Functions triggers a v2 API (scheduledSync, manualSyncBot, updateUsuryRates); cutover gen1→gen2 con delete+deploy; runtime 3/3 v2; smoke 403 | 2026-12-24 | `f9fb865` + `e4a1a49` | `functions/src/` |
 | WEB-SEC-CONFIG-PRECEDENCE-001 | Escritura de configuracion/general_info y configuracion/general/sedes/** endurecida a esAdminActivo(); emulador 14/14 PASS; deploy reglas al proyecto compartido + UAT runtime beta (asesor denegado, admin activo escribe); lint y diff --check EXIT 0; tsc con 34 errores preexistentes de entorno idénticos antes/después; Coherence 0.96 | 2026-12-24 | `396f55f` + `c4f61e3` | `.planning/quick/WEB-SEC-CONFIG-PRECEDENCE-001.md` |
 | WEB-CAMPAIGN-CONTROL-NO-DISPARA-001 | Watchdog 45 s + toasts en CampaignControl; autopsia sin handler roto; gates locales PASS; UAT runtime beta pendiente | 2026-12-27 | `73cdfa5` | `.planning/quick/WEB-CAMPAIGN-CONTROL-NO-DISPARA-001/` |
+| 050 | WEB-INV-053-PERMISO-REUTILIZADO-001-COMPLEMENTO-001 + UAT-001 CERRADO: ceremonia documental (PLAN/SUMMARY) + smoke HTTP/bundle/matriz read-only PASS + UAT autenticado de roles 4/4 PASS (admin/superadmin CRUD; auditor/asesor bloqueados en servidor con success:false y sin escrituras; cuenta UAT restaurada a admin) | 2026-12-29 | `e2f8a1b` + `cce3ef2` + `d0fe4dc` + `d944ab5`; PR #123 merge `4738f55`, PR #124 merge `65dc557` | `.planning/quick/050-web-inv-053-permiso-reutilizado-001/` |
 
 - **WEB-LEGACY-CONFIG-001 (Migración params mailer):** COMPLETADO. Resolver .value() en runtime dentro de sendErrorEmail, cero functions.config(), deploy beta exitoso (commits 25388fc, dedbabf).
 - **WEB-044-P1 Tier A (CERTIFICADO):** O-38 forward-only certificado en runtime beta (`revisado_por` UID; ledger UID+email; sin backfill). MT-02 cerrado como `NO_GHOST_OBSERVADO`; MT-03 sin trigger; O-37 reconvertido a `OBS-O37-NO-REPRODUCIBLE-PERFIL-NORMAL`. MT-04.C estático OK; runtime no curable en Tier A por `sw.js` byte-idéntico y prohibición de bump/unregister; derivado a Tier B. MT-06 ALL PASSED. Commits `c02e5e3`/`1cf14b6`/`1dc538e`/`5707b9e`; CI #183 success.
@@ -546,9 +547,39 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - DOCS: 7 (sin documentos nuevos; D3 intacto).
 - Error tiendalasmotos-beta: no-op (proyecto GCP inexistente; beta/prod comparten Firestore tiendalasmotos).
 
+## Complemento UAT/smoke WEB-INV-053-PERMISO-REUTILIZADO-001 — quick-050 + UAT-001 (2026-12-29)
+- **Estado:** **CERRADO documentalmente.** Smoke desplegado + matriz viva read-only PASS; **UAT autenticado de roles 4/4 PASS** en `WEB-INV-053-PERMISO-REUTILIZADO-001-UAT-001` con cuenta `conexion@tiendalasmotos.com` (Tobias cambió el rol por etapas; el Builder no modificó `sys_admin_users`). Restauración final verificada: `rol=admin, activo=true` (Firestore + login UI).
+- **Smoke desplegado:** `GET /admin/inventario-categorias` sin sesión → `307` a `/admin/login?callbackUrl=%2Fadmin%2Finventario-categorias` en beta (`https://tiendalasmotos-beta.web.app`) y prod (`https://tiendalasmotos.com`); `/admin/login` `200`; chunks beta `2ys3t359bq1s0.js` y prod `3hf6wagcyu-g9.js` contienen `categorias_repuestos` e `inventario-categorias`.
+- **Deploy:** beta run `52652157515` success (`a35448a`); prod run `52639292473` success (`51b061e`); `cce3ef2` ancestro de `origin/beta` y `origin/main`.
+- **Matriz viva (read-only, Firestore `tiendalasmotos`):** superadmin/admin CRUD; auditor read; asesor/cobrador/inversor/admin_creditos AUSENTE/`null`.
+- **Etapa 1 admin (02:35:51–02:36:07 UTC):** login ADMIN; lista 16 filas + Nueva Categoría; crea `UAT-050-1798598151665` (orden 950); edita orden 951/descripción/activo=false → Archivada; reactiva → Activa; elimina; 0 restantes.
+- **Etapa 2 superadmin (02:37:58–02:38:12 UTC):** login SUPERADMIN; crea `UAT-050-SUPER-1798598278999` (literal `1:{"success":true,"id":"UAT_050_SUPER_1798598278999","idempotente":false}`); edita orden 961/descripción/activo; elimina; 0 restantes.
+- **Etapa 3 auditor (02:41:49–02:42:01 UTC):** matriz `auditor.categorias_repuestos=["read"]`; `/admin/inventario-categorias` Acceso Denegado (tabla=0); literales: listar `1:{"success":false,"message":"Solo un administrador puede consultar categorías.","categorias":[]}`; crear/editar/eliminar `success:false` con `No autorizado: permiso insuficiente.`; `categorias_repuestos` hash `ca7f08b8600b1b35…` sin cambios; sin escrituras. Observación: solo listar contiene `administrador` (hard-check); las escrituras son rechazadas antes por `requirePermiso` (matriz read-only) con `success:false`; hard-check admin/superadmin intacto en código/test C-A.2.
+- **Etapa 4 asesor (02:43:16–02:43:29 UTC):** matriz `asesor.categorias_repuestos=null`; login ASESOR → `/admin/inventario-asesor`; `/admin/inventario-categorias` Acceso Denegado (tabla=0); literales: listar `1:{"success":false,"message":"No se pudieron cargar las categorías.","categorias":[]}`; crear/editar/eliminar `success:false` con `No autorizado: permiso insuficiente.`; hash `ca7f08b8600b1b35…` sin cambios; sin escrituras.
+- **Limpieza:** `prospectos/573154625477` y `prospectos/+573154625477` no existen (read-only; no repetir borrado); `categorias_repuestos` 16 docs, UAT-050 restantes `[]`.
+- **Docs:** quick/050 `PLAN.md`+`SUMMARY.md`; SSOT §34.74 + §34.74.1; pin `ssot.bytes`/`sha256` actualizado; v8.9.50 sin bump.
+
 ## Cierre WEB-INV-EXPORT-WORLD-OFFICE-001 (2026-12-30)
-- **Estado:** CERRADO END-TO-END (código + tests de integración + gates locales PASS; UAT manual beta pendiente de Director).
+- **Estado:** CERRADO END-TO-END (código + tests de integración + gates locales PASS; UAT beta 3/3 PASS en §34.73.1).
 - **Alcance:** export XLSX formato World Office (21 columnas), estáticos y dinámicos, filtro en memoria `revisado_en >= fecha_inicial` desde input date, fallback legacy por `referencia_confirmada` y fallbacks forenses `GAIRA`/`Und.`, lectura de `inventario_repuestos` en lotes `CHUNK_IN = 10`.
 - **Antislop AFTER:** 4 fixes aplicados (text-base móvil, borde 3.67:1, headers sin IDs de ticket, JSDoc redundante eliminado).
 - **Docs:** SSOT §34.73, pin v8.9.50, STATE y ROADMAP sincronizados en el mismo commit.
 - **Invariantes:** NAMING LOCK intacto; cero escrituras Firestore; ledger append-only intacto; God Nodes sin tocar.
+
+## Cierre WEB-INV-EXPORT-WORLD-OFFICE-001-HOTFIX-DEPLOY-BETA-001 (2026-12-30)
+- **Estado:** CERRADO END-TO-END; beta realineado por ff-merge 4738f55→51b061e sin force push ni squash; deploy BETA run 52650844456 (`headSha 51b061e`) success; cero commits nuevos en main y cero cambios de código.
+- **OBS:** OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001 abierta por push directo 51b061e a main y cerrada por este remedio.
+- **UAT beta 3/3 PASS:** Gate A input `Exportar aprobados desde` visible; Gate B sin filtro 21 columnas WO, 48 filas, estáticos/Nota/Vencimiento correctos y orden descendente; Gate C `fecha_inicial=2026-12-19` 48 filas (esperado por `revisado_en` 2026-12-21T22:50:12Z–23:00:04Z) y control `2026-12-22` 0 filas.
+- **Docs:** SSOT §34.73.1 (v8.9.50 sin bump), pin atómico con `last_addendum §34.73.1` y milestone; STATE/ROADMAP sincronizados.
+
+## Cierre WEB-INV-053-RENAME-FUTURO-001 (2026-12-30)
+- **Estado:** CERRADO EN CÓDIGO + TESTS + GATES LOCALES; UAT runtime beta pendiente de Director.
+- **Alcance:** Server Action `renombrarCategoriaRepuesto` (Faraday Cage + transacción única con AggregateQuery y tope `RENOMBRE_LIMITE_REFERENCIAS = 490`: 500 − 3 fijas − 7 margen) con migración de `categoria` en `inventario_repuestos`, `nombre` en `categorias_repuestos/{clave}` (docId inmutable) y 2 asientos append-only (categorías + `BATCH_RENAME:<clave>`); schema `renombrarCategoriaRepuestoSchema`; UI Renombrar + `CategoriaRenameModal`.
+- **Tests:** 576 unit + 113 render (baseline 562 + 113; Δ +14 unit); ancla de 6 valores bootstrap en `NOMBRES_CANONICOS_V1` y 7 valores físicos de categoría en `inventario_repuestos`.
+- **Docs:** SSOT §34.75, pin v8.9.51 (`last_addendum §34.75`, `ssot.bytes`/`sha256` físicos, milestone); STATE y ROADMAP sincronizados en el mismo commit.
+- **Invariantes:** NAMING LOCK intacto; `categorias-canonicas.ts` intocado (C-3.1); ledger append-only intacto; cero cambios en reglas, God Nodes y archivos prohibidos.
+
+## WEB-INV-053-RENAME-FUTURO-001 (2026-12-31)
+- Rename atómico de categorías con umbral 490 (derivación física: 500 − 3 ops fijas − 7 margen).
+- UAT runtime beta certificado: BOMBILLERIA → BOMBILLERÍA (1 doc migrado, clave inmutable, 2 asientos ledger); REPUESTOS rechazado (18.855 > 490).
+- Bump documental v8.9.51 anclado a línea 2 + pin atómico.

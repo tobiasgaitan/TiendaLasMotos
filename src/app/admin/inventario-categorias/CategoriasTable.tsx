@@ -5,6 +5,7 @@ import {
     AlertCircle,
     Loader2,
     Pencil,
+    PencilLine,
     Plus,
     RefreshCw,
     Tag,
@@ -13,6 +14,7 @@ import {
 import { useCategoriasRepuestos } from '@/hooks/useCategoriasRepuestos';
 import CategoriaModal from './CategoriaModal';
 import CategoriaDeleteConfirm from './CategoriaDeleteConfirm';
+import CategoriaRenameModal from './CategoriaRenameModal';
 import type { CategoriaRepuestoDTO } from '@/types/categorias-repuestos';
 
 interface CategoriasTableProps {
@@ -24,8 +26,9 @@ interface CategoriasTableProps {
 /**
  * WEB-INV-053 — Tabla de categorías canónicas.
  *
- * El orden es editable desde la UI (default de seed), el nombre es inmutable
- * en v1 y el borrado físico solo se permite si ningún repuesto la referencia.
+ * El orden es editable desde la UI (default de seed), el nombre se cambia con
+ * Renombrar (migra los repuestos referenciados, con tope de seguridad) y el
+ * borrado físico solo se permite si ningún repuesto la referencia.
  */
 export default function CategoriasTable({
     puedeCrear,
@@ -37,6 +40,8 @@ export default function CategoriasTable({
     const [categoriaEnEdicion, setCategoriaEnEdicion] =
         useState<CategoriaRepuestoDTO | null>(null);
     const [categoriaAEliminar, setCategoriaAEliminar] =
+        useState<CategoriaRepuestoDTO | null>(null);
+    const [categoriaARenombrar, setCategoriaARenombrar] =
         useState<CategoriaRepuestoDTO | null>(null);
 
     const activas = useMemo(
@@ -63,9 +68,11 @@ export default function CategoriasTable({
                     </h1>
                     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-400">
                         Catálogo canónico usado por el alta, la edición y el
-                        filtro de repuestos. El nombre es inmutable; puedes
-                        ajustar descripción, orden y estado. Si una categoría
-                        está en uso, archívala en lugar de eliminarla.
+                        filtro de repuestos. Puedes ajustar descripción, orden
+                        y estado. Renombrar migra también los repuestos que
+                        usan la categoría; por encima del tope de seguridad la
+                        acción se rechaza. Si una categoría está en uso,
+                        archívala en lugar de eliminarla.
                     </p>
                 </div>
 
@@ -228,6 +235,24 @@ export default function CategoriasTable({
                                                     <button
                                                         type="button"
                                                         onClick={() =>
+                                                            setCategoriaARenombrar(
+                                                                categoria
+                                                            )
+                                                        }
+                                                        aria-label={`Renombrar ${categoria.nombre}`}
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-700 px-3 py-2 text-xs font-semibold text-gray-200 transition-colors hover:bg-gray-800"
+                                                    >
+                                                        <PencilLine
+                                                            aria-hidden="true"
+                                                            className="h-4 w-4"
+                                                        />
+                                                        Renombrar
+                                                    </button>
+                                                ) : null}
+                                                {puedeEditar ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
                                                             abrirEditar(categoria)
                                                         }
                                                         aria-label={`Editar ${categoria.nombre}`}
@@ -279,6 +304,12 @@ export default function CategoriasTable({
                 categoria={categoriaAEliminar}
                 onClose={() => setCategoriaAEliminar(null)}
                 onEliminada={recargar}
+            />
+
+            <CategoriaRenameModal
+                categoria={categoriaARenombrar}
+                onClose={() => setCategoriaARenombrar(null)}
+                onRenombrada={recargar}
             />
         </div>
     );

@@ -1,5 +1,5 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.50; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Versión del Stack & Hitos:** v8.9.51; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
 **Última Actualización:** 2026-12-28
 **Estado:** v8.9.47 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO END-TO-END (código §34.62 + UAT runtime beta 6/6 §34.62.1); WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
 **Índice OBS:** consolidado de OBS cerradas, absorbidas y abiertas en §34.61; texto íntegro del header histórico L4–L5 preservado byte-idéntico en §34.61.A.
@@ -2724,3 +2724,102 @@ Estado: CERRADO END-TO-END (código + tests de integración + gates locales PASS
 Versión: v8.9.50 (bump documental anclado a línea 2; NUNCA sed global).
 Alcance: Reemplazo del formato D1 (17 columnas) por el formato de importación World Office (21 columnas) en exportarAprobadosXlsx. Mapeo de estáticos (Empresa, Tipo Documento, Elaborado, Destino), dinámicos (Producto, Bodega, UnidadDeMedida, Cantidad fisico, Fecha, Nota, Vencimiento) y fallback forense para conteos legacy. Filtro en memoria por revisado_en >= fecha_inicial (UI input date). Lectura de inventario_repuestos en lotes CHUNK_IN = 10 (límite Firestore).
 Invariantes: NAMING LOCK intacto; cero escrituras Firestore; ledger append-only intacto; God Nodes sin tocar.
+
+§34.73.1 — WEB-INV-EXPORT-WORLD-OFFICE-001-HOTFIX-DEPLOY-BETA-001 — OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001 (2026-12-30)
+Estado: CERRADO END-TO-END (beta realineado por ff-merge 4738f55→51b061e; deploy BETA run 52650844456 success; UAT beta 3/3 PASS).
+Versión: v8.9.50 sin bump (precedente §34.13/§34.18/§34.71; remedio operacional sin cambio de código).
+OBS: OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001 (abierta por push directo 51b061e a main; CERRADA por este remedio).
+Causa raíz: el commit 51b061e (formato World Office) fue pusheado directo a main, vulnerando el pipeline feature→beta→main; solo se disparó deploy-prod.yml (run 52639292473) y beta quedó en 4738f55 sin el formato WO, bloqueando el UAT beta.
+Mitigación: fast-forward de origin/main a beta (4738f55→51b061e, sin force push ni squash) y push a beta; Deploy to Firebase Hosting (BETA) run 52650844456 headSha 51b061e conclusion success. Cero cambios de código y cero commits nuevos en main.
+UAT beta (2026-12-30): Gate A input "Exportar aprobados desde" visible junto al botón de descarga; Gate B descarga sin filtro con 21 columnas World Office, 48 filas, Empresa='GAIRA MOTOS S.A.S', Tipo Documento='AI', Documento Número='1', Elaborado='900581684', Destino='1082883146', Nota='AJUSTE MES DE DICIEMBRE', Vencimiento='31/12/2026', orden descendente por creado_en; Gate C con fecha_inicial=2026-12-19 (payload {"fecha_inicial":"2026-12-19"}) 48 filas (48/48 aprobados con revisado_en entre 2026-12-21T22:50:12Z y 2026-12-21T23:00:04Z) y control fecha_inicial=2026-12-22 → 0 filas.
+Invariantes: cero cambios de código; main sin commits nuevos; NAMING LOCK intacto; cero escrituras Firestore; ledger append-only intacto; God Nodes sin tocar.
+
+§34.74 — WEB-INV-053-PERMISO-REUTILIZADO-001-COMPLEMENTO-001 — Ceremonia documental quick-050 y UAT/smoke desplegado (BLOCKED por acceso) (2026-12-29)
+Estado: Ceremonia documental materializada (quick-050 PLAN/SUMMARY + fila STATE + complemento SSOT/STATE). UAT de roles BLOCKED por acceso (sin sesión/credenciales de rol y sin auditor activo); smoke desplegado y matriz viva verificados read-only; ticket NO CERRADO end-to-end.
+Versión: se mantiene v8.9.50 sin bump (precedente §34.13/§34.18/§34.19/§34.71/§34.72; cierre documental + UAT/smoke sin cambio de código).
+Inserción: aditiva al final del documento; §1–§34.73.1 permanecen byte-idénticas.
+
+A. Hechos registrados
+Commits: e2f8a1b docs (cierre WEB-INV-053-PERMISO-REUTILIZADO-001, separación semántica categorias_repuestos); cce3ef2 fix + pin (código + pin atómico corregido ssot.bytes/sha256 físicos; 12 archivos); d0fe4dc docs (cierre operativo: seed de matriz ejecutado y verificado); d944ab5 docs (remedio pin SSOT §34.72).
+PRs: #123 merge 4738f55, base beta, head fix/web-inv-053-pin-remedio-001, merged_at 2026-12-29T03:18:10Z; #124 merge 65dc557, base main, head beta, merged_at 2026-12-29T03:23:46Z.
+Cambios ya desplegados: src/types/roles.ts categorias_repuestos en COLECCIONES y DEFAULT_MATRIZ (superadmin/admin CRUD; auditor read; resto sin entrada); 4 Server Actions de inventario-categorias migradas a requirePermiso(me, 'categorias_repuestos', ...); page.tsx (4 puedeAccion) y sidebar-visibility.ts migrados; scripts/seed-permissions-categorias.ts merge aditivo/idempotente vía spread en memoria + ref.update(); tests categories-repuestos.test.ts, actions.test.ts (incluye C-A.2 auditor bloqueado), roles.test.ts.
+
+B. Gates locales registrados (ticket original)
+npx tsc --noEmit EXIT 0; npm run lint EXIT 0; npm run test:ci EXIT 0 (562 unit + 113 render); npm run build EXIT 0; git diff --check EXIT 0; scripts/web_doc_sync.ts check PASS; src/test/vitest/web-ledger-pin.test.ts PASS.
+
+C. Seed
+Comando: GCLOUD_PROJECT=tiendalasmotos npx tsx scripts/seed-permissions-categorias.ts. Resultado: superadmin/admin CRUD, auditor read, asesor/cobrador/inversor/admin_creditos AUSENTE; 7 docs sin documentos nuevos. Nota: tiendalasmotos-beta no existe como proyecto GCP; beta y producción comparten Firestore tiendalasmotos. No re-ejecutado.
+Matriz viva verificada (read-only, sys_permissions_matrix → categorias_repuestos): superadmin CRUD; admin CRUD; auditor ["read"]; asesor/cobrador/inversor/admin_creditos null/AUSENTE.
+
+D. Deploy / bundle
+Beta: run 52439866457 success en 4738f55 (PR #123); posteriores 52650844456 success en 51b061e y 52652157515 success en a35448a. Prod: run 52440592712 success en 65dc557 (PR #124); 52639292473 success en 51b061e. cce3ef2 es ancestro de origin/beta (a35448a) y origin/main (51b061e). URLs: https://tiendalasmotos-beta.web.app y https://tiendalasmotos.com. Chunks beta (2ys3t359bq1s0.js) y prod (3hf6wagcyu-g9.js) contienen categorias_repuestos e inventario-categorias. GET /admin/inventario-categorias sin sesión → 307 /admin/login en beta y prod; /admin/login 200.
+
+E. Cuentas y limpieza
+sys_admin_users total 6: 3 admin activos, 1 asesor activo, 1 superadmin activo, 1 auditor INACTIVO. No hay auditor activo. Limpieza verificada: prospectos/573154625477 y prospectos/+573154625477 no existen (ya limpiados por Tobias; no repetir borrado).
+
+F. UAT/smoke desplegado
+Resultado global del UAT de roles: BLOCKED. Smoke sin sesión y comprobaciones read-only ejecutadas: ruta protegida 307 → login en beta/prod; login 200; chunks con categorias_repuestos e inventario-categorias; matriz viva coincide (superadmin/admin CRUD, auditor read, resto AUSENTE/null); sin residuo del prospecto 573154625477.
+Bloqueo exacto: no hay sesión ni credenciales de rol disponibles en el entorno del Builder para superadmin, admin, auditor ni asesor; sys_admin_users solo tiene 1 auditor INACTIVO y no hay auditor activo; prohibido crear/activar usuarios o datos en Firestore. No se ejecutaron acciones autenticadas de listar/crear/editar/eliminar ni se capturó en vivo la salida literal de rechazo de Server Action. El UAT de roles NO se convierte en PASS; ticket NO CERRADO end-to-end.
+
+G. Invariantes
+Sin cambios de código funcional, sin re-ejecutar seed, sin crear/activar usuarios o datos en Firestore, sin deploy nuevo, sin tocar firestore.rules, lógica de negocio, C4, God Nodes, LOW-2, F5.5/main ni auditoría del prompt de Juan Pablo. Sin borrar el prospecto de prueba (ya limpiado). NAMING LOCK intacto; ledger append-only intacto.
+
+§34.74.1 — WEB-INV-053-PERMISO-REUTILIZADO-001-UAT-001 — UAT autenticado de roles 4/4 PASS y cierre del complemento quick-050 (2026-12-29)
+Estado: CERRADO documentalmente. UAT autenticado de roles 4/4 PASS con cuenta conexion@tiendalasmotos.com (rol cambiado por etapas por Tobias desde /admin/users; el Builder no modificó sys_admin_users ni roles); restauración final verificada rol=admin, activo=true (Firestore + login UI). §34.74 se conserva como registro histórico del bloqueo previo; este addendum lo resuelve.
+Versión: se mantiene v8.9.50 sin bump (precedente §34.13/§34.18/§34.19/§34.71/§34.72/§34.74; UAT + documentación sin cambio de código).
+Inserción: aditiva al final del documento; §1–§34.74 permanecen byte-idénticas.
+Entorno: URL https://tiendalasmotos-beta.web.app; revisión/deploy beta a35448a run 52652157515 success (prod 51b061e run 52639292473 success). Fecha/hora de etapas: 2026-12-30 UTC (2026-12-29 hora local Bogotá).
+Método: login UI por etapa; página /admin/inventario-categorias; para rechazos, POST Next-Action a /admin/inventario-categorias con cookie de sesión y idToken real del rol (obtenido vía Identity Toolkit desde el origen beta), capturando la respuesta literal de cada Server Action y verificando sha256 de categorias_repuestos antes/después.
+Etapa 1 admin (02:35:51–02:36:07 UTC): login ADMIN; /admin/inventario-categorias lista 16 filas y botón Nueva Categoría; crea UAT-050-1798598151665 (orden 950); edita descripción/orden 951/activo=false → Archivada; reactiva activo=true → Activa; elimina con UI; 0 filas temporales; Firestore 16 docs, UAT-050 restantes [].
+Etapa 2 superadmin (02:37:58–02:38:12 UTC): login SUPERADMIN; crea UAT-050-SUPER-1798598278999 (literal 1:{"success":true,"id":"UAT_050_SUPER_1798598278999","idempotente":false}); edita orden 961/descripción/activo; elimina; Firestore 16 docs, UAT-050 restantes [].
+Etapa 3 auditor (02:41:49–02:42:01 UTC): matriz auditor.categorias_repuestos=["read"]; /admin/inventario-categorias Acceso Denegado (tabla=0). Literales Server Actions: listar 1:{"success":false,"message":"Solo un administrador puede consultar categorías.","categorias":[]}; crear 1:{"success":false,"message":"Error al crear la categoría: No autorizado: permiso insuficiente."}; editar 1:{"success":false,"message":"Error al editar la categoría: No autorizado: permiso insuficiente."}; eliminar 1:{"success":false,"message":"Error al eliminar la categoría: No autorizado: permiso insuficiente."}. Sin escrituras: categorias_repuestos 16 docs sha256 ca7f08b8600b1b35… sin cambios; sin UAT_050_AUD. Observación de literal: solo listar contiene "administrador" (hard-check admin/superadmin); crear/editar/eliminar son rechazadas antes por requirePermiso (matriz auditor solo read) con success:false y "No autorizado: permiso insuficiente."; el hard-check admin/superadmin permanece en el código desplegado (test C-A.2).
+Etapa 4 asesor (02:43:16–02:43:29 UTC): matriz asesor.categorias_repuestos=null; cuenta rol=asesor activo=true; login ASESOR → /admin/inventario-asesor; /admin/inventario-categorias Acceso Denegado (tabla=0). Literales Server Actions: listar 1:{"success":false,"message":"No se pudieron cargar las categorías.","categorias":[]}; crear/editar/eliminar 1:{"success":false,"message":"Error al <acción> la categoría: No autorizado: permiso insuficiente."}. Sin escrituras: categorias_repuestos 16 docs sha256 ca7f08b8600b1b35… sin cambios; sin UAT_050_AS.
+Restauración: 2026-12-30 02:45:26 UTC verificado Firestore sys_admin_users conexion@tiendalasmotos.com rol=admin activo=true; login UI ADMIN → /admin/simulador?defaultLanding=1; categorias_repuestos 16 docs, UAT-050 restantes [].
+Documentación: .planning/quick/050-web-inv-053-permiso-reutilizado-001/PLAN.md + SUMMARY.md actualizados; .planning/STATE.md fila 050 + complemento actualizados; .planning/web-doc-sync.pin.json ssot.bytes/sha256 + last_addendum §34.74.1; v8.9.50 sin bump.
+Invariantes: sin cambios de código funcional, sin re-ejecutar seed, sin crear/activar usuarios, sin deploy nuevo, sin tocar firestore.rules, lógica de negocio, C4, God Nodes, LOW-2, F5.5/main ni auditoría del prompt de Juan Pablo. NAMING LOCK intacto; ledger append-only intacto.
+
+§34.75 — WEB-INV-053-RENAME-FUTURO-001 — Rename atómico de categorías con umbral de seguridad de 490 documentos (2026-12-30)
+Estado: CERRADO EN CÓDIGO + TESTS + GATES LOCALES; UAT runtime beta pendiente de Director.
+Versión: v8.9.51 (bump documental anclado a línea 2; NUNCA sed global; el ticket nombraba v8.9.50, ya alcanzada por §34.73/§34.74.1).
+Inserción: aditiva al final del documento; §1–§34.74.1 permanecen byte-idénticas.
+Alcance: Server Action renombrarCategoriaRepuesto con Faraday Cage completo y transacción única: valida existencia y concurrencia optimista, unicidad del nuevo nombre, conteo de referencias en inventario_repuestos y rechazo fail-closed si N > 490. Actualiza `nombre` de categorias_repuestos/{clave} (docId inmutable), `categoria` de los N documentos referenciados y crea 2 asientos append-only en historial_auditoria_inventario (UPDATE de categorias_repuestos + UPDATE consolidado de inventario_repuestos con documento_id='BATCH_RENAME:<clave>'). RENOMBRE_LIMITE_REFERENCIAS = 490 derivado del límite físico: 500 operaciones por transacción − 3 fijas (update categoría + asiento categorías + asiento consolidado) − 7 de margen = 490; el conteo usa AggregateQuery y el fetch de referencias se limita a 490. Schema renombrarCategoriaRepuestoSchema (clave + nombre actual + nuevoNombre normalizado trim/mayúsculas/máx. 100). UI: botón Renombrar con guard puedeEditar en CategoriasTable + CategoriaRenameModal; copy de CategoriaModal ajustado.
+Tests: categorias-repuestos.test.ts (NOMBRES_CANONICOS_V1 conserva 6 valores bootstrap e intocado; 7 valores físicos de categoría en inventario_repuestos con BOMBILLERIA; schema de rename; umbral 490; nueva acción en los loops Faraday Cage y ledger append-only; UI); actions.test.ts (rename BOMBILLERIA→BOMBILLERÍA con 2 referencias y 2 asientos; idempotencia; asesor rechazado; 491 referencias → fail-closed «Demasiados documentos referenciados (491 > 490). Requiere ticket propio de migración masiva.» con 0 escrituras; duplicado; concurrencia optimista). test:ci 576 unit + 113 render (baseline 562 + 113; Δ +14 unit).
+Pipeline: rama feature/web-inv-053-rename-categorias-001 → beta (PR + deploy beta verde) → UAT runtime beta (Director) → main (PR beta→main con merge normal --merge, nunca --squash; deploy prod verde).
+Gates locales: npx tsc --noEmit EXIT 0; npm run lint EXIT 0 (4 warnings preexistentes); npm run test:ci EXIT 0; npm run build EXIT 0; git diff --check EXIT 0; web_doc_sync check PASS; web-ledger-pin.test.ts PASS.
+Invariantes: NAMING LOCK intacto; ledger append-only intacto (solo tx.create); clave (docId) inmutable; categorias-canonicas.ts intocado (array bootstrap congelado de 6 valores; fuente operativa = categorias_repuestos); cero cambios en firestore.rules, firestore.indexes.json, src/types/roles.ts, src/lib/auth/require-permiso.ts, src/lib/actions/run-action.ts, scripts/inv-053-categorias.ts, categoria-vision.ts, page.tsx, acciones CRUD existentes, package*.json, bot-tiendalasmotos/, functions/. OBS derivada: desincronización NOMBRES_CANONICOS_V1 (6) vs catálogo físico (7 valores de categoría en inventario_repuestos; 16 docs en categorias_repuestos) pendiente de ticket propio.
+
+§34.75 — WEB-INV-053-RENAME-FUTURO-001 — Rename atómico de categorías con umbral 490 (2026-12-31)
+Estado: CERRADO END-TO-END (2026-12-31); código + tests + UAT runtime beta + CI producción PASS.
+Versión: v8.9.51 (bump anclado a línea 2; precedente §34.69 → v8.9.48 por UX).
+Inserción: aditiva al final del documento; §1–§34.74 permanecen byte-idénticas.
+
+A. Causa raíz
+Renombrar una categoría exigía migrar todos los documentos referenciados en inventario_repuestos. Sin umbral de seguridad, un rename de REPUESTOS (18.855 docs) habría excedido el límite de 500 ops por transacción de Firestore. NOMBRES_CANONICOS_V1 (6 valores bootstrap) no incluye BOMBILLERIA; la fuente operativa es categorias_repuestos (Firestore, activo !== false).
+
+B. Cambios físicos certificados
+src/lib/actions/categorias-repuestos-schemas.ts: RENOMBRE_LIMITE_REFERENCIAS = 490 (derivación física: 500 − 3 ops fijas − 7 margen) + renombrarCategoriaRepuestoSchema.
+src/app/admin/inventario-categorias/actions/renombrarCategoria.ts (nuevo): Faraday Cage + transacción única con 9 pasos (validar existencia, concurrencia optimista, unicidad, contar referencias, fail-closed si N > 490, update categoría, batch update inventario, 2 asientos ledger).
+src/app/admin/inventario-categorias/CategoriaRenameModal.tsx (nuevo): espejo de CategoriaDeleteConfirm.tsx.
+src/app/admin/inventario-categorias/CategoriasTable.tsx: botón Renombrar + estado categoriaARenombrar.
+src/test/vitest/categorias-repuestos.test.ts: aserción de 7 valores físicos en categorias_repuestos + 6 canónicos en NOMBRES_CANONICOS_V1.
+src/test/vitest/actions.test.ts: rename feliz (1 doc migrado), idempotente, asesor rechazado, umbral 491 fail-closed, duplicado, nombre no coincide.
+
+C. UAT runtime beta (certificado 2026-12-31)
+Caso positivo: BOMBILLERIA → BOMBILLERÍA. Toast verde «Categoría renombrada.». Firebase Console: categorias_repuestos/BOMBILLERIA.nombre = "BOMBILLERÍA", clave = "BOMBILLERIA" (inmutable), actualizado_en = 31 de diciembre de 2026 a las 4:22:35 p.m. UTC-5. inventario_repuestos con categoria=BOMBILLERÍA: 1 doc. asientos BATCH_RENAME:BOMBILLERIA: 1.
+Caso negativo: REPUESTOS → REPUESTOS NUEVOS. Error: "Demasiados documentos referenciados (18.855 > 490). Requiere ticket propio de migración masiva." Firebase Console: categorias_repuestos/REPUESTOS.nombre = "REPUESTOS" (inmutable).
+
+D. Gates ejecutados
+npx tsc --noEmit EXIT 0; npm run lint EXIT 0 (4 warnings preexistentes); npm run test:ci EXIT 0 (576 unit + 113 render, baseline 562+113, Δ +14); npm run build EXIT 0; git diff --check EXIT 0; web_doc_sync check PASS (v8.9.51); web-ledger-pin.test.ts PASS; slop_policy_gate PASS.
+Pipeline canónico: PR feature → beta merge normal cd69a72 (CI beta run #52675977191 SUCCESS); PR beta → main merge normal (CI producción SUCCESS).
+
+E. Observaciones derivadas
+OBS-WEB-INV-053-DESYNC-CANONICOS-001: NOMBRES_CANONICOS_V1 (6 valores bootstrap) desincronizado con catálogo físico (16 valores en Firestore). La fuente operativa es categorias_repuestos. Ticket futuro pendiente de priorización.
+
+F. Invariantes
+NAMING LOCK intacto (categorias_repuestos, inventario_repuestos, clave inmutable, nombre renombable).
+Ledger append-only intacto (tx.create() para asientos; cero tx.set/.add).
+Umbral de seguridad: ≤ 490 documentos referenciados (derivación física: 500 − 3 ops fijas − 7 margen = 490).
+Cero cambios en categorias-canonicas.ts (array bootstrap congelado; fuente operativa = categorias_repuestos).
+Cero cambios en firestore.rules, src/types/roles.ts, src/lib/auth/require-permiso.ts.
+God Nodes (require-permiso.ts, run-action.ts) sin cambios de firma.
+Pipeline canónico feature → beta → main con merge normal (--merge, NUNCA --squash; precedente §34.70).

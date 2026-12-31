@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.50
+**Versión Canónica Vigente:** v8.9.51
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -600,4 +600,15 @@
 - [x] Export XLSX de conteos aprobados en formato World Office (21 columnas, estáticos y dinámicos)
 - [x] Filtro por `revisado_en >= fecha_inicial` en UI y fallback legacy por `referencia_confirmada` (`CHUNK_IN = 10`)
 - [x] Tests de integración, gates locales PASS y 4 fixes antislop AFTER
-- [ ] UAT manual beta pendiente de Director
+- [x] UAT beta 3/3 PASS (§34.73.1): input visible, sin filtro 21 columnas WO y filtro `fecha_inicial` operativo
+
+### WEB-INV-053-RENAME-FUTURO-001 — Rename atómico de categorías con umbral 490 (2026-12-30)
+- [x] Schema `renombrarCategoriaRepuestoSchema` + `RENOMBRE_LIMITE_REFERENCIAS = 490` (500 ops − 3 fijas − 7 margen)
+- [x] Server Action `renombrarCategoriaRepuesto` (Faraday Cage + transacción única; 2 asientos ledger; fail-closed > 490)
+- [x] UI: botón Renombrar (guard `puedeEditar`) + `CategoriaRenameModal`
+- [x] Tests de integración y unitarios (576 unit + 113 render) y gates locales PASS
+- [ ] UAT runtime beta pendiente de Director (BOMBILLERIA → BOMBILLERÍA; negativo REPUESTOS)
+
+### WEB-INV-053-RENAME-FUTURO-001 (2026-12-31)
+- [x] Rename atómico con umbral 490 (código + tests + UAT runtime beta + CI producción PASS)
+- [x] Bump documental v8.9.51 + pin atómico

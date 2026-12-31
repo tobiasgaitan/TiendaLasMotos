@@ -226,7 +226,7 @@ export default function CategoriaModal({
                     />
                     <p className="mt-1.5 text-xs text-gray-500">
                         {esEdicion
-                            ? 'El nombre es inmutable en esta versión. Para corregirlo se requiere una migración.'
+                            ? 'El nombre se cambia con Renombrar desde la tabla.'
                             : 'Se guarda en mayúsculas. Debe ser único.'}
                     </p>
                 </div>

@@ -246,7 +246,7 @@ const mockState = vi.hoisted(() => {
             path?: string;
             get?: () => Promise<unknown>;
         }) => {
-            if (target.kind === 'query' && target.get) {
+            if (target.get && (target.kind === 'query' || !target.path)) {
                 return target.get();
             }
             const data = target.path ? docs.get(target.path) : undefined;
@@ -485,6 +485,8 @@ import { crearCategoriaRepuesto } from '@/app/admin/inventario-categorias/action
 import { editarCategoriaRepuesto } from '@/app/admin/inventario-categorias/actions/editarCategoria';
 import { eliminarCategoriaRepuesto } from '@/app/admin/inventario-categorias/actions/eliminarCategoria';
 import { listarCategoriasRepuestos } from '@/app/admin/inventario-categorias/actions/listarCategorias';
+import { renombrarCategoriaRepuesto } from '@/app/admin/inventario-categorias/actions/renombrarCategoria';
+import { RENOMBRE_LIMITE_REFERENCIAS } from '@/lib/actions/categorias-repuestos-schemas';
 import { saveFinancialParams, submitLead } from '@/app/actions';
 import {
     orchestrateCampaign,
@@ -2607,6 +2609,179 @@ describe('WEB-INV-053 categorías canónicas', () => {
         expect(
             resultado.categorias.some((c) => c.nombre === 'FRENOS')
         ).toBe(true);
+    });
+
+    it('renombrarCategoriaRepuesto migra inventario y audita 2 asientos', async () => {
+        prepararAdmin();
+        seedCategoria('BOMBILLERIA', { orden: 70 });
+        mockState.docs.set('inventario_repuestos/BOM-001', {
+            referencia: 'BOM-001',
+            categoria: 'BOMBILLERIA',
+        });
+        mockState.docs.set('inventario_repuestos/BOM-002', {
+            referencia: 'BOM-002',
+            categoria: 'BOMBILLERIA',
+        });
+
+        const resultado = await renombrarCategoriaRepuesto(
+            {
+                clave: 'BOMBILLERIA',
+                nombre: 'BOMBILLERIA',
+                nuevoNombre: '  bombillería ',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(true);
+        expect(resultado.id).toBe('BOMBILLERIA');
+        expect(resultado.idempotente).toBe(false);
+
+        const categoria = mockState.docs.get(
+            'categorias_repuestos/BOMBILLERIA'
+        );
+        expect(categoria?.nombre).toBe('BOMBILLERÍA');
+        expect(categoria?.clave).toBe('BOMBILLERIA');
+        expect(
+            mockState.docs.get('categorias_repuestos/BOMBILLERÍA')
+        ).toBeUndefined();
+        expect(
+            mockState.docs.get('inventario_repuestos/BOM-001')?.categoria
+        ).toBe('BOMBILLERÍA');
+        expect(
+            mockState.docs.get('inventario_repuestos/BOM-002')?.categoria
+        ).toBe('BOMBILLERÍA');
+
+        const ledger = ledgerWrites();
+        expect(ledger).toHaveLength(2);
+        const asientoCategoria = ledger.find(
+            (write) =>
+                write.data.coleccion_afectada === 'categorias_repuestos'
+        );
+        const asientoInventario = ledger.find(
+            (write) => write.data.coleccion_afectada === 'inventario_repuestos'
+        );
+        expect(asientoCategoria?.kind).toBe('create');
+        expect(asientoCategoria?.data.operacion).toBe('UPDATE');
+        expect(asientoCategoria?.data.datos_anteriores).toMatchObject({
+            nombre: 'BOMBILLERIA',
+        });
+        expect(asientoCategoria?.data.datos_nuevos).toMatchObject({
+            nombre: 'BOMBILLERÍA',
+        });
+        expect(asientoInventario?.kind).toBe('create');
+        expect(asientoInventario?.data.documento_id).toBe(
+            'BATCH_RENAME:BOMBILLERIA'
+        );
+        expect(asientoInventario?.data.operacion).toBe('UPDATE');
+        expect(asientoInventario?.data.datos_anteriores).toMatchObject({
+            categoria: 'BOMBILLERIA',
+            documentos_afectados: 2,
+            documento_ids: ['BOM-001', 'BOM-002'],
+        });
+        expect(asientoInventario?.data.datos_nuevos).toMatchObject({
+            categoria: 'BOMBILLERÍA',
+            documentos_afectados: 2,
+        });
+        expect(mockState.writes).toHaveLength(5);
+    });
+
+    it('renombrarCategoriaRepuesto es idempotente si el nombre no cambia', async () => {
+        prepararAdmin();
+        seedCategoria('FRENOS');
+
+        const resultado = await renombrarCategoriaRepuesto(
+            { clave: 'FRENOS', nombre: 'FRENOS', nuevoNombre: 'frenos' },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(true);
+        expect(resultado.idempotente).toBe(true);
+        expect(mockState.writes).toHaveLength(0);
+    });
+
+    it('renombrarCategoriaRepuesto rechaza al asesor', async () => {
+        seedAsesor();
+
+        const resultado = await renombrarCategoriaRepuesto(
+            {
+                clave: 'FRENOS',
+                nombre: 'FRENOS',
+                nuevoNombre: 'FRENOS NUEVOS',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toContain('administrador');
+        expect(mockState.writes).toHaveLength(0);
+    });
+
+    it('renombrarCategoriaRepuesto rechaza 491 referencias con fail-closed', async () => {
+        prepararAdmin();
+        seedCategoria('MASIVA');
+        for (let i = 0; i < RENOMBRE_LIMITE_REFERENCIAS + 1; i += 1) {
+            mockState.docs.set(`inventario_repuestos/MAS-${i}`, {
+                referencia: `MAS-${i}`,
+                categoria: 'MASIVA',
+            });
+        }
+
+        const resultado = await renombrarCategoriaRepuesto(
+            {
+                clave: 'MASIVA',
+                nombre: 'MASIVA',
+                nuevoNombre: 'MASIVA NUEVA',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toContain(
+            'Demasiados documentos referenciados (491 > 490). Requiere ticket propio de migración masiva.'
+        );
+        expect(
+            mockState.docs.get('categorias_repuestos/MASIVA')?.nombre
+        ).toBe('MASIVA');
+        expect(
+            mockState.docs.get('inventario_repuestos/MAS-0')?.categoria
+        ).toBe('MASIVA');
+        expect(mockState.writes).toHaveLength(0);
+    });
+
+    it('renombrarCategoriaRepuesto rechaza un nombre ya usado por otra categoría', async () => {
+        prepararAdmin();
+        seedCategoria('LUBRICANTES');
+        seedCategoria('ACEITES');
+
+        const resultado = await renombrarCategoriaRepuesto(
+            {
+                clave: 'LUBRICANTES',
+                nombre: 'LUBRICANTES',
+                nuevoNombre: 'ACEITES',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toContain('Ya existe');
+        expect(mockState.writes).toHaveLength(0);
+    });
+
+    it('renombrarCategoriaRepuesto rechaza nombre que no coincide con el documento', async () => {
+        prepararAdmin();
+
+        const resultado = await renombrarCategoriaRepuesto(
+            {
+                clave: 'FRENOS',
+                nombre: 'LUBRICANTES',
+                nuevoNombre: 'FRENOS NUEVOS',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(false);
+        expect(resultado.message).toContain('no coincide');
+        expect(mockState.writes).toHaveLength(0);
     });
 
     it('crearRepuesto rechaza una categoría inexistente antes de escribir', async () => {

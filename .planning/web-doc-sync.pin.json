@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.50",
+  "canonical_version": "v8.9.51",
   "generated_at": "2026-12-21T02:05:53.404Z",
   "live_verified_at": "2026-12-29T23:43:22.548Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 339747,
-    "sha256": "edc07b27ab9a30bda3d4ddb7ce9b00346ad2c899ce4f12ddebdcbb68dbbf0613"
+    "bytes": 357401,
+    "sha256": "455d1b644e6c4531fcb525996cbc117edb2c73b3a187997b6614c25ed531e805"
   },
-  "last_addendum": "§34.73",
+  "last_addendum": "§34.75",
   "genesis": false,
   "collections": [
     {
@@ -572,6 +572,54 @@
       "ticket": "WEB-INV-EXPORT-WORLD-OFFICE-001",
       "addendum": "§34.73",
       "title": "Exportación XLSX formato World Office y filtro por fecha de aprobación",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-EXPORT-WORLD-OFFICE-001-HOTFIX-DEPLOY-BETA-001",
+      "addendum": "§34.73.1",
+      "title": "OBS-WEB-GOBERNANZA-PUSH-DIRECTO-MAIN-SKIP-BETA-001: realineación beta por ff-merge y UAT beta 3/3",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001-COMPLEMENTO-001",
+      "addendum": "§34.74",
+      "title": "Ceremonia documental quick-050 y UAT/smoke desplegado (BLOCKED por acceso)",
+      "docs": [
+        "SSOT",
+        "STATE"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-PERMISO-REUTILIZADO-001-UAT-001",
+      "addendum": "§34.74.1",
+      "title": "UAT autenticado de roles 4/4 PASS y cierre del complemento quick-050",
+      "docs": [
+        "SSOT",
+        "STATE"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-RENAME-FUTURO-001",
+      "addendum": "§34.75",
+      "title": "Rename atómico de categorías con umbral de seguridad de 490 documentos",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-RENAME-FUTURO-001",
+      "addendum": "§34.75",
+      "title": "Rename atómico de categorías con umbral 490 (UAT runtime beta certificado)",
       "docs": [
         "SSOT",
         "STATE",
