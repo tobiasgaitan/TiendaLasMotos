@@ -608,3 +608,7 @@
 - [x] UI: botón Renombrar (guard `puedeEditar`) + `CategoriaRenameModal`
 - [x] Tests de integración y unitarios (576 unit + 113 render) y gates locales PASS
 - [ ] UAT runtime beta pendiente de Director (BOMBILLERIA → BOMBILLERÍA; negativo REPUESTOS)
+
+### WEB-INV-053-RENAME-FUTURO-001 (2026-12-31)
+- [x] Rename atómico con umbral 490 (código + tests + UAT runtime beta + CI producción PASS)
+- [x] Bump documental v8.9.51 + pin atómico

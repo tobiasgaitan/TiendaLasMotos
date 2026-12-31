@@ -578,3 +578,8 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - **Tests:** 576 unit + 113 render (baseline 562 + 113; Δ +14 unit); ancla de 6 valores bootstrap en `NOMBRES_CANONICOS_V1` y 7 valores físicos de categoría en `inventario_repuestos`.
 - **Docs:** SSOT §34.75, pin v8.9.51 (`last_addendum §34.75`, `ssot.bytes`/`sha256` físicos, milestone); STATE y ROADMAP sincronizados en el mismo commit.
 - **Invariantes:** NAMING LOCK intacto; `categorias-canonicas.ts` intocado (C-3.1); ledger append-only intacto; cero cambios en reglas, God Nodes y archivos prohibidos.
+
+## WEB-INV-053-RENAME-FUTURO-001 (2026-12-31)
+- Rename atómico de categorías con umbral 490 (derivación física: 500 − 3 ops fijas − 7 margen).
+- UAT runtime beta certificado: BOMBILLERIA → BOMBILLERÍA (1 doc migrado, clave inmutable, 2 asientos ledger); REPUESTOS rechazado (18.855 > 490).
+- Bump documental v8.9.51 anclado a línea 2 + pin atómico.

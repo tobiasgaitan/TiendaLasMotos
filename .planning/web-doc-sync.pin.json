@@ -7,8 +7,8 @@
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 353603,
-    "sha256": "62554099e07ef9abb1f06654d17a87e1320a7f8a3987897fe25fb231d50e7ecc"
+    "bytes": 357401,
+    "sha256": "455d1b644e6c4531fcb525996cbc117edb2c73b3a187997b6614c25ed531e805"
   },
   "last_addendum": "§34.75",
   "genesis": false,
@@ -610,6 +610,16 @@
       "ticket": "WEB-INV-053-RENAME-FUTURO-001",
       "addendum": "§34.75",
       "title": "Rename atómico de categorías con umbral de seguridad de 490 documentos",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "WEB-INV-053-RENAME-FUTURO-001",
+      "addendum": "§34.75",
+      "title": "Rename atómico de categorías con umbral 490 (UAT runtime beta certificado)",
       "docs": [
         "SSOT",
         "STATE",

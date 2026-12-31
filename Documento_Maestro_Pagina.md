@@ -2787,3 +2787,39 @@ Tests: categorias-repuestos.test.ts (NOMBRES_CANONICOS_V1 conserva 6 valores boo
 Pipeline: rama feature/web-inv-053-rename-categorias-001 → beta (PR + deploy beta verde) → UAT runtime beta (Director) → main (PR beta→main con merge normal --merge, nunca --squash; deploy prod verde).
 Gates locales: npx tsc --noEmit EXIT 0; npm run lint EXIT 0 (4 warnings preexistentes); npm run test:ci EXIT 0; npm run build EXIT 0; git diff --check EXIT 0; web_doc_sync check PASS; web-ledger-pin.test.ts PASS.
 Invariantes: NAMING LOCK intacto; ledger append-only intacto (solo tx.create); clave (docId) inmutable; categorias-canonicas.ts intocado (array bootstrap congelado de 6 valores; fuente operativa = categorias_repuestos); cero cambios en firestore.rules, firestore.indexes.json, src/types/roles.ts, src/lib/auth/require-permiso.ts, src/lib/actions/run-action.ts, scripts/inv-053-categorias.ts, categoria-vision.ts, page.tsx, acciones CRUD existentes, package*.json, bot-tiendalasmotos/, functions/. OBS derivada: desincronización NOMBRES_CANONICOS_V1 (6) vs catálogo físico (7 valores de categoría en inventario_repuestos; 16 docs en categorias_repuestos) pendiente de ticket propio.
+
+§34.75 — WEB-INV-053-RENAME-FUTURO-001 — Rename atómico de categorías con umbral 490 (2026-12-31)
+Estado: CERRADO END-TO-END (2026-12-31); código + tests + UAT runtime beta + CI producción PASS.
+Versión: v8.9.51 (bump anclado a línea 2; precedente §34.69 → v8.9.48 por UX).
+Inserción: aditiva al final del documento; §1–§34.74 permanecen byte-idénticas.
+
+A. Causa raíz
+Renombrar una categoría exigía migrar todos los documentos referenciados en inventario_repuestos. Sin umbral de seguridad, un rename de REPUESTOS (18.855 docs) habría excedido el límite de 500 ops por transacción de Firestore. NOMBRES_CANONICOS_V1 (6 valores bootstrap) no incluye BOMBILLERIA; la fuente operativa es categorias_repuestos (Firestore, activo !== false).
+
+B. Cambios físicos certificados
+src/lib/actions/categorias-repuestos-schemas.ts: RENOMBRE_LIMITE_REFERENCIAS = 490 (derivación física: 500 − 3 ops fijas − 7 margen) + renombrarCategoriaRepuestoSchema.
+src/app/admin/inventario-categorias/actions/renombrarCategoria.ts (nuevo): Faraday Cage + transacción única con 9 pasos (validar existencia, concurrencia optimista, unicidad, contar referencias, fail-closed si N > 490, update categoría, batch update inventario, 2 asientos ledger).
+src/app/admin/inventario-categorias/CategoriaRenameModal.tsx (nuevo): espejo de CategoriaDeleteConfirm.tsx.
+src/app/admin/inventario-categorias/CategoriasTable.tsx: botón Renombrar + estado categoriaARenombrar.
+src/test/vitest/categorias-repuestos.test.ts: aserción de 7 valores físicos en categorias_repuestos + 6 canónicos en NOMBRES_CANONICOS_V1.
+src/test/vitest/actions.test.ts: rename feliz (1 doc migrado), idempotente, asesor rechazado, umbral 491 fail-closed, duplicado, nombre no coincide.
+
+C. UAT runtime beta (certificado 2026-12-31)
+Caso positivo: BOMBILLERIA → BOMBILLERÍA. Toast verde «Categoría renombrada.». Firebase Console: categorias_repuestos/BOMBILLERIA.nombre = "BOMBILLERÍA", clave = "BOMBILLERIA" (inmutable), actualizado_en = 31 de diciembre de 2026 a las 4:22:35 p.m. UTC-5. inventario_repuestos con categoria=BOMBILLERÍA: 1 doc. asientos BATCH_RENAME:BOMBILLERIA: 1.
+Caso negativo: REPUESTOS → REPUESTOS NUEVOS. Error: "Demasiados documentos referenciados (18.855 > 490). Requiere ticket propio de migración masiva." Firebase Console: categorias_repuestos/REPUESTOS.nombre = "REPUESTOS" (inmutable).
+
+D. Gates ejecutados
+npx tsc --noEmit EXIT 0; npm run lint EXIT 0 (4 warnings preexistentes); npm run test:ci EXIT 0 (576 unit + 113 render, baseline 562+113, Δ +14); npm run build EXIT 0; git diff --check EXIT 0; web_doc_sync check PASS (v8.9.51); web-ledger-pin.test.ts PASS; slop_policy_gate PASS.
+Pipeline canónico: PR feature → beta merge normal cd69a72 (CI beta run #52675977191 SUCCESS); PR beta → main merge normal (CI producción SUCCESS).
+
+E. Observaciones derivadas
+OBS-WEB-INV-053-DESYNC-CANONICOS-001: NOMBRES_CANONICOS_V1 (6 valores bootstrap) desincronizado con catálogo físico (16 valores en Firestore). La fuente operativa es categorias_repuestos. Ticket futuro pendiente de priorización.
+
+F. Invariantes
+NAMING LOCK intacto (categorias_repuestos, inventario_repuestos, clave inmutable, nombre renombable).
+Ledger append-only intacto (tx.create() para asientos; cero tx.set/.add).
+Umbral de seguridad: ≤ 490 documentos referenciados (derivación física: 500 − 3 ops fijas − 7 margen = 490).
+Cero cambios en categorias-canonicas.ts (array bootstrap congelado; fuente operativa = categorias_repuestos).
+Cero cambios en firestore.rules, src/types/roles.ts, src/lib/auth/require-permiso.ts.
+God Nodes (require-permiso.ts, run-action.ts) sin cambios de firma.
+Pipeline canónico feature → beta → main con merge normal (--merge, NUNCA --squash; precedente §34.70).
