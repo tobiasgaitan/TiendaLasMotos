@@ -279,6 +279,7 @@ vi.mock('@/lib/inventario/matching-visual', async (importOriginal) => {
 import { sugerirReferenciasPorFoto } from '@/app/admin/inventario-asesor/actions/sugerirReferenciasPorFoto';
 import { requireActorInventario } from '@/lib/actions/inventario-actor';
 import { requirePermiso } from '@/lib/auth/require-permiso';
+import { crearRepuestoSchema } from '@/lib/actions/inventario-repuestos-schemas';
 
 const ACTOR = { uid: 'uid-asesor', idToken: 'token' };
 const FOTO_URL =
@@ -690,6 +691,59 @@ describe('sugerirReferenciasPorFoto — ventana y matching', () => {
             )
         ).toBe(true);
         expect(consultasCategoria()).toHaveLength(0);
+    });
+
+    it('recupera ficha 11039126 almacenada desde input lowercase vía schema (OBS-WEB-INV-052)', async () => {
+        for (let indice = 1; indice <= 200; indice += 1) {
+            const referencia = String(indice).padStart(8, '0');
+            seedRepuesto(`doc-rec-${indice}`, referencia, {
+                categoria: 'REPUESTOS',
+                descripcion: `REPUESTO REF-${referencia}`,
+            });
+        }
+        for (let indice = 1; indice <= 119; indice += 1) {
+            const sufijo = String(indice).padStart(3, '0');
+            seedRepuesto(`doc-bombi-${indice}`, `BOMBI-${sufijo}`, {
+                categoria: 'REPUESTOS',
+                descripcion: `BOMBILLA REF-${sufijo}`,
+            });
+        }
+        const descripcionPersistida = crearRepuestoSchema.parse({
+            referencia: '11039126',
+            descripcion: 'bombillo farola 12v - 35w',
+            categoria: 'REPUESTOS',
+        }).descripcion;
+        expect(descripcionPersistida).toBe('BOMBILLO FAROLA 12V - 35W');
+        seedRepuesto('doc-target', '11039126', {
+            categoria: 'REPUESTOS',
+            descripcion: descripcionPersistida,
+        });
+        mockState.state.matchingImpl = async ({ urlB }) => ({
+            estado: 'coincide',
+            coincide: true,
+            confianza: urlB.includes('11039126') ? 0.95 : 0.5,
+            justificacion: 'Misma pieza.',
+            latencia_ms: 100,
+        });
+
+        const resultado = await sugerirReferenciasPorFoto(
+            input(['Headlamp', 'Automotive Light Bulb']),
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(true);
+        expect(resultado.disponible).toBe(true);
+        expect(mockState.state.matchingCalls).toHaveLength(10);
+        expect(
+            mockState.state.matchingCalls.some((llamada) =>
+                llamada.urlB.includes('11039126')
+            )
+        ).toBe(true);
+        expect(
+            resultado.sugerencias.some(
+                (sugerencia) => sugerencia.par.referencia === '11039126'
+            )
+        ).toBe(true);
     });
 
     it('evalúa como máximo 10 candidatos y devuelve top-3', async () => {

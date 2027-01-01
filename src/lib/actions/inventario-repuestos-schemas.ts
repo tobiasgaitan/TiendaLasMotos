@@ -11,10 +11,10 @@ import {
 
 /**
  * WEB-038 — Contrato de entrada de la pantalla de inventario de repuestos.
- *
  * Este archivo NO modifica el schema documental de `inventario_repuestos`
- * (NAMING LOCK §10.B). Solo valida el payload de edición parcial enviado por
- * la UI y reutiliza los validadores canónicos de referencia/ubicación.
+ * (NAMING LOCK §10.B). `descripcion` se normaliza a MAYÚSCULAS (OBS-WEB-INV-052)
+ * porque el matching proactivo HOTFIX-003 consulta por prefijo solo la variante
+ * upper (ventana 120). Valida el payload y reutiliza validadores canónicos.
  */
 
 const stockSchema = z.number().int().min(0).max(1_000_000);
@@ -67,7 +67,7 @@ export const unidadMedidaSchema = z.enum(UNIDADES_MEDIDA);
 
 export const cambiosRepuestoSchema = z
     .object({
-        descripcion: z.string().trim().min(1).max(500).optional(),
+        descripcion: z.string().trim().toUpperCase().min(1).max(500).optional(),
         categoria: textoCatalogoSchema.min(1).optional(),
         stock: stockSchema.optional(),
         stock_minimo: stockSchema.optional(),
@@ -108,7 +108,7 @@ export const editarRepuestoSchema = z
 export const crearRepuestoSchema = z
     .object({
         referencia: referenciaRepuestoEstrictaSchema,
-        descripcion: z.string().trim().min(1).max(500),
+        descripcion: z.string().trim().toUpperCase().min(1).max(500),
         sede_id: z.string().trim().max(200).optional(),
         fabricante: textoCatalogoSchema.optional(),
         aplica_a: z

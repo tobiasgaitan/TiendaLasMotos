@@ -817,6 +817,54 @@ describe('MT-07 Server Actions contracts', () => {
         expect(datosNuevos.categoria).toBe('FRENOS');
     });
 
+    it('crearRepuesto persiste descripción en mayúsculas (OBS-WEB-INV-052)', async () => {
+        const resultado = await crearRepuesto(
+            {
+                referencia: 'BRK-052',
+                descripcion: 'bombillo farola 12v - 35w',
+                sede_id: 'sede-1',
+                categoria: 'Frenos',
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(true);
+        const creados = repuestosPorReferencia('BRK-052');
+        expect(creados).toHaveLength(1);
+        expect(creados[0].data.descripcion).toBe(
+            'BOMBILLO FAROLA 12V - 35W'
+        );
+        const ledger = ledgerWrites();
+        expect(
+            (ledger[0].data.datos_nuevos as Record<string, unknown>)
+                .descripcion
+        ).toBe('BOMBILLO FAROLA 12V - 35W');
+    });
+
+    it('editarRepuesto normaliza descripción a mayúsculas y la audita (OBS-WEB-INV-052)', async () => {
+        seedInventario();
+
+        const resultado = await editarRepuesto(
+            {
+                documento_id: 'BRK-001',
+                referencia: 'BRK-001',
+                cambios: { descripcion: '  pastillas de freno  ' },
+            },
+            ACTOR
+        );
+
+        expect(resultado.success).toBe(true);
+        expect(
+            mockState.docs.get('inventario_repuestos/BRK-001')
+                ?.descripcion
+        ).toBe('PASTILLAS DE FRENO');
+        const ledger = ledgerWrites();
+        expect(ledger).toHaveLength(1);
+        expect(ledger[0].data.campos_modificados).toContain(
+            'descripcion'
+        );
+    });
+
     it('crearRepuesto persiste imagen_url vacía para null, vacío u omitido', async () => {
         const base = {
             descripcion: 'Pastillas',
