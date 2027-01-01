@@ -184,7 +184,22 @@ check(
     VALIDO.success &&
         VALIDO.data.referencia === 'BRK-001' &&
         VALIDO.data.cambios.ubicacion === 'b-02-06' &&
-        VALIDO.data.cambios.descripcion === 'Disco de freno trasero'
+        VALIDO.data.cambios.descripcion === 'DISCO DE FRENO TRASERO'
+);
+
+check(
+    'cambiosRepuestoSchema normaliza descripción lower/mixta a mayúsculas (OBS-WEB-INV-052)',
+    (() => {
+        const resultado = editarRepuestoSchema.safeParse({
+            documento_id: 'doc-brk-001',
+            referencia: 'BRK-001',
+            cambios: { descripcion: '  pastillas de freno  ' },
+        });
+        return (
+            resultado.success &&
+            resultado.data.cambios.descripcion === 'PASTILLAS DE FRENO'
+        );
+    })()
 );
 
 check(
@@ -293,11 +308,24 @@ check(
         crearOk.data.referencia === 'BRK-010' &&
         crearOk.data.sede_id === 'sede-1' &&
         crearOk.data.ubicacion === 'Área Norte' &&
-        crearOk.data.descripcion === 'Pastillas de freno' &&
+        crearOk.data.descripcion === 'PASTILLAS DE FRENO' &&
         crearOk.data.fabricante === 'BOSCH' &&
         crearOk.data.categoria === 'FRENOS' &&
         crearOk.data.referencias_alternativas.length === 1 &&
         crearOk.data.referencias_alternativas[0] === 'BRK-011'
+);
+check(
+    'crearRepuestoSchema normaliza descripción en minúsculas a mayúsculas (OBS-WEB-INV-052)',
+    (() => {
+        const resultado = crearRepuestoSchema.safeParse({
+            ...CREAR_BASE,
+            descripcion: 'kit cilindro tvs raider completo',
+        });
+        return (
+            resultado.success &&
+            resultado.data.descripcion === 'KIT CILINDRO TVS RAIDER COMPLETO'
+        );
+    })()
 );
 check(
     'crearRepuestoSchema acepta imagen_url null',
