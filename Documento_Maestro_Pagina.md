@@ -1,5 +1,5 @@
 # Documento Maestro de la Página (Tienda Las Motos)
-**Versión del Stack & Hitos:** v8.9.51; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
+**Versión del Stack & Hitos:** v8.9.52; WEB-SEC-CHEERIO-DOMUTILS-MIGRATION-001 CERRADO (2026-12-25; migración cheerio@1.2.0→jsdom@29.1.1, Trivy 0C/0H, smoke scraping PASS)
 **Última Actualización:** 2026-12-28
 **Estado:** v8.9.47 vigente; WEB-REFACTOR-BOT-BRIDGE-001 CERRADO END-TO-END (código §34.62 + UAT runtime beta 6/6 §34.62.1); WEB-ANTI-SLOP-001 CERRADO (§34.61); WEB-A11Y-90 CERRADA (§34.60).
 **Índice OBS:** consolidado de OBS cerradas, absorbidas y abiertas en §34.61; texto íntegro del header histórico L4–L5 preservado byte-idéntico en §34.61.A.
@@ -2823,3 +2823,45 @@ Cero cambios en categorias-canonicas.ts (array bootstrap congelado; fuente opera
 Cero cambios en firestore.rules, src/types/roles.ts, src/lib/auth/require-permiso.ts.
 God Nodes (require-permiso.ts, run-action.ts) sin cambios de firma.
 Pipeline canónico feature → beta → main con merge normal (--merge, NUNCA --squash; precedente §34.70).
+
+§34.76 — OBS-WEB-INV-052-DESCRIPCION-CASE-001 — Normalización de `descripcion` a mayúsculas en schemas de alta/edición de repuestos (2027-01-01)
+Estado: CERRADO END-TO-END (código + tests + deploy beta + UAT runtime 2/2 + reconciliación D3).
+Versión: v8.9.52 (bump documental anclado a línea 2; NUNCA sed global, precedente §34.34.E.1 y §34.50).
+Inserción: aditiva al final del documento; §1–§34.75 permanecen byte-idénticas.
+
+A. Causa raíz
+`crearRepuestoSchema.descripcion` (src/lib/actions/inventario-repuestos-schemas.ts:111) y `cambiosRepuestoSchema.descripcion` (L70) usaban `z.string().trim().min(1).max(500)` sin `.toUpperCase()`. A diferencia de `categoria`/`fabricante` (normalizados en commit 7f635f37, WEB-INV-CASE-NORMALIZATION-001), `descripcion` quedó excluida de `textoCatalogoSchema`. La recuperación proactiva HOTFIX-003 (`variantesCaja` en src/app/admin/inventario-asesor/actions/sugerirReferenciasPorFoto.ts:298-303) consulta exclusivamente `[stem.toUpperCase()]` con `limit(120)`. Una alta/edición con descripcion en minúsculas quedaba invisible al matching proactivo (crowding silencioso).
+
+B. Censo físico (2026-12-31, proyecto tiendalasmotos)
+21.257 docs: 21.186 upper (99,67%), 2 lower, 63 mixed, 6 solo-números, 0 empty. Exposición real: 2 docs fuera de toda ventana upper (`KCJQ6Iw4moB19SMr3RrT` "kit cilindro  tvs raider completo" y `N2lHFaEd1Cj835BuCGOx` "prueba").
+
+C. Cambios físicos certificados
+Schema: `crearRepuestoSchema.descripcion` y `cambiosRepuestoSchema.descripcion` → `z.string().trim().toUpperCase().min(1).max(500)` (orden espejo de `textoCatalogoSchema`). Comentario de invariante añadido.
+Tests: 2 nuevos tests de schema (crear/cambios con input lowercase → upper); 1 nuevo test de matching (espejo del 11039126 con input lowercase, aserción recall@10); 2 tests de acción (`crearRepuesto` persiste upper + ledger, `editarRepuesto` normaliza y audita); actualización mecánica de aserciones existentes.
+Archivos: 4 exactos (1 lógica + 3 tests). Cero cambios en `sugerirReferenciasPorFoto.ts`, `sugerencias-matching.ts`, índices, reglas, God Nodes, bot, functions, package*.json.
+
+D. Deploy y UAT
+Commit: `8f30395` (merge normal PR #127, NO squash). Deploy beta run `53070561140` SUCCESS (4m38s). Grep del patrón en artefacto desplegado: L63 (`textoCatalogoSchema`), L70 (`cambiosRepuestoSchema.descripcion`), L111 (`crearRepuestoSchema.descripcion`), L170 (filtros) — 4 ocurrencias confirmadas.
+UAT runtime beta 2/2 PASS:
+- `KCJQ6Iw4moB19SMr3RrT` (N63218580): descripcion → `KIT CILINDRO TVS RAIDER COMPLETO` (upper). Asiento UPDATE legítimo en `historial_auditoria_inventario` (`fkXx3EuRY9mzLSQOxOVb`, 2027-01-01T01:48:22Z).
+- `N2lHFaEd1Cj835BuCGOx` (UAT-053-001): purgado (residuo UAT WEB-INV-053, cero referencias cruzadas). Asiento DELETE legítimo (`4TD1CZgqfWYef2WlCT5q`, 2027-01-01T01:49:20Z).
+
+E. Reconciliación D3 (pin SSOT)
+`inventario_repuestos`: 21257 → 21256 (Δ −1, purga UAT-053-001).
+`historial_auditoria_inventario`: 21337 → 21349 (Δ +12: 2 asientos OBS-052 + 2 rename BOMBILLERIA + 8 quick-050 UAT).
+`historial_auditoria`: 28 → 32 (Δ +4: quick-050 UAT permisos).
+`prospectos`: 45 → 46 (Δ +1: 2 altas bot WhatsApp + 1 exclusión pre-cutoff no identificable).
+Reconciliación ejecutada con `web_doc_sync reconcile --live --altas=historial_auditoria_inventario:12,historial_auditoria:4,prospectos:2 --exclusiones=inventario_repuestos:1,prospectos:1 --reason="OBS-WEB-INV-052-DESCRIPCION-CASE-001: UAT 2/2 (UPDATE KCJQ6Iw4moB19SMr3RrT fkXx3EuRY9mzLSQOxOVb, DELETE N2lHFaEd1Cj835BuCGOx 4TD1CZgqfWYef2WlCT5q) y exclusion inventario_repuestos por purga UAT-053-001; WEB-INV-053 rename BOMBILLERIA (zUQAYbI9D7bHkp0hipXm, 90DmSJFXooAe2oNAfz3M); quick-050 UAT 8 asientos categorias + 4 permisos sys_admin_users 12-30 02:36-02:44; prospectos bot 12-30 (573028313347, 15558681494) y 1 exclusion pre-cutoff no identificable"`.
+
+F. Gates ejecutados
+`npx tsc --noEmit` EXIT 0; `npm run lint` EXIT 0 (0 errores, 4 warnings preexistentes); `npm run test:ci` EXIT 0 (579 unit + 113 render, baseline 576+113, Δ +3 unit); `npx tsx src/test/utils/inventario-repuestos.test.ts` ALL PASSED; `npx vitest run src/test/vitest/sugerir-referencias.test.ts` 41/41 PASS (incl. 11039126 + nuevo recall); `npx vitest run src/test/vitest/actions.test.ts` 148/148 PASS; naming-lock + AST 56/56 (`referenciaSchema` SHA-256 `1be94dea…` intacto); `offline-isolation.test.ts` PASS; `web_doc_sync check --live` PASS; `web-ledger-pin.test.ts` PASS; `npm run build` EXIT 0; `git diff --check` EXIT 0.
+
+G. Observaciones
+`OBS-INV-DESCRIPCION-ESPACIOS-INTERNOS-001` (nueva, no bloqueante): la descripcion original de N63218580 contenía doble espacio interno ("cilindro  tvs"). El schema normaliza `trim().toUpperCase()` pero no colapsa espacios internos múltiples. Borde residual declarado; candidato a ticket futuro de limpieza de datos. Fuera de alcance de este ticket (defecto de limpieza, no de case).
+
+H. Invariantes
+NAMING LOCK intacto (`descripcion` conserva nombre y semántica; `textoCatalogoSchema` sin renombre; `referenciaSchema` SHA-256 `1be94dea…` intacto).
+Ledger append-only intacto (2 asientos legítimos por UAT: UPDATE + DELETE).
+Cero cambios en `sugerirReferenciasPorFoto.ts`, `sugerencias-matching.ts`, `firestore.rules`, `firestore.indexes.json`, `package*.json`, `bot-tiendalasmotos/**`, `functions/**`, God Nodes.
+Pipeline canónico feature → beta → main con merge normal (--merge, NUNCA --squash; precedente §34.70).
+§1–§34.75 byte-idénticas; §34.76 aditiva conforme al precedente §25.A.

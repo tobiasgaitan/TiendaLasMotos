@@ -1,6 +1,6 @@
 # STATE.md - Tienda Las Motos
-**Versión Actual:** v8.9.51
-**Fecha:** 2026-12-30
+**Versión Actual:** v8.9.52
+**Fecha:** 2027-01-01
 **Rama Activa:** beta
 **Última actividad:** 2026-12-30 — WEB-INV-053-RENAME-FUTURO-001 CERRADO EN CÓDIGO + TESTS + GATES LOCALES: rename atómico de categorías con umbral 490, botón Renombrar + modal, 576 unit + 113 render; UAT runtime beta pendiente de Director (PSD v8.9.51 §34.75).
 2026-12-28 — WEB-UX-PRESUPUESTO-001/002/003 CERRADO END-TO-END (beta, PRs #120/#121/#122, CI beta #342/#343/#344, UAT runtime 6/8 casos certificados; PSD v8.9.48 §34.69).
@@ -583,3 +583,9 @@ Ver .planning/ROADMAP.md sección "Backlog de Seguridad (2026-12-23)" para detal
 - Rename atómico de categorías con umbral 490 (derivación física: 500 − 3 ops fijas − 7 margen).
 - UAT runtime beta certificado: BOMBILLERIA → BOMBILLERÍA (1 doc migrado, clave inmutable, 2 asientos ledger); REPUESTOS rechazado (18.855 > 490).
 - Bump documental v8.9.51 anclado a línea 2 + pin atómico.
+
+## OBS-WEB-INV-052-DESCRIPCION-CASE-001 — Cierre PSD (2027-01-01)
+- **Estado:** CERRADO END-TO-END (v8.9.52, §34.76).
+- **Alcance:** `crearRepuestoSchema.descripcion` (L111) y `cambiosRepuestoSchema.descripcion` (L70) normalizan trim→upper (espejo de `textoCatalogoSchema`); recall proactivo HOTFIX-003 preservado; 4 archivos (1 lógica + 3 tests).
+- **Deploy/UAT:** commit `8f30395` (merge normal PR #127, NO squash), deploy beta run `53070561140` SUCCESS; UAT runtime 2/2 PASS (`KCJQ6Iw4moB19SMr3RrT` → `KIT CILINDRO TVS RAIDER COMPLETO`; `N2lHFaEd1Cj835BuCGOx` purgado).
+- **Docs:** SSOT §34.76, bump v8.9.52 anclado a L2, reconciliación D3 (`inventario_repuestos` −1; `historial_auditoria_inventario` +12; `historial_auditoria` +4; `prospectos` +2/−1) y pin atómico; STATE y ROADMAP sincronizados en el mismo commit.

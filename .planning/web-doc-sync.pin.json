@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "ticket": "WEB-DOC-SYNC-001",
-  "canonical_version": "v8.9.51",
+  "canonical_version": "v8.9.52",
   "generated_at": "2026-12-21T02:05:53.404Z",
-  "live_verified_at": "2026-12-29T23:43:22.548Z",
+  "live_verified_at": "2027-01-01T02:09:23.031Z",
   "registry_sha256": "ee4ed3dad29249ac46faae093f13e8d1446542a3723dd6058ea43c03dcba8d81",
   "ssot": {
     "path": "Documento_Maestro_Pagina.md",
-    "bytes": 357401,
-    "sha256": "455d1b644e6c4531fcb525996cbc117edb2c73b3a187997b6614c25ed531e805"
+    "bytes": 363011,
+    "sha256": "7bf2eac5d064f7aa133df62a2cb7cf1ade4f677deaaded0eb68063a0936ab2c6"
   },
-  "last_addendum": "§34.75",
+  "last_addendum": "§34.76",
   "genesis": false,
   "collections": [
     {
@@ -18,9 +18,11 @@
       "append_only": false,
       "n_previo": 21257,
       "altas_gobernadas": 0,
-      "exclusiones": 0,
-      "n_actual": 21257,
-      "evidence": []
+      "exclusiones": 1,
+      "n_actual": 21256,
+      "evidence": [
+        "OBS-WEB-INV-052-DESCRIPCION-CASE-001: UAT 2/2 (UPDATE KCJQ6Iw4moB19SMr3RrT fkXx3EuRY9mzLSQOxOVb, DELETE N2lHFaEd1Cj835BuCGOx 4TD1CZgqfWYef2WlCT5q) y exclusion inventario_repuestos por purga UAT-053-001; WEB-INV-053 rename BOMBILLERIA (zUQAYbI9D7bHkp0hipXm, 90DmSJFXooAe2oNAfz3M); quick-050 UAT 8 asientos categorias + 4 permisos sys_admin_users 12-30 02:36-02:44; prospectos bot 12-30 (573028313347, 15558681494) y 1 exclusion pre-cutoff no identificable"
+      ]
     },
     {
       "name": "conteos_pendientes_repuestos",
@@ -44,19 +46,23 @@
       "name": "historial_auditoria_inventario",
       "append_only": true,
       "n_previo": 21337,
-      "altas_gobernadas": 0,
+      "altas_gobernadas": 12,
       "exclusiones": 0,
-      "n_actual": 21337,
-      "evidence": []
+      "n_actual": 21349,
+      "evidence": [
+        "OBS-WEB-INV-052-DESCRIPCION-CASE-001: UAT 2/2 (UPDATE KCJQ6Iw4moB19SMr3RrT fkXx3EuRY9mzLSQOxOVb, DELETE N2lHFaEd1Cj835BuCGOx 4TD1CZgqfWYef2WlCT5q) y exclusion inventario_repuestos por purga UAT-053-001; WEB-INV-053 rename BOMBILLERIA (zUQAYbI9D7bHkp0hipXm, 90DmSJFXooAe2oNAfz3M); quick-050 UAT 8 asientos categorias + 4 permisos sys_admin_users 12-30 02:36-02:44; prospectos bot 12-30 (573028313347, 15558681494) y 1 exclusion pre-cutoff no identificable"
+      ]
     },
     {
       "name": "historial_auditoria",
       "append_only": true,
       "n_previo": 28,
-      "altas_gobernadas": 0,
+      "altas_gobernadas": 4,
       "exclusiones": 0,
-      "n_actual": 28,
-      "evidence": []
+      "n_actual": 32,
+      "evidence": [
+        "OBS-WEB-INV-052-DESCRIPCION-CASE-001: UAT 2/2 (UPDATE KCJQ6Iw4moB19SMr3RrT fkXx3EuRY9mzLSQOxOVb, DELETE N2lHFaEd1Cj835BuCGOx 4TD1CZgqfWYef2WlCT5q) y exclusion inventario_repuestos por purga UAT-053-001; WEB-INV-053 rename BOMBILLERIA (zUQAYbI9D7bHkp0hipXm, 90DmSJFXooAe2oNAfz3M); quick-050 UAT 8 asientos categorias + 4 permisos sys_admin_users 12-30 02:36-02:44; prospectos bot 12-30 (573028313347, 15558681494) y 1 exclusion pre-cutoff no identificable"
+      ]
     },
     {
       "name": "auditoria_matching_visual",
@@ -142,12 +148,12 @@
     {
       "name": "prospectos",
       "append_only": false,
-      "n_previo": 44,
-      "altas_gobernadas": 1,
-      "exclusiones": 0,
-      "n_actual": 45,
+      "n_previo": 45,
+      "altas_gobernadas": 2,
+      "exclusiones": 1,
+      "n_actual": 46,
       "evidence": [
-        "WEB-INV-EXPORT-WORLD-OFFICE-001"
+        "OBS-WEB-INV-052-DESCRIPCION-CASE-001: UAT 2/2 (UPDATE KCJQ6Iw4moB19SMr3RrT fkXx3EuRY9mzLSQOxOVb, DELETE N2lHFaEd1Cj835BuCGOx 4TD1CZgqfWYef2WlCT5q) y exclusion inventario_repuestos por purga UAT-053-001; WEB-INV-053 rename BOMBILLERIA (zUQAYbI9D7bHkp0hipXm, 90DmSJFXooAe2oNAfz3M); quick-050 UAT 8 asientos categorias + 4 permisos sys_admin_users 12-30 02:36-02:44; prospectos bot 12-30 (573028313347, 15558681494) y 1 exclusion pre-cutoff no identificable"
       ]
     },
     {
@@ -620,6 +626,16 @@
       "ticket": "WEB-INV-053-RENAME-FUTURO-001",
       "addendum": "§34.75",
       "title": "Rename atómico de categorías con umbral 490 (UAT runtime beta certificado)",
+      "docs": [
+        "SSOT",
+        "STATE",
+        "ROADMAP"
+      ]
+    },
+    {
+      "ticket": "OBS-WEB-INV-052-DESCRIPCION-CASE-001",
+      "addendum": "§34.76",
+      "title": "Normalización de descripcion a mayúsculas en schemas de repuestos (UAT runtime beta certificado)",
       "docs": [
         "SSOT",
         "STATE",

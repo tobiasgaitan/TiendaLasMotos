@@ -1,6 +1,6 @@
 # ROADMAP: Centralización de Captura de Leads (Contrato v8.3.2)
 
-**Versión Canónica Vigente:** v8.9.51
+**Versión Canónica Vigente:** v8.9.52
 
 ## Hito de seguridad: WEB-SEC-FIREBASE-HARDENING-001 [EN CURSO]
 - Hardening de headers en ambos targets de Hosting desplegado y verificado en beta; reglas Firestore validadas en emulador (19/19) con deploy project-wide pendiente de go/no-go del Director; XSS de `FlipCard` mitigado con DOMPurify; workflows CI pineados a SHA; `.env.production` retirado del índice; rotación de clave beta bloqueada por falta de separación de secretos beta/prod. Evidencia en `.planning/quick/WEB-SEC-FIREBASE-HARDENING-001/`.
@@ -612,3 +612,9 @@
 ### WEB-INV-053-RENAME-FUTURO-001 (2026-12-31)
 - [x] Rename atómico con umbral 490 (código + tests + UAT runtime beta + CI producción PASS)
 - [x] Bump documental v8.9.51 + pin atómico
+
+### OBS-WEB-INV-052-DESCRIPCION-CASE-001 (2027-01-01)
+- [x] `crearRepuestoSchema.descripcion` (L111) y `cambiosRepuestoSchema.descripcion` (L70) normalizan trim→upper; recall proactivo HOTFIX-003 preservado
+- [x] Tests: schema lower→upper, recall 11039126 desde input lowercase y 2 tests de acción (579 unit + 113 render)
+- [x] Deploy beta `8f30395` (run `53070561140`) y UAT runtime 2/2 PASS (`KCJQ6Iw4moB19SMr3RrT` upper; `N2lHFaEd1Cj835BuCGOx` purgado)
+- [x] Bump documental v8.9.52 + §34.76 + reconciliación D3 + pin atómico
